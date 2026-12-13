@@ -1,4 +1,4 @@
-name: Aurion Python tests
+name: Aurion quality checks
 
 on:
   push:
@@ -10,12 +10,27 @@ permissions:
   contents: read
 
 jobs:
-  unittest:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run standard-library test suite
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Python test suite
         run: python -m unittest discover -s tests -v
+      - name: Check dashboard inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("web/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if not scripts:
+              raise SystemExit("No inline dashboard script found")
+          Path("/tmp/aurion-dashboard.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/aurion-dashboard.js
