@@ -77,3 +77,14 @@ Os dois arquivos devem conter listas JSON. Cada registro requer `vendor`, `runti
 A revisão compara o build completo com o catálogo fornecido. Se houver correspondência, o relatório registra a referência. Sem correspondência, pede revisão. O resultado representa a cobertura do catálogo e não determina se um runtime é vulnerável.
 
 Referência para triagem do Java4Shell: [CISA — CVE-2026-114938](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4332a87).
+
+
+## Defesa, auditoria, inteligência e VPN
+
+A branch de evolução adiciona auditoria local de configuração WireGuard e correlação offline de indicadores em logs autorizados.
+
+- `python3 aurion_vpn_audit.py caminho/cliente.conf` — verifica a estrutura sem imprimir chaves privadas.
+- `python3 aurion_threat_intel.py logs/autorizado.log --iocs iocs-sinteticos.json` — correlaciona indicadores fornecidos pelo analista.
+- `python3 -m unittest discover -s tests -v` — executa a suíte de testes.
+
+O painel web inclui interfaces locais para os dois módulos. A ferramenta VPN não instala nem conecta um túnel: implantação real exige servidor controlado pelo operador e chaves geradas localmente. Consulte [docs/DEFENSE-INTELLIGENCE.md](docs/DEFENSE-INTELLIGENCE.md). Os IOC de exemplo são sintéticos e reservados para documentação.
