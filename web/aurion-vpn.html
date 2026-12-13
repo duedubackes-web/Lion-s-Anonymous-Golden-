@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Aurion VPN Config Audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.5 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:28px}a{color:#ffd18d}textarea{width:100%;min-height:260px;background:#0c1214;color:#eaf2ef;border:1px solid #627579;border-radius:8px;padding:12px;font:14px/1.5 monospace}button{padding:10px 16px;border:0;border-radius:7px;background:#ffd18d;color:#171b1b;font-weight:700;cursor:pointer}.panel{background:#192628;border:1px solid #485f62;border-radius:12px;padding:18px;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style><main>
+<a href="index.html">← Aurion Cyber</a><h1>VPN Config Audit</h1>
+<p>Auditoria local e somente leitura de arquivos de configuração WireGuard. O conteúdo não é enviado à rede nem exibido no relatório. Nunca cole uma chave privada em páginas ou chats; prefira executar o auditor Python localmente.</p>
+<section class="panel"><label for="config">Cole uma configuração de teste sem chaves reais:</label><textarea id="config" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = &lt;REDACTED&gt;&#10;Address = 10.8.0.2/32&#10;&#10;[Peer]&#10;PublicKey = EXAMPLE&#10;AllowedIPs = 10.8.0.0/24"></textarea><p><button id="audit">Auditar estrutura</button></p></section>
+<section class="panel" aria-live="polite"><h2>Resultado</h2><pre id="result">Aguardando configuração de teste.</pre></section>
+<section class="panel"><h2>Importante</h2><p>Este painel não instala WireGuard, não cria chaves, não estabelece túnel e não verifica a identidade do servidor. Rotas 0.0.0.0/0 e ::/0 encaminham todo o tráfego pelo peer. Confira o servidor, DNS, firewall e escopo antes de ativar qualquer VPN.</p></section>
+<script>
+const $=id=>document.getElementById(id);
+$("audit").addEventListener("click",()=>{
+ const text=$("config").value, lines=text.split(/\r?\n/), sections=[];let current=null,errors=[],warnings=[],routes=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].split("#")[0].trim();if(!line)continue;
+  if(line.startsWith("[")&&line.endsWith("]")){current={name:line.slice(1,-1).trim().toLowerCase(),v:{}};sections.push(current);continue;}
+  if(!current||!line.includes("=")){errors.push("Linha "+(i+1)+": diretiva inválida.");continue;}
+  const p=line.split("=");current.v[p.shift().trim().toLowerCase()]=p.join("=").trim();
+ }
+ const ifaces=sections.filter(s=>s.name==="interface"),peers=sections.filter(s=>s.name==="peer");
+ if(ifaces.length!==1)errors.push("Deve existir exatamente uma seção [Interface].");
+ if(!peers.length)warnings.push("Nenhum [Peer] encontrado.");
+ ifaces.forEach(s=>{if(!s.v.privatekey)errors.push("Interface sem PrivateKey.");else if(s.v.privatekey.startsWith("<"))warnings.push("PrivateKey é marcador; gere localmente.");if(!s.v.address)warnings.push("Interface sem Address.");});
+ peers.forEach((s,i)=>{if(!s.v.publickey)errors.push("Peer "+(i+1)+" sem PublicKey.");if(!s.v.allowedips){warnings.push("Peer "+(i+1)+" sem AllowedIPs.");return;}s.v.allowedips.split(",").forEach(x=>{x=x.trim();if(x==="0.0.0.0/0"||x==="::/0")warnings.push("Peer "+(i+1)+" roteia todo o tráfego; confirme full-tunnel.");routes.push(x);});});
+ $("result").textContent=JSON.stringify({read_only:true,secrets_disclosed:false,interfaces:ifaces.length,peers:peers.length,allowed_ips:routes,errors,warnings,status:errors.length||warnings.length?"review_required":"structure_review_passed"},null,2);
+});
+</script></main></html>
