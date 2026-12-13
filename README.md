@@ -88,3 +88,17 @@ A branch de evolução adiciona auditoria local de configuração WireGuard e co
 - `python3 -m unittest discover -s tests -v` — executa a suíte de testes.
 
 O painel web inclui interfaces locais para os dois módulos. A ferramenta VPN não instala nem conecta um túnel: implantação real exige servidor controlado pelo operador e chaves geradas localmente. Consulte [docs/DEFENSE-INTELLIGENCE.md](docs/DEFENSE-INTELLIGENCE.md). Os IOC de exemplo são sintéticos e reservados para documentação.
+
+
+## Aurion Forensics — manifesto de evidências
+
+Crie um inventário SHA-256 de arquivos autorizados e verifique uma cópia de trabalho sem alterar a origem:
+
+```sh
+python3 aurion_evidence.py create ./caso-001 --output ./manifesto-caso-001.json --case-id CASE-001
+python3 aurion_evidence.py verify ./copia-caso-001 --manifest ./manifesto-caso-001.json
+```
+
+O manifesto registra caminhos relativos, tamanhos e hashes; a verificação sinaliza arquivos íntegros, alterados, ausentes e não listados. O comando retorna código 2 para divergências. Consulte [docs/FORENSICS-EVIDENCE.md](docs/FORENSICS-EVIDENCE.md).
+
+**Limite forense:** SHA-256 compara bytes com um manifesto apresentado; não comprova origem, autoria ou ausência de adulteração anterior. O manifesto não é assinado nem imutável. Preserve a fonte original, documente autorização e operador e guarde o manifesto separadamente.
