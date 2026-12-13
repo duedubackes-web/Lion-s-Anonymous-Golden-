@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AURION | Integrações e ambiente de desenvolvimento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1017;color:#edf4ff;font:16px/1.6 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(22px,5vw,64px)}a{color:#9ff5d2}.eyebrow{color:#9ff5d2;font-weight:750;letter-spacing:.14em}h1{font-size:clamp(38px,7vw,66px);line-height:1.04;letter-spacing:-.045em;margin:14px 0}p{color:#b9c8d9}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:24px 0}.card{border:1px solid #354b5d;border-radius:15px;background:#121e2b;padding:20px}.card h2{font-size:20px;margin:0 0 8px}.btn{display:inline-block;text-decoration:none;border:1px solid #5b7185;border-radius:9px;padding:10px 14px;margin:7px 7px 0 0;font-weight:650}.primary{background:#9ff5d2;color:#071a15;border-color:#9ff5d2}code,pre{background:#07111d;color:#9ff5d2;border-radius:8px;padding:3px 6px}pre{padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit;cursor:pointer;background:#9ff5d2;color:#071a15;border:0;border-radius:9px;padding:10px 14px;font-weight:700}li{margin:8px 0}.note{border-left:3px solid #9ff5d2;padding:8px 16px;background:#12202a}
+</style>
+<main>
+<p class="eyebrow">AURION CYBER · WORKSPACE</p>
+<h1>Conecte seu ambiente de desenvolvimento.</h1>
+<p>Use o Codex dentro do Visual Studio Code para abrir o repositório, entender os módulos e revisar cada alteração antes de aceitá-la.</p>
+<div class="grid">
+<article class="card"><h2>1. Abrir o repositório</h2><p>Consulte o código oficial hospedado no GitHub. A pasta local deve ser clonada ou baixada antes de editar pelo VS Code.</p><a class="btn primary" href="https://github.com/duedubackes-web/Lion-s-Anonymous-Golden-" target="_blank" rel="noopener">Abrir AURION no GitHub ↗</a></article>
+<article class="card"><h2>2. Extensão Codex</h2><p>Confira a extensão oficial OpenAI no Marketplace. No VS Code, entre com sua conta ChatGPT; não é necessário criar API key para esse método.</p><a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=OpenAI.chatgpt" target="_blank" rel="noopener">Extensão oficial ↗</a></article>
+<article class="card"><h2>3. Guia oficial</h2><p>Consulte a configuração, o painel lateral, o login e o fluxo de revisão de alterações.</p><a class="btn" href="https://learn.chatgpt.com/docs/codex/ide" target="_blank" rel="noopener">Guia do Codex ↗</a></article>
+</div>
+<section class="card">
+<h2>Conectar o projeto no VS Code</h2>
+<ol>
+<li>Abra o VS Code e selecione <strong>File → Open Folder…</strong>.</li>
+<li>Escolha a pasta local <code>Lion-s-Anonymous-Golden-</code>.</li>
+<li>Clique no ícone Codex e confirme que aparece sua conta ChatGPT.</li>
+<li>Use o prompt abaixo para pedir uma análise inicial. Revise o plano antes de autorizar alterações.</li>
+</ol>
+<p class="note">A extensão trabalha nos arquivos da pasta aberta. Este painel não consegue abrir pastas nem controlar o computador remotamente.</p>
+<h3>Prompt inicial para o Codex</h3>
+<pre id="prompt">Analise este repositório AURION antes de editar. Leia README.md, docs/INVESTIGATION_PLATFORM_ROADMAP.md, aurion_scanner.py, avc_review.py, avc_batch.py, java_review.py, a pasta web/ e os testes. Preserve as funcionalidades existentes. Primeiro apresente arquitetura, riscos, lacunas e um plano incremental. Não acesse dispositivos, contas ou redes sem autorização explícita. Não implemente quebra de senhas, coleta de credenciais, acesso clandestino a câmera/microfone/arquivos ou exploração de terceiros. Não adicione serviços pagos, chaves secretas ou transmissão de evidências. Execute os testes locais e proponha alterações pequenas e revisáveis.</pre>
+<button id="copy" type="button">Copiar prompt</button><span id="status" role="status"></span>
+</section>
+<p><a href="index.html">← Voltar ao painel AURION</a></p>
+</main>
+<script>
+document.querySelector('#copy').addEventListener('click',async()=>{const status=document.querySelector('#status');try{await navigator.clipboard.writeText(document.querySelector('#prompt').textContent);status.textContent=' Prompt copiado.'}catch{status.textContent=' Selecione e copie o texto do quadro manualmente.'}});
+</script>
+</html>
