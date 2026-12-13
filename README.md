@@ -127,3 +127,8 @@ python3 aurion_wireguard_profile.py --endpoint vpn.seudominio.com:51820 --server
 O utilitário gera localmente o par de chaves do cliente, grava a chave privada em `client.conf` com permissão 0600 e cria `server-peer.conf` com a chave pública. Não transmite a chave, não instala WireGuard, não configura firewall nem ativa o túnel. O padrão de rota cobre somente a sub-rede VPN. Para detalhes e requisitos do servidor, consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Nunca publique `client.conf`, chaves privadas ou arquivos de evidência no repositório.** A VPN só estará operacional após configurar servidor, peer, roteamento, firewall/NAT e DNS e executar testes.
+
+
+## AURION INVESTIGA — indicadores de evidências
+
+A página `web/aurion-investiga.html` permite triagem local no navegador. Para análise com SHA-256, cabeçalhos .eml e relatório estruturado, use `aurion_investiga.py`. Consulte [docs/AURION-INVESTIGA.md](docs/AURION-INVESTIGA.md). O módulo não acessa contas, não quebra senhas e não faz enriquecimento de identidade ou endereço residencial.
