@@ -77,3 +77,53 @@ Os dois arquivos devem conter listas JSON. Cada registro requer `vendor`, `runti
 A revisão compara o build completo com o catálogo fornecido. Se houver correspondência, o relatório registra a referência. Sem correspondência, pede revisão. O resultado representa a cobertura do catálogo e não determina se um runtime é vulnerável.
 
 Referência para triagem do Java4Shell: [CISA — CVE-2026-114938](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4332a87).
+
+
+## Defesa, auditoria, inteligência e VPN
+
+A branch de evolução adiciona auditoria local de configuração WireGuard e correlação offline de indicadores em logs autorizados.
+
+- `python3 aurion_vpn_audit.py caminho/cliente.conf` — verifica a estrutura sem imprimir chaves privadas.
+- `python3 aurion_threat_intel.py logs/autorizado.log --iocs iocs-sinteticos.json` — correlaciona indicadores fornecidos pelo analista.
+- `python3 -m unittest discover -s tests -v` — executa a suíte de testes.
+
+O painel web inclui interfaces locais para os dois módulos. A ferramenta VPN não instala nem conecta um túnel: implantação real exige servidor controlado pelo operador e chaves geradas localmente. Consulte [docs/DEFENSE-INTELLIGENCE.md](docs/DEFENSE-INTELLIGENCE.md). Os IOC de exemplo são sintéticos e reservados para documentação.
+
+
+## Aurion Forensics — manifesto de evidências
+
+Crie um inventário SHA-256 de arquivos autorizados e verifique uma cópia de trabalho sem alterar a origem:
+
+```sh
+python3 aurion_evidence.py create ./caso-001 --output ./manifesto-caso-001.json --case-id CASE-001
+python3 aurion_evidence.py verify ./copia-caso-001 --manifest ./manifesto-caso-001.json
+```
+
+O manifesto registra caminhos relativos, tamanhos e hashes; a verificação sinaliza arquivos íntegros, alterados, ausentes e não listados. O comando retorna código 2 para divergências. Consulte [docs/FORENSICS-EVIDENCE.md](docs/FORENSICS-EVIDENCE.md).
+
+**Limite forense:** SHA-256 compara bytes com um manifesto apresentado; não comprova origem, autoria ou ausência de adulteração anterior. O manifesto não é assinado nem imutável. Preserve a fonte original, documente autorização e operador e guarde o manifesto separadamente.
+
+
+## AURION Command Center e Casework
+
+O painel executivo local foi atualizado em `web/index.html`. Os indicadores visuais são explicitamente demonstrativos; não representam monitoramento em tempo real. A Central Forense do painel processa arquivos no navegador, sem envio de rede, e normaliza exportações abertas para uma linha do tempo.
+
+Também existe uma versão CLI:
+
+```sh
+python3 aurion_casework.py ./relatorio.csv ./eventos.json --case-id CASE-001 --operator "Analista" --output ./case-001.json
+```
+
+Entradas aceitas: JSON, JSONL, CSV e TSV, até 25 MiB e 100 mil registros por arquivo. O programa registra SHA-256 do export e normaliza campos comuns. Ele **não abre UFDR diretamente**. Exporte relatórios autorizados de uma ferramenta licenciada para formato aberto e preserve o original. A normalização não valida a autenticidade do relatório nem interpreta todos os campos específicos de cada fabricante.
+
+## Preparação local de WireGuard
+
+Com WireGuard tools (`wg`) já instalado e uma chave pública de servidor sob seu controle:
+
+```sh
+python3 aurion_wireguard_profile.py --endpoint vpn.seudominio.com:51820 --server-public-key "CHAVE_PUBLICA_DO_SERVIDOR" --output-dir ./aurion-vpn-client
+```
+
+O utilitário gera localmente o par de chaves do cliente, grava a chave privada em `client.conf` com permissão 0600 e cria `server-peer.conf` com a chave pública. Não transmite a chave, não instala WireGuard, não configura firewall nem ativa o túnel. O padrão de rota cobre somente a sub-rede VPN. Para detalhes e requisitos do servidor, consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+**Nunca publique `client.conf`, chaves privadas ou arquivos de evidência no repositório.** A VPN só estará operacional após configurar servidor, peer, roteamento, firewall/NAT e DNS e executar testes.

@@ -1,0 +1,7 @@
+{
+  "indicators": [
+    {"type":"ipv4","value":"203.0.113.8","label":"IOC sintético de teste"},
+    {"type":"domain","value":"example.test","label":"domínio sintético de laboratório"},
+    {"type":"sha256","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"hash sintético de teste"}
+  ]
+}
