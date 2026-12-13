@@ -1,118 +1,73 @@
 <!doctype html>
 <html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
-<title>Lion's Anonymous Golden | Aurion Cyber</title>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION // Command Center</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.55 system-ui,sans-serif}main{max-width:1090px;margin:auto;padding:clamp(20px,6vw,72px)}h1{font:clamp(40px,8vw,74px)/1.05 Georgia,serif;margin:12px 0}h2,h3{margin:0 0 8px}header strong,a{color:#ffd18d}p,small{color:#c9d5d3}nav,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:24px 0}.card,section{background:#192628;border:1px solid #485f62;border-radius:12px;padding:18px}.card{display:block;text-decoration:none}.card:hover{border-color:#ffd18d}.card span{display:block}.card small{display:block;margin-top:6px}section{margin:28px 0}button{font:inherit;border:1px solid #71674f;border-radius:7px;padding:8px 12px;background:#ffd18d;color:#171b1b;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.5;cursor:default}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #485f62}code{color:#ffd18d}
+:root{color-scheme:dark;--bg:#080d13;--panel:#101923;--panel2:#141f2b;--line:#263646;--muted:#8fa2b5;--text:#e9f0f7;--gold:#d7b36a;--cyan:#69d5d2;--green:#68d6a4;--red:#e58d83;--blue:#83aefa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#1c3443 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}aside{border-right:1px solid var(--line);background:#0b121a;padding:25px 16px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:0 9px}.mark{width:39px;height:39px;border:1px solid #a78b54;border-radius:12px;display:grid;place-items:center;color:var(--gold);font:700 20px Georgia;background:linear-gradient(145deg,#27303a,#111820)}.brand strong{display:block;letter-spacing:.17em;font-size:13px}.brand small{color:var(--muted);letter-spacing:.1em;font-size:10px}.nav-label{padding:0 10px;color:#63778a;font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin:6px 0}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:9px;color:#9fb0c1;display:flex;gap:12px;align-items:center}.nav a:hover,.nav a.active{background:#172635;color:#fff}.nav a.active{box-shadow:inset 2px 0 var(--gold)}.nav i{width:17px;color:var(--cyan);font-style:normal;text-align:center}.side-foot{margin-top:auto;border:1px solid var(--line);background:#111b25;padding:13px;border-radius:12px}.side-foot b{font-size:12px}.side-foot p{font-size:11px;color:var(--muted);margin:6px 0 0}.main{min-width:0;padding:28px clamp(18px,3vw,42px) 55px;max-width:1600px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}.crumb{color:var(--muted);font-size:12px}.top-right{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}.pulse{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 12px #68d6a4}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 23px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(27px,3vw,39px);letter-spacing:-.04em;line-height:1.1;margin:8px 0}.hero p{margin:0;color:var(--muted);max-width:680px}.hero-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #33495c;background:#172433;color:#e6eef5;border-radius:8px;padding:9px 13px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#d7b36a,#a8874b);border:0;color:#151a20;font-weight:700}.btn:hover{filter:brightness(1.13)}.notice{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border:1px solid #594a2e;background:#211d15;border-radius:10px;color:#d6c49f;font-size:12px;margin-bottom:20px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.panel,.stat{border:1px solid var(--line);background:linear-gradient(145deg,#121d28,#0f1720);border-radius:13px}.stat{padding:16px}.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{color:var(--cyan);font-size:16px}.stat strong{display:block;font-size:29px;letter-spacing:-.04em;margin:9px 0 1px}.stat small{color:#7f94a7;font-size:10px}.grid-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:14px;margin-top:14px}.panel{padding:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.panel h2{font-size:14px;margin:0}.sub{color:var(--muted);font-size:11px}.chart{height:175px;display:flex;align-items:end;gap:9px;padding:12px 4px 24px;border-bottom:1px solid var(--line);position:relative}.bar{flex:1;min-width:7px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#6ed7d0,#386a7b);position:relative;opacity:.88}.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted)}.legend{display:flex;gap:15px;color:var(--muted);font-size:10px;margin-top:13px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--cyan)}.queue{display:grid;gap:0}.queue-row{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #202e3a}.queue-row:last-child{border:0}.q-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}.queue-row b{font-size:11px;display:block}.queue-row small{font-size:10px;color:var(--muted)}.tag{font-size:9px;padding:4px 7px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}.module{padding:16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#121e29,#0e161f);transition:.18s}.module:hover{border-color:#607b8d;transform:translateY(-2px)}.module-top{display:flex;justify-content:space-between;align-items:center}.module-icon{width:34px;height:34px;border-radius:10px;background:#1a303b;color:var(--cyan);display:grid;place-items:center;font-size:16px}.module h3{font-size:13px;margin:12px 0 5px}.module p{font-size:11px;color:var(--muted);margin:0 0 13px;min-height:34px}.module a{font-size:10px;color:var(--gold)}.section-title{display:flex;justify-content:space-between;align-items:end;margin:24px 0 11px}.section-title h2{font-size:15px;margin:0}.section-title p{font-size:10px;color:var(--muted);margin:3px 0 0}.case-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}.drop{border:1px dashed #466075;border-radius:11px;padding:15px;background:#111c27}.drop label{font-size:12px;font-weight:650;display:block;margin-bottom:5px}.drop p{font-size:10px;color:var(--muted);margin:0 0 10px}.drop input{width:100%;font-size:11px;color:var(--muted)}.result{font-size:11px;color:var(--cyan);margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:#6f8294;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}}@media(max-width:800px){.shell{grid-template-columns:1fr}aside{position:static;padding:13px 15px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.nav{display:flex;overflow:auto}.nav-label,.side-foot{display:none}.nav a{white-space:nowrap;font-size:11px;padding:8px}.main{padding:20px 14px}.grid-main{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.case-tools{grid-template-columns:1fr}}@media(max-width:480px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px}.stat strong{font-size:24px}.modules{grid-template-columns:1fr}.top{align-items:flex-start}.top-right .pill:nth-child(2){display:none}}
 </style>
-<main>
-<header><strong>AURION CYBER</strong><h1>Lion’s Anonymous Golden</h1><p>Reúna, revise e verifique evidências de segurança.</p></header>
-<nav aria-label="Ferramentas">
-<a class="card" href="aurion-fontes.html"><span>Mesa de fontes</span><small>Registre fontes públicas, datas e status de verificação.</small></a>
-<a class="card" href="aurion-inventario.html"><span>Inventário de serviços</span><small>Compare duas coletas e encaminhe diferenças para investigação.</small></a>
-<a class="card" href="aurion-arquivos.html"><span>Investigação de arquivos</span><small>Identifique formatos, confira SHA-256 e exporte eventos.</small></a>
-<a class="card" href="aurion-triagem-web.html"><span>Triagem de logs web</span><small>Compare rotas e exporte eventos para investigação.</small></a>
-<a class="card" href="aurion-evidencias.html"><span>Central de evidências</span><small>Organize eventos, compare inventários e confira arquivos.</small></a>
-<a class="card" href="aurion-kit.html"><span>Senhas e histórico Git</span><small>Gere senhas e revise os metadados de commits.</small></a>
-<a class="card" href="aurion-enigma.html"><span>Simulador Enigma</span><small>Explore os rotores e acompanhe o sinal por letra.</small></a>
-<a class="card" href="aurion-vpn.html"><span>VPN Config Audit</span><small>Audite configurações WireGuard localmente, sem expor chaves.</small></a>
-<a class="card" href="aurion-intel.html"><span>Threat Intelligence</span><small>Correlacione logs autorizados com indicadores fornecidos.</small></a>
-<a class="card" href="../docs/FORENSICS-EVIDENCE.md"><span>Aurion Forensics</span><small>Crie manifestos SHA-256 e confira integridade de cópias de evidências.</small></a>
-</nav>
-<section>
-<h2>Defesa, auditoria e inteligência</h2>
-<p>Novos módulos locais: auditoria de configurações WireGuard e correlação offline de indicadores. Leia <a href="../docs/DEFENSE-INTELLIGENCE.md">o guia de defesa e investigação</a> antes de operar.</p>
+</head>
+<body>
+<div class="shell">
+<aside>
+<div class="brand"><div class="mark">A</div><div><strong>AURION</strong><small>CYBER INTELLIGENCE</small></div></div>
+<div><div class="nav-label">Workspace</div><nav class="nav"><a class="active" href="#overview"><i>◈</i> Visão executiva</a><a href="#modules"><i>⌘</i> Módulos</a><a href="#casework"><i>⌕</i> Central forense</a><a href="aurion-vpn.html"><i>◇</i> VPN / WireGuard</a></nav></div>
+<div><div class="nav-label">Operações</div><nav class="nav"><a href="aurion-evidencias.html"><i>▤</i> Evidências</a><a href="aurion-intel.html"><i>◎</i> Threat intelligence</a><a href="aurion-inventario.html"><i>▦</i> Inventário</a><a href="aurion-triagem-web.html"><i>⌁</i> Triagem web</a><a href="aurion-arquivos.html"><i>◫</i> Arquivos</a></nav></div>
+<div class="side-foot"><b><span class="pulse"></span> Núcleo local</b><p>Sem telemetria externa. Os arquivos selecionados são processados no navegador e não enviados pela página.</p></div>
+</aside>
+<main class="main" id="overview">
+<div class="top"><div class="crumb">AURION <span style="color:#4d6579">/</span> COMMAND CENTER</div><div class="top-right"><span class="pill">BUILD 0.3 · FORENSICS</span><span class="pill"><span class="pulse"></span>LOCAL WORKSPACE</span></div></div>
+<section class="hero"><div><div class="eyebrow">Security operations · unified workspace</div><h1>Command Center</h1><p>Visão unificada de investigação, integridade de evidências, inteligência de ameaças e preparação de VPN.</p></div><div class="hero-actions"><a class="btn" href="../docs/ARCHITECTURE.md">Arquitetura</a><a class="btn primary" href="#casework">＋ Novo caso</a></div></section>
+<div class="notice"><b>ⓘ</b><span><strong>Ambiente demonstrativo.</strong> Os números, gráfico e fila abaixo são dados ilustrativos, não telemetria de uma rede real. Importe dados autorizados na Central Forense para iniciar uma análise real.</span></div>
+<section class="stats">
+<div class="stat"><div class="stat-head"><span>Casos no workspace</span><span class="stat-icon">▤</span></div><strong>04</strong><small>Indicador ilustrativo</small></div>
+<div class="stat"><div class="stat-head"><span>Evidências catalogadas</span><span class="stat-icon">◈</span></div><strong>128</strong><small>Indicador ilustrativo</small></div>
+<div class="stat"><div class="stat-head"><span>Alertas para revisão</span><span class="stat-icon">△</span></div><strong>07</strong><small>Indicador ilustrativo</small></div>
+<div class="stat"><div class="stat-head"><span>Integridade verificada</span><span class="stat-icon">✓</span></div><strong>96.8%</strong><small>Indicador ilustrativo</small></div>
 </section>
-<section>
-<h2>Processamento SELinux</h2>
-<p>Importe na Central de evidências os eventos gerados pelo analisador AVC. Para processar logs em lote, execute este comando na pasta do projeto:</p>
-<code>python3 avc_batch.py exemplo.log --output caso.zip</code>
+<div class="grid-main">
+<section class="panel"><div class="panel-head"><div><h2>Atividade investigativa</h2><div class="sub">Série demonstrativa · não representa dados operacionais</div></div><span class="tag">7 DIAS</span></div><div class="chart" aria-label="Gráfico demonstrativo de atividade"><div class="bar" style="height:35%"><span>SEG</span></div><div class="bar" style="height:53%"><span>TER</span></div><div class="bar" style="height:43%"><span>QUA</span></div><div class="bar" style="height:70%"><span>QUI</span></div><div class="bar" style="height:58%"><span>SEX</span></div><div class="bar" style="height:86%"><span>SÁB</span></div><div class="bar" style="height:64%"><span>DOM</span></div></div><div class="legend"><span><i class="dot"></i>Eventos normalizados (demo)</span></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Fila de revisão</h2><div class="sub">Exemplos de triagem, não alertas reais</div></div><span class="tag">DEMO</span></div><div class="queue"><div class="queue-row"><i class="q-dot"></i><div><b>Validar origem de exportação</b><small>CASE-DEMO-01 · procedência</small></div><span class="tag">REVISAR</span></div><div class="queue-row"><i class="q-dot"></i><div><b>Conferir hash divergente</b><small>CASE-DEMO-02 · integridade</small></div><span class="tag">ALTA</span></div><div class="queue-row"><i class="q-dot"></i><div><b>Revisar horário sem fuso</b><small>CASE-DEMO-03 · timeline</small></div><span class="tag">MÉDIA</span></div><div class="queue-row"><i class="q-dot"></i><div><b>Validar peer WireGuard</b><small>VPN · configuração</small></div><span class="tag">PENDENTE</span></div></div></section>
+</div>
+<div class="section-title" id="modules"><div><h2>Ecossistema de módulos</h2><p>Ferramentas locais conectadas por formatos de intercâmbio documentados.</p></div><span class="tag">10 MÓDULOS</span></div>
+<section class="modules">
+<article class="module"><div class="module-top"><span class="module-icon">⌕</span><span class="tag">FORENSICS</span></div><h3>Casework & Timeline</h3><p>Normalize relatórios exportados em JSON/CSV/JSONL/TSV.</p><a href="#casework">ABRIR CENTRAL →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">◈</span><span class="tag">INTEGRITY</span></div><h3>Evidence Manifest</h3><p>SHA-256, inventário de arquivos e verificação de cópias.</p><a href="../docs/FORENSICS-EVIDENCE.md">DOCUMENTAÇÃO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">◎</span><span class="tag">INTELLIGENCE</span></div><h3>Threat Intelligence</h3><p>Correlacione IOCs fornecidos com registros autorizados.</p><a href="aurion-intel.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">◇</span><span class="tag">NETWORK</span></div><h3>WireGuard VPN</h3><p>Auditoria de configuração e preparação local de perfil.</p><a href="aurion-vpn.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">▦</span><span class="tag">ASSETS</span></div><h3>Asset Inventory</h3><p>Compare inventários de serviços e encaminhe eventos.</p><a href="aurion-inventario.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">◫</span><span class="tag">TRIAGE</span></div><h3>File Analysis</h3><p>Identificação preliminar, hashes e inspeção controlada.</p><a href="aurion-arquivos.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">⌁</span><span class="tag">WEB SECURITY</span></div><h3>Web Log Triage</h3><p>Organize e revise eventos de logs de aplicações.</p><a href="aurion-triagem-web.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">⌘</span><span class="tag">EVIDENCE</span></div><h3>Evidence Desk</h3><p>Centralize eventos e exportações para investigação.</p><a href="aurion-evidencias.html">ABRIR MÓDULO →</a></article>
+<article class="module"><div class="module-top"><span class="module-icon">⌗</span><span class="tag">OSINT</span></div><h3>Source Desk</h3><p>Registre fontes abertas, referências e validações.</p><a href="aurion-fontes.html">ABRIR MÓDULO →</a></article>
 </section>
-<section id="benchmark">
-<h2>Laboratório SHA-256</h2>
-<p>Confira dois vetores conhecidos e meça o tempo de hash em quatro tamanhos de entrada. A medição usa dados sintéticos, a implementação do navegador e o tempo de ponta a ponta da chamada.</p>
-<button type="button" id="run">Executar medição</button><button type="button" id="export" disabled>Exportar resultados</button>
-<p id="status" role="status"></p>
-<table id="results" hidden><thead><tr><th scope="col">Entrada</th><th scope="col">Mediana</th><th scope="col">Amostras</th></tr></thead><tbody></tbody></table>
+<div class="section-title" id="casework"><div><h2>Central forense · importação local</h2><p>Ingestão read-only de exportações abertas. Nenhum arquivo é enviado pela página.</p></div><span class="tag">NO NETWORK</span></div>
+<section class="panel">
+<div class="notice" style="margin-bottom:14px"><b>!</b><span>Compatível com exportações JSON, JSONL, CSV e TSV. Não abre UFDR diretamente. Para relatórios de ferramentas comerciais, use a função de exportação autorizada para formato aberto e preserve o original.</span></div>
+<div class="case-tools">
+<div class="drop"><label for="caseFiles">1 · Selecionar exportações</label><p>Escolha um ou mais arquivos de relatório exportado (limite de 25 MB por arquivo).</p><input id="caseFiles" type="file" multiple accept=".json,.jsonl,.csv,.tsv,application/json,text/csv"><div class="result" id="fileStatus" role="status">Nenhum arquivo selecionado.</div></div>
+<div class="drop"><label for="caseId">2 · Identificação do caso</label><p>Use um identificador sem dados pessoais desnecessários.</p><input id="caseId" value="CASE-LOCAL-001" maxlength="80" style="width:100%;background:#0b131c;border:1px solid #33495c;border-radius:7px;color:var(--text);padding:9px;margin:4px 0 8px"><input id="operator" placeholder="Nome ou código do operador" maxlength="100" style="width:100%;background:#0b131c;border:1px solid #33495c;border-radius:7px;color:var(--text);padding:9px"><button class="btn primary" id="process" style="margin-top:10px">Processar localmente</button><button class="btn" id="download" disabled>Exportar dossiê JSON</button><div class="result" id="caseStatus" role="status"></div></div>
+</div>
+<div class="panel-head" style="margin-top:18px"><div><h2>Prévia da linha do tempo</h2><div class="sub">Eventos normalizados localmente; confirme semântica e fuso horário antes de interpretar.</div></div><span class="tag" id="eventCount">0 EVENTOS</span></div>
+<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="color:var(--muted);text-align:left"><th style="padding:9px;border-bottom:1px solid var(--line)">UTC</th><th style="padding:9px;border-bottom:1px solid var(--line)">ORIGEM</th><th style="padding:9px;border-bottom:1px solid var(--line)">TIPO</th><th style="padding:9px;border-bottom:1px solid var(--line)">DESCRIÇÃO</th></tr></thead><tbody id="timeline"><tr><td colspan="4" style="padding:12px;color:var(--muted)">Aguardando importação de dados.</td></tr></tbody></table></div>
 </section>
+<div class="footer"><span>AURION CYBER · LION'S ANONYMOUS GOLDEN</span><span>Arquitetura local-first · uso autorizado · versão de desenvolvimento</span></div>
 </main>
+</div>
 <script>
-const encoder = new TextEncoder();
-const vectors = [
-  ['', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
-  ['abc', 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad']
-];
-async function verifyVectors(digest) {
-  for (const [message, expected] of vectors) {
-    const data = new Uint8Array(await digest(encoder.encode(message)));
-    const hex = Array.from(data, byte => byte.toString(16).padStart(2, '0')).join('');
-    if (hex !== expected) throw new Error('Falha de verificação SHA-256. Medição interrompida.');
-  }
-}
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-const button = document.querySelector('#run');
-const save = document.querySelector('#export');
-const status = document.querySelector('#status');
-const table = document.querySelector('#results');
-let report = null;
-
-button.addEventListener('click', async () => {
-  report = null;
-  button.disabled = true;
-  save.disabled = true;
-  table.hidden = true;
-  status.textContent = 'Validando vetores…';
-  try {
-    if (!globalThis.crypto?.subtle) throw new Error('Abra o painel em um navegador com suporte local à Web Crypto.');
-    const digest = input => crypto.subtle.digest('SHA-256', input);
-    await verifyVectors(digest);
-    const measurements = [];
-    for (const bytes of [1024, 16384, 262144, 1048576]) {
-      status.textContent = 'Medindo entrada de ' + bytes.toLocaleString('pt-BR') + ' bytes…';
-      const buffer = new Uint8Array(bytes);
-      await digest(buffer);
-      const elapsedMs = [];
-      for (let sample = 0; sample < 21; sample++) {
-        const start = performance.now();
-        await digest(buffer);
-        elapsedMs.push(performance.now() - start);
-      }
-      measurements.push({ bytes, medianMs: median(elapsedMs), elapsedMs });
-    }
-    report = { algorithm: 'SHA-256', runtime: 'Web Crypto', vectorsPassed: vectors.length, measurements };
-    const rows = measurements.map(({bytes, medianMs, elapsedMs}) => {
-      const row = document.createElement('tr');
-      for (const value of [bytes.toLocaleString('pt-BR') + ' bytes', medianMs.toLocaleString('pt-BR',{maximumFractionDigits:3}) + ' ms', elapsedMs.length]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      return row;
-    });
-    table.querySelector('tbody').replaceChildren(...rows);
-    table.hidden = false;
-    save.disabled = false;
-    status.textContent = 'Dois vetores validados. Medição concluída.';
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-save.addEventListener('click', () => {
-  if (!report) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'aurion-sha256-benchmark.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+const fileInput=document.querySelector('#caseFiles'),fileStatus=document.querySelector('#fileStatus'),caseStatus=document.querySelector('#caseStatus'),processBtn=document.querySelector('#process'),downloadBtn=document.querySelector('#download'),timeline=document.querySelector('#timeline'),eventCount=document.querySelector('#eventCount');
+let currentCase=null;
+fileInput.addEventListener('change',()=>{const files=[...fileInput.files];fileStatus.textContent=files.length?files.map(f=>f.name+' · '+f.size.toLocaleString('pt-BR')+' bytes').join('\n'):'Nenhum arquivo selecionado.';currentCase=null;downloadBtn.disabled=true;});
+function csvRows(text,delimiter){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===delimiter){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);if(quoted)throw new Error('CSV contém aspas não fechadas.');if(!rows.length)return[];const headers=rows.shift().map(h=>h.trim());return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??''])));}
+function pick(obj,aliases){const map=Object.fromEntries(Object.entries(obj).map(([k,v])=>[k.trim().toLowerCase().replaceAll(' ','_'),v]));for(const a of aliases)if(map[a]!==undefined&&map[a]!==null&&map[a]!=='')return map[a];return'';}
+function parseTime(v){if(!v)return null;const d=new Date(String(v));return Number.isNaN(d.getTime())?null:d.toISOString();}
+async function digest(buf){const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function parseFile(file){if(file.size>25*1024*1024)throw new Error(file.name+': excede 25 MB.');const buf=await file.arrayBuffer(),text=new TextDecoder('utf-8',{fatal:true}).decode(buf),ext=file.name.split('.').pop().toLowerCase();let rows;if(ext==='json'){const data=JSON.parse(text);rows=Array.isArray(data)?data:(data.events||data.records);if(!Array.isArray(rows))throw new Error(file.name+': JSON deve conter lista ou events/records.');}else if(ext==='jsonl'){rows=text.split(/\r?\n/).filter(x=>x.trim()).map(JSON.parse);}else if(ext==='csv'||ext==='tsv'){const raw=csvRows(text,ext==='tsv'?'\t':',');rows=raw;}else throw new Error(file.name+': formato não suportado.');if(rows.length>100000)throw new Error(file.name+': mais de 100 mil registros.');if(rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw new Error(file.name+': cada linha deve ser objeto.');return {file:{name:file.name,size:file.size,sha256:await digest(buf),format:ext,records:rows.length},rows};}
+processBtn.addEventListener('click',async()=>{currentCase=null;downloadBtn.disabled=true;caseStatus.textContent='';processBtn.disabled=true;try{const files=[...fileInput.files];if(!files.length)throw new Error('Selecione ao menos uma exportação.');const id=document.querySelector('#caseId').value.trim(),operator=document.querySelector('#operator').value.trim();if(!id||!operator)throw new Error('Informe o identificador do caso e o operador.');const evidence=[],events=[];for(const file of files){const parsed=await parseFile(file);evidence.push(parsed.file);parsed.rows.forEach((row,i)=>{const t=pick(row,['timestamp','time','date','datetime','created_at','event_time']);const original=JSON.stringify(row);events.push({event_id:(await digest(new TextEncoder().encode(file.name+':'+(i+1)+':'+original))).slice(0,16),timestamp:parseTime(t),source:String(pick(row,['source','origin','device','asset','hostname','application'])||file.name).slice(0,300),event_type:String(pick(row,['event_type','type','category','event','action'])||'unclassified').slice(0,160),description:String(pick(row,['description','details','message','summary','value','content'])||'').slice(0,4000),reference:String(pick(row,['reference','record_id','id','case_ref','artifact_id'])||'').slice(0,300),source_row:i+1,timestamp_parse_status:parseTime(t)?'parsed':'missing_or_unparsed'});});}events.sort((a,b)=>a.timestamp===null?1:b.timestamp===null?-1:a.timestamp.localeCompare(b.timestamp));currentCase={schema:'aurion.casework',version:1,case_id:id,operator,created_at:new Date().toISOString(),ingestion_mode:'read-only-browser-export-normalization',evidence,timeline:events,summary:{evidence_files:evidence.length,events:events.length,events_with_timestamp:events.filter(e=>e.timestamp).length,events_without_timestamp:events.filter(e=>!e.timestamp).length},limitations:['Importa exportações JSON/JSONL/CSV/TSV; não abre UFDR ou formatos proprietários diretamente.','Não extrai dados de dispositivos, não desbloqueia aparelhos e não valida autenticidade do export.','Hash identifica os bytes recebidos nesta importação; não comprova origem ou integridade anterior.','Revise fuso horário, semântica dos campos e contexto antes de interpretar a linha do tempo.']};timeline.replaceChildren();for(const e of events.slice(0,150)){const tr=document.createElement('tr');for(const v of [e.timestamp||'Sem horário reconhecido',e.source,e.event_type,e.description]){const td=document.createElement('td');td.textContent=v;td.style.cssText='padding:9px;border-bottom:1px solid #202e3a;max-width:280px;overflow-wrap:anywhere';tr.append(td);}timeline.append(tr);}if(!events.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Arquivos válidos, mas nenhum evento foi encontrado.';tr.append(td);timeline.append(tr);}eventCount.textContent=events.length+' EVENTOS';caseStatus.textContent='Importação concluída: '+evidence.length+' arquivo(s), '+events.length+' evento(s). Hashes calculados localmente.';downloadBtn.disabled=false;}catch(e){caseStatus.textContent='Falha: '+e.message;}finally{processBtn.disabled=false;}});
+downloadBtn.addEventListener('click',()=>{if(!currentCase)return;const url=URL.createObjectURL(new Blob([JSON.stringify(currentCase,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=currentCase.case_id.replace(/[^a-zA-Z0-9_-]/g,'_')+'-aurion-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);});
 </script>
-</html>
+</body></html>
