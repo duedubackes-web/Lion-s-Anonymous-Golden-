@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from detection.antivirus import engine_inventory, scan_with_clamav
+from detection.antivirus import engine_inventory, scan_with_clamav, scan_with_yara_x
 
 
 class AntivirusTests(unittest.TestCase):
@@ -60,6 +60,71 @@ class AntivirusTests(unittest.TestCase):
             self.assertIn("--recursive", captured["args"])
             self.assertEqual(report["regular_files_selected"], 1)
             self.assertEqual(report["status"], "no_detection")
+
+    def test_yara_x_scan_uses_local_rules_and_resource_limits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rules = root / "rules.yar"
+            target = root / "sample.bin"
+            rules.write_text("rule lab { condition: false }")
+            target.write_bytes(b"synthetic sample")
+            captured = {}
+            ndjson = '{"path":"' + str(target) + '","rules":[{"identifier":"lab_rule","namespace":"default"}]}\\n'
+            def fake_run(args, **kwargs):
+                captured["args"] = args
+                return subprocess.CompletedProcess(args, 0, stdout=ndjson, stderr="")
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \\
+                 patch("detection.antivirus.subprocess.run", side_effect=fake_run):
+                report = scan_with_yara_x(rules, target)
+        self.assertEqual(report["engine"], "YARA-X")
+        self.assertEqual(report["status"], "detection_found")
+        self.assertEqual(report["detections"][0]["rules"][0]["identifier"], "lab_rule")
+        self.assertIn("--cpu-limit", captured["args"])
+        self.assertIn("--no-mmap", captured["args"])
+        self.assertNotIn("--recursive=10", captured["args"])
+        self.assertNotIn("--remove", captured["args"])
+
+    def test_yara_x_directory_scan_is_recursive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rules = root / "rules"
+            target = root / "target"
+            rules.mkdir()
+            target.mkdir()
+            (rules / "one.yar").write_text("rule lab { condition: false }")
+            (target / "nested").mkdir()
+            (target / "nested" / "sample.bin").write_bytes(b"test")
+            captured = {}
+            def fake_run(args, **kwargs):
+                captured["args"] = args
+                return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \\
+                 patch("detection.antivirus.subprocess.run", side_effect=fake_run):
+                report = scan_with_yara_x(rules, target)
+        self.assertIn("--recursive=10", captured["args"])
+        self.assertEqual(report["regular_files_selected"], 1)
+        self.assertEqual(report["status"], "no_detection")
+
+    def test_yara_x_rejects_empty_rule_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rules = root / "rules"
+            rules.mkdir()
+            target = root / "sample.bin"
+            target.write_bytes(b"x")
+            with self.assertRaises(ValueError):
+                scan_with_yara_x(rules, target)
+
+    def test_yara_x_resource_limits_are_validated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rules = root / "rules.yar"
+            target = root / "sample.bin"
+            rules.write_text("rule lab { condition: false }")
+            target.write_bytes(b"x")
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"):
+                with self.assertRaises(ValueError):
+                    scan_with_yara_x(rules, target, cpu_limit=100)
 
     def test_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
