@@ -67,7 +67,7 @@ class CleanupTests(unittest.TestCase):
             self.assertTrue(link.is_symlink())
 
     def test_scope_outside_temp_tree_is_rejected(self):
-        with tempfile.TemporaryDirectory() as elsewhere:
+        with tempfile.TemporaryDirectory(dir=Path.home()) as elsewhere:
             with self.assertRaises(ValueError):
                 preview_cleanup(elsewhere, older_than_days=30)
 
