@@ -23,7 +23,7 @@ A documentação do ClamAV esclarece que ele é um toolkit antivírus, mas não 
 - `scanners/host_health.py`: mede uso de CPU, memória, armazenamento e processos locais; não encerra processos.
 - `scanners/android.py`: consulta modelo, versão Android, bateria, volume /data e quantidade de pacotes de terceiros via ADB autorizado.
 - `detection/antivirus.py`: inventaria executáveis locais e oferece varreduras explícitas não destrutivas via ClamAV e YARA-X.
-- `aurion_security_scan.py`: CLI unificada para diagnóstico do host, Android, motores disponíveis e varredura ClamAV.
+- `aurion_security_scan.py`: CLI unificada para diagnóstico do host, Android, inventário de motores e varreduras ClamAV/YARA-X.
 - `tests/test_host_android_scanners.py` e `tests/test_antivirus.py`: contratos com dados sintéticos e comandos simulados.
 
 ## Executar
