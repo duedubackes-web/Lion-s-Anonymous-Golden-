@@ -73,6 +73,34 @@ O modo host mede carga de CPU, memória, armazenamento e processos locais. O mod
 
 A regra `rules/yara/aurion-lab.yar` é uma fixture sintética e serve apenas para validar o pipeline; ela não detecta ameaças reais. Instale o binário `yr` a partir dos [releases oficiais do YARA-X](https://github.com/VirusTotal/yara-x/releases) para executar o adaptador. Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
 
+
+## Aurion Performance & Cleaner — CPU e limpeza reversível
+
+Diagnóstico do processador, frequência/governor, temperaturas expostas pelo Linux e perfis de energia suportados:
+
+```bash
+python3 aurion_security_scan.py cpu scan --output aurion-cpu-performance.json
+python3 aurion_security_scan.py cpu profile --set balanced --confirm
+# performance: somente quando suportado, com alimentação e temperatura adequadas
+python3 aurion_security_scan.py cpu profile --set performance --confirm
+```
+
+O módulo não faz overclock, não altera tensão/BIOS e não desativa proteções térmicas. O perfil `performance` só é aplicado se estiver disponível e se as verificações térmicas/energia permitirem.
+
+Limpeza de temporários em duas etapas:
+
+```bash
+python3 aurion_security_scan.py cleanup preview --older-than-days 30 --output aurion-cleanup-plan.json
+# Revise o JSON antes de autorizar qualquer movimento
+python3 aurion_security_scan.py cleanup quarantine --plan aurion-cleanup-plan.json --confirm
+# Use o ID retornado para restaurar
+python3 aurion_security_scan.py cleanup restore --quarantine-id IDENTIFICADOR --confirm
+```
+
+A limpeza é restrita à árvore temporária do usuário. Arquivos ocultos, links, hard links, arquivos de outros usuários e outros sistemas de arquivos são ignorados. O plano é revalidado antes da movimentação; nada é apagado permanentemente. A quarentena padrão fica em `~/.local/share/aurion/quarantine` e precisa estar no mesmo sistema de arquivos dos temporários.
+
+Abra `web/aurion-performance.html` para copiar os comandos. Consulte `docs/AURION-PERFORMANCE-CLEANER.md` para regras e limitações.
+
 ## Linha do tempo e grafo forense
 
 Abra `web/aurion-forensics.html` no Command Center para importar um conjunto JSON local, normalizar eventos em UTC, visualizar relações de coocorrência e listar candidatos a âncora entre artefatos distintos. A análise acontece no navegador e não transmite os arquivos. Consulte `docs/AURION-CORRELATION.md` para o contrato dos dados e as limitações: `mtime < ctime` é apenas um indício, referências a espaço livre dependem de metadados fornecidos por um parser, e correlação não identifica pessoas.
