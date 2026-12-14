@@ -53,7 +53,7 @@ Varredura de um caminho que você possui ou está autorizado a analisar:
 python3 aurion_security_scan.py clamav --path ./pasta-para-analisar --output aurion-antivirus-report.json
 ```
 
-O adaptador ClamAV não remove, não move e não coloca arquivos em quarentena. O resultado retorna as detecções e limitações conhecidas. Instalação e atualização de motores/assinaturas ficam sob controle do usuário e do gerenciador de pacotes do sistema.
+O adaptador ClamAV percorre diretórios recursivamente, limita a seleção a 2.000 arquivos regulares e não remove, não move e não coloca arquivos em quarentena. O resultado retorna as detecções e limitações conhecidas. Instalação e atualização de motores/assinaturas ficam sob controle do usuário e do gerenciador de pacotes do sistema.
 
 ## Limpeza assistida — não destrutiva
 
