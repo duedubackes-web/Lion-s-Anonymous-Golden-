@@ -224,8 +224,13 @@ def _parse_smart_health(payload: dict[str, Any]) -> dict[str, Any]:
     if severity == "unknown" and nvme and isinstance(critical_warning, int) and critical_warning == 0:
         severity = "healthy"
 
+    has_smart_data = (
+        isinstance(smart_status, dict) and isinstance(passed, bool)
+    ) or bool(nvme) or bool(table)
+
     return {
         "health": severity,
+        "data_present": has_smart_data,
         "smart_passed": passed if isinstance(passed, bool) else None,
         "temperature_celsius": temperature,
         "nvme_percentage_used": percentage_used if isinstance(percentage_used, int) else None,
@@ -296,11 +301,18 @@ def inspect_smart_storage() -> dict[str, Any]:
             "nvme_percentage_used": parsed["nvme_percentage_used"],
             "nvme_available_spare": parsed["nvme_available_spare"],
             "signals": parsed["signals"],
-            "status": "queried" if result.returncode in range(0, 256) else "query_failed",
+            "status": "queried" if parsed["data_present"] else "query_incomplete",
         })
 
+    successful_queries = sum(row["status"] == "queried" for row in reports)
+    aggregate_status = (
+        "queried" if successful_queries == len(reports) and reports
+        else "partial" if successful_queries
+        else "query_incomplete" if reports
+        else "no_smart_devices_found"
+    )
     return {
-        "status": "queried" if reports else "no_smart_devices_found",
+        "status": aggregate_status,
         "device_count": len(reports),
         "devices": reports,
         "limitations": [
@@ -335,16 +347,17 @@ def scan_device_health() -> dict[str, Any]:
         if isinstance(row, dict)
     ]
     recommendations: list[str] = []
+    known_health = [value for value in severities if value in {"healthy", "warning", "critical"}]
     if "critical" in severities:
         recommendations.append("ALERTA: SMART indicou condição crítica. Faça backup dos dados importantes imediatamente e procure avaliação técnica.")
     elif "warning" in severities:
         recommendations.append("SMART indicou sinais de atenção. Faça backup e acompanhe o dispositivo; não espere uma falha para proteger os dados.")
     if batteries.get("recommendations"):
         recommendations.extend(batteries["recommendations"])
-    if storage.get("status") != "queried":
-        recommendations.append("A saúde SMART não pôde ser confirmada. Ausência de dados não significa que o armazenamento esteja saudável.")
+    if storage.get("status") != "queried" or len(known_health) < len(severities):
+        recommendations.append("A saúde SMART não foi confirmada para todos os dispositivos. Dados ausentes ou incompletos não significam que o armazenamento esteja saudável.")
     if not recommendations:
-        recommendations.append("Nenhum alerta foi publicado pelos indicadores consultados. Mantenha backups e monitore periodicamente.")
+        recommendations.append("Os indicadores SMART consultados não publicaram alertas nesta amostra. Mantenha backups e monitore periodicamente.")
 
     return {
         "product": "Aurion Device Health",
