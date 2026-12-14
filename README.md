@@ -55,6 +55,23 @@ Referência para o desenho do laboratório: [nsacyber/simon-speck-supercop](http
 Identificador do projeto: `7x77`.
 
 
+
+## Aurion Cyber Defense — scanner de computador, Android e antivírus
+
+O scanner local foi unificado em `aurion_security_scan.py`:
+
+```bash
+python3 aurion_security_scan.py host --output aurion-host-report.json
+python3 aurion_security_scan.py engines --output aurion-engines.json
+adb devices -l
+python3 aurion_security_scan.py android --serial IDENTIFICADOR_ADB --output aurion-android-report.json
+python3 aurion_security_scan.py clamav --path ./pasta-autorizada --output aurion-antivirus-report.json
+```
+
+O modo host mede carga de CPU, memória, armazenamento e processos locais. O modo Android exige autorização ADB no próprio aparelho e consulta somente modelo, versão, bateria, volume `/data` e contagem de pacotes de terceiros. O modo ClamAV varre somente o caminho informado e não remove nem coloca arquivos em quarentena. Nenhuma função faz limpeza automática.
+
+Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
+
 ## Linha do tempo e grafo forense
 
 Abra `web/aurion-forensics.html` no Command Center para importar um conjunto JSON local, normalizar eventos em UTC, visualizar relações de coocorrência e listar candidatos a âncora entre artefatos distintos. A análise acontece no navegador e não transmite os arquivos. Consulte `docs/AURION-CORRELATION.md` para o contrato dos dados e as limitações: `mtime < ctime` é apenas um indício, referências a espaço livre dependem de metadados fornecidos por um parser, e correlação não identifica pessoas.
