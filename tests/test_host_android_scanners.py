@@ -18,7 +18,7 @@ class HostHealthTests(unittest.TestCase):
         self.assertEqual(report["mode"], "read-only")
         self.assertEqual(report["cpu"]["usage_percent"], 42.0)
         self.assertEqual(report["top_processes"][0]["name"], "editor")
-        self.assertTrue(any("Nenhum processo" in text for text in report["limitations"]))
+        self.assertTrue(any("A CPU não é limpa por software" in text for text in report["limitations"]))
         
     def test_interval_is_bounded(self):
         with self.assertRaises(ValueError):
