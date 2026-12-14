@@ -44,6 +44,9 @@
 <div class="cmd" id="engines-cmd">python3 aurion_security_scan.py engines --output aurion-engines.json</div>
 <button class="copy" data-copy="engines-cmd" type="button">Copiar comando</button>
 <p class="subtle">Verifica ClamAV, YARA-X, YARA legado e MVT Android. Sigma aparece como catálogo de regras, não como antivírus de arquivos.</p>
+<div class="cmd" id="yara-cmd">python3 aurion_security_scan.py yara-x --rules ./rules/yara --path ./pasta-autorizada --output aurion-yara-report.json</div>
+<button class="copy" data-copy="yara-cmd" type="button">Copiar comando YARA-X</button>
+<p class="subtle">YARA-X utiliza regras locais .yar/.yara. O repositório inclui uma regra sintética de laboratório para validar o fluxo.</p>
 </section>
 
 <section class="card">
@@ -73,7 +76,7 @@
 <h2>Camada de inteligência antivírus</h2>
 <ul>
 <li><strong>ClamAV:</strong> varredura local por assinaturas, já ligada ao adaptador Python.</li>
-<li><strong>YARA-X:</strong> motor de correspondência de padrões; próxima integração com regras revisadas.</li>
+<li><strong>YARA-X:</strong> varredura por padrões locais já integrada, com limites de CPU, threads e tempo.</li>
 <li><strong>Sigma:</strong> regras para eventos e logs; precisa de pipeline compatível.</li>
 <li><strong>MVT:</strong> ferramenta de perícia móvel consensual; não é um limpador de Android para consumidor.</li>
 <li><strong>Wazuh e osquery:</strong> referências para telemetria, inventário e proteção de endpoints, com análise de licença antes de distribuição.</li>
