@@ -12,6 +12,7 @@ from detection.antivirus import engine_inventory, scan_with_clamav, scan_with_ya
 from maintenance.cleanup import preview_cleanup, quarantine_from_plan, restore_quarantine
 from scanners.android import scan_android
 from scanners.cpu_optimizer import scan_cpu_performance, set_power_profile
+from scanners.device_health import scan_device_health
 from scanners.host_health import scan_host
 
 
@@ -34,7 +35,13 @@ def build_parser() -> argparse.ArgumentParser:
     host.add_argument("--interval", type=float, default=0.2, help="janela de amostragem entre 0.05 e 2 segundos")
     host.add_argument("--output", help="arquivo JSON de saída")
 
-    cpu = commands.add_parser("cpu", help="diagnóstico térmico, frequência e perfis de desempenho.")
+    device_health = commands.add_parser(
+        "device-health",
+        help="saúde SMART de armazenamento e indicadores de bateria, somente leitura.",
+    )
+    device_health.add_argument("--output", help="arquivo JSON de saída")
+
+    cpu = commands.add_parser("cpu", help="diagnóstico térmico, frequência e perfis de energia.")
     cpu_actions = cpu.add_subparsers(dest="cpu_action", required=True)
     cpu_scan = cpu_actions.add_parser("scan", help="diagnosticar CPU e temperatura sem alterações.")
     cpu_scan.add_argument("--interval", type=float, default=0.25)
@@ -93,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "host":
             report = scan_host(args.interval)
+        elif args.command == "device-health":
+            report = scan_device_health()
         elif args.command == "cpu" and args.cpu_action == "scan":
             report = scan_cpu_performance(args.interval)
         elif args.command == "cpu" and args.cpu_action == "profile":
