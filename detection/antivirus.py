@@ -1,6 +1,7 @@
 """Local antivirus engine inventory and non-destructive ClamAV scanning."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -155,7 +156,7 @@ def scan_with_yara_x(
         if not line.strip():
             continue
         try:
-            row = __import__("json").loads(line)
+            row = json.loads(line)
         except ValueError:
             parse_errors += 1
             continue
@@ -180,7 +181,7 @@ def scan_with_yara_x(
     errors = [line[-500:] for line in (result.stderr or "").splitlines() if line.strip()]
     if parse_errors:
         errors.append(f"{parse_errors} linha(s) da saída NDJSON não puderam ser interpretadas.")
-    if result.returncode != 0:
+    if result.returncode != 0 or parse_errors:
         status = "scan_error"
         if not errors:
             errors.append(f"YARA-X encerrou com código {result.returncode}.")
