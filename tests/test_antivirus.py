@@ -54,7 +54,7 @@ class AntivirusTests(unittest.TestCase):
             def fake_run(args, **kwargs):
                 captured["args"] = args
                 return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
-            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/clamscan"), \\
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/clamscan"), \
                  patch("detection.antivirus.subprocess.run", side_effect=fake_run):
                 report = scan_with_clamav(root)
             self.assertIn("--recursive", captured["args"])
