@@ -224,6 +224,9 @@ def quarantine_from_plan(
         raise ValueError("Versão ou estrutura do plano incompatível.")
     if len(plan["files"]) > MAX_PLAN_FILES:
         raise ValueError("O plano excede o limite de arquivos.")
+    older_than_days = plan.get("older_than_days")
+    if isinstance(older_than_days, bool) or not isinstance(older_than_days, int) or not MIN_AGE_DAYS <= older_than_days <= MAX_AGE_DAYS:
+        raise ValueError("Plano com idade mínima fora dos limites permitidos.")
     root = _validated_temp_scope(plan.get("root"))
     base = _quarantine_base(quarantine_dir, root)
     quarantine_id = uuid.uuid4().hex
@@ -240,7 +243,7 @@ def quarantine_from_plan(
 
     moved = []
     skipped = []
-    cutoff = datetime.now(timezone.utc).timestamp() - int(plan.get("older_than_days", 0)) * 86400
+    cutoff = datetime.now(timezone.utc).timestamp() - older_than_days * 86400
     root_device = root.stat().st_dev
     uid = _current_uid()
 
