@@ -19,7 +19,7 @@ class HostHealthTests(unittest.TestCase):
         self.assertEqual(report["cpu"]["usage_percent"], 42.0)
         self.assertEqual(report["top_processes"][0]["name"], "editor")
         self.assertTrue(any("Nenhum processo" in text for text in report["limitations"]))
-
+        
     def test_interval_is_bounded(self):
         with self.assertRaises(ValueError):
             host_health.scan_host(0)
@@ -46,6 +46,43 @@ class AndroidScannerTests(unittest.TestCase):
             report = android.scan_android()
         self.assertEqual(report["status"], "no_authorized_device")
         self.assertEqual(run.call_count, 1)
+
+    def test_authorized_device_is_only_queried_with_read_only_commands(self):
+        responses = [
+            "List of devices attached\nSERIAL123 device product:demo\n",
+            "Lab Pixel",
+            "Google",
+            "15",
+            "35",
+            "level: 75\ntemperature: 320\nhealth: 2",
+            "Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-1 1000 800 200 80% /data",
+            "package:com.example.one\npackage:com.example.two\n",
+        ]
+        with patch.object(android.shutil, "which", return_value="/usr/bin/adb"), \
+             patch.object(android, "_run", side_effect=responses) as run:
+            report = android.scan_android("SERIAL123")
+        self.assertEqual(report["status"], "diagnostics_completed")
+        self.assertEqual(report["device"]["model"], "Lab Pixel")
+        self.assertEqual(report["storage_data"]["used_percent"], 80)
+        self.assertEqual(report["third_party_package_count"], 2)
+        self.assertEqual(report["device"]["serial"], "redacted")
+        calls = [call.args[0] for call in run.call_args_list[1:]]
+        allowed = {
+            ("getprop", "ro.product.model"),
+            ("getprop", "ro.product.manufacturer"),
+            ("getprop", "ro.build.version.release"),
+            ("getprop", "ro.build.version.sdk"),
+            ("dumpsys", "battery"),
+            ("df", "-k", "/data"),
+            ("pm", "list", "packages", "-3"),
+        }
+        for args in calls:
+            self.assertIn(tuple(args[4:]), allowed)
+            self.assertEqual(args[3], "shell")
+
+    def test_timeout_is_bounded(self):
+        with self.assertRaises(ValueError):
+            android.scan_android(timeout=0)
 
     def test_storage_and_battery_parsers(self):
         storage = android._parse_data_filesystem(
