@@ -71,7 +71,7 @@ python3 aurion_security_scan.py clamav --path ./pasta-autorizada --output aurion
 
 O modo host mede carga de CPU, memória, armazenamento e processos locais. O modo Android exige autorização ADB no próprio aparelho e consulta somente modelo, versão, bateria, volume `/data` e contagem de pacotes de terceiros. O modo YARA-X usa regras locais revisadas, com limites de CPU/tempo/arquivos. O modo ClamAV varre somente o caminho informado e não remove nem coloca arquivos em quarentena. Nenhuma função faz limpeza automática.
 
-Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
+A regra `rules/yara/aurion-lab.yar` é uma fixture sintética e serve apenas para validar o pipeline; ela não detecta ameaças reais. Instale o binário `yr` a partir dos [releases oficiais do YARA-X](https://github.com/VirusTotal/yara-x/releases) para executar o adaptador. Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
 
 ## Linha do tempo e grafo forense
 
