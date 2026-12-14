@@ -63,6 +63,8 @@ def _parse_data_filesystem(output: str) -> dict[str, Any]:
 
 def scan_android(serial: str | None = None, timeout: int = 10) -> dict[str, Any]:
     """Inventory basic device health only; never reads personal files or changes settings."""
+    if isinstance(timeout, bool) or not isinstance(timeout, int) or not 1 <= timeout <= 120:
+        raise ValueError("timeout must be between 1 and 120 seconds")
     adb = shutil.which("adb")
     if not adb:
         return {
