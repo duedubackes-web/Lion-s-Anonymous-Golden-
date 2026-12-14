@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import platform
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -133,7 +134,7 @@ def _smart_device_inventory(binary: str) -> tuple[list[dict[str, str]], str | No
             continue
         if any(ord(char) < 32 for char in name):
             continue
-        normalized_type = device_type if isinstance(device_type, str) and len(device_type) <= 40 else ""
+        normalized_type = device_type if isinstance(device_type, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9,._:+-]{0,39}", device_type) else ""
         key = (name, normalized_type)
         if key in seen:
             continue
