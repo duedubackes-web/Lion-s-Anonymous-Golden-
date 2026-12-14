@@ -43,6 +43,9 @@ class CpuOptimizerTests(unittest.TestCase):
              patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \
              patch.object(cpu_optimizer, "_power_profile_inventory", side_effect=[inventory, verified]), \
              patch.object(cpu_optimizer.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = ""
+            run.return_value.stderr = ""
             result = cpu_optimizer.set_power_profile("balanced", confirm=True)
         self.assertEqual(result["previous_profile"], "power-saver")
         self.assertEqual(result["active_profile"], "balanced")
