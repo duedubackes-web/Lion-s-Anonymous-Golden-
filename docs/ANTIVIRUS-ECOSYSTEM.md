@@ -94,6 +94,32 @@ No Android, o Aurion não chama `pm clear`, não desinstala pacotes e não usa c
 - osquery: https://github.com/osquery/osquery
 - ADB: https://developer.android.com/tools/adb
 
+
+## Performance & Cleaner — contratos técnicos
+
+### Diagnóstico e perfil de CPU
+
+`scanners/cpu_optimizer.py` lê, sem escrita, as políticas CPUFreq disponíveis em `/sys/devices/system/cpu/cpufreq/policy*`, temperaturas expostas em `/sys/class/thermal/thermal_zone*`, turbo/boost quando publicado pelo driver e perfis de energia do `powerprofilesctl`.
+
+O comando `cpu profile` só aceita `balanced`, `power-saver` e `performance`, exige `--confirm`, verifica se o perfil está disponível e confirma o estado após a alteração. Performance é recusado quando a temperatura reportada atinge 85 °C ou mais, ou quando o sistema informa bateria descarregando sem alimentação externa. Mesmo permitido, o perfil pode elevar consumo, calor e ruído. Não há overclock, undervolting, mudança direta de sysfs, escrita em BIOS ou desativação de proteções.
+
+### Limpeza reversível
+
+`maintenance/cleanup.py` implementa prévia, plano JSON, quarentena e restauração. Por segurança, somente aceita diretórios dentro do `tempfile.gettempdir()` do usuário atual. Idade mínima de 7 dias; padrão de 30 dias. Arquivos ocultos, links simbólicos, hard links, arquivos de outros proprietários e outros sistemas de arquivos são ignorados. A varredura limita o trabalho a 10.000 entradas e o plano a 1.000 arquivos.
+
+A aplicação exige um plano prévio e `--confirm`. Antes de mover, o módulo revalida tipo, proprietário, tamanho, inode, dispositivo e timestamps; arquivo alterado desde a prévia é rejeitado. A movimentação usa quarentena no mesmo sistema de arquivos, com manifesto atualizado a cada item. A restauração nunca sobrescreve um arquivo novo no caminho original. Não existe exclusão permanente no módulo.
+
+A pasta padrão é `~/.local/share/aurion/quarantine`. Se ela estiver em outro sistema de arquivos, a operação falha de forma segura; pode-se informar `--quarantine-dir` para escolher outro local no mesmo volume. Feche aplicações que possam usar arquivos temporários antes da aplicação. A idade e os metadados não provam que um arquivo esteja sem uso.
+
+### Referências de projeto
+
+- Linux CPUFreq: https://www.kernel.org/doc/html/latest/admin-guide/pm/cpufreq.html
+- power-profiles-daemon / powerprofilesctl: https://manpages.debian.org/unstable/power-profiles-daemon/powerprofilesctl.1.en.html
+- BleachBit — pré-visualização antes de limpeza: https://docs.bleachbit.org/doc/general-usage/
+- BleachBit — cache pode acelerar acessos subsequentes: https://docs.bleachbit.org/doc/frequently-asked-questions/
+
+O Aurion não copia o código do BleachBit; adota apenas o padrão operacional de pré-visualização/revisão antes de qualquer ação. A limpeza é deliberadamente mais restrita e reversível.
+
 ## Não implementado ainda
 
 - Proteção em tempo real e bloqueio de execução.
