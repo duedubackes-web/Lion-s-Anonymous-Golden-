@@ -54,6 +54,59 @@ Referência para o desenho do laboratório: [nsacyber/simon-speck-supercop](http
 
 Identificador do projeto: `7x77`.
 
+
+
+## Aurion Cyber Defense — scanner de computador, Android e antivírus
+
+O scanner local foi unificado em `aurion_security_scan.py`:
+
+```bash
+python3 aurion_security_scan.py host --output aurion-host-report.json
+python3 aurion_security_scan.py engines --output aurion-engines.json
+python3 aurion_security_scan.py yara-x --rules ./rules/yara --path ./pasta-autorizada --output aurion-yara-report.json
+adb devices -l
+python3 aurion_security_scan.py android --serial IDENTIFICADOR_ADB --output aurion-android-report.json
+python3 aurion_security_scan.py clamav --path ./pasta-autorizada --output aurion-antivirus-report.json
+```
+
+O modo host mede carga de CPU, memória, armazenamento e processos locais. O modo Android exige autorização ADB no próprio aparelho e consulta somente modelo, versão, bateria, volume `/data` e contagem de pacotes de terceiros. O modo YARA-X usa regras locais revisadas, com limites de CPU/tempo/arquivos. O modo ClamAV varre somente o caminho informado e não remove nem coloca arquivos em quarentena. Nenhuma função faz limpeza automática.
+
+A regra `rules/yara/aurion-lab.yar` é uma fixture sintética e serve apenas para validar o pipeline; ela não detecta ameaças reais. Instale o binário `yr` a partir dos [releases oficiais do YARA-X](https://github.com/VirusTotal/yara-x/releases) para executar o adaptador. Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
+
+
+## Aurion Performance & Cleaner — CPU e limpeza reversível
+
+Diagnóstico do processador, frequência/governor, temperaturas expostas pelo Linux e perfis de energia suportados:
+
+```bash
+python3 aurion_security_scan.py cpu scan --output aurion-cpu-performance.json
+python3 aurion_security_scan.py cpu profile --set balanced --confirm
+# performance: somente quando suportado, com alimentação e temperatura adequadas
+python3 aurion_security_scan.py cpu profile --set performance --confirm
+```
+
+O módulo não faz overclock, não altera tensão/BIOS e não desativa proteções térmicas. O perfil `performance` só é aplicado se estiver disponível e se as verificações térmicas/energia permitirem.
+
+Limpeza de temporários em duas etapas:
+
+```bash
+python3 aurion_security_scan.py cleanup preview --older-than-days 30 --output aurion-cleanup-plan.json
+# Revise o JSON antes de autorizar qualquer movimento
+python3 aurion_security_scan.py cleanup quarantine --plan aurion-cleanup-plan.json --confirm
+# Use o ID retornado para restaurar
+python3 aurion_security_scan.py cleanup restore --quarantine-id IDENTIFICADOR --confirm
+```
+
+A limpeza é restrita à árvore temporária do usuário. Arquivos ocultos, links, hard links, arquivos de outros usuários e outros sistemas de arquivos são ignorados. O plano é revalidado antes da movimentação; nada é apagado permanentemente. A quarentena padrão fica em `~/.local/share/aurion/quarantine` e precisa estar no mesmo sistema de arquivos dos temporários.
+
+Abra `web/aurion-performance.html` para copiar os comandos. Consulte `docs/AURION-PERFORMANCE-CLEANER.md` para regras e limitações.
+
+## Linha do tempo e grafo forense
+
+Abra `web/aurion-forensics.html` no Command Center para importar um conjunto JSON local, normalizar eventos em UTC, visualizar relações de coocorrência e listar candidatos a âncora entre artefatos distintos. A análise acontece no navegador e não transmite os arquivos. Consulte `docs/AURION-CORRELATION.md` para o contrato dos dados e as limitações: `mtime < ctime` é apenas um indício, referências a espaço livre dependem de metadados fornecidos por um parser, e correlação não identifica pessoas.
+
+Os módulos Python `detection/anti_forensics.py`, `correlation/timeline.py` e `correlation/entity_graph.py` possuem testes sintéticos executados pelo workflow em Python 3.11, 3.12 e 3.13.
+
 ## Investigação de arquivos
 
 No painel Aurion, abra **Investigação de arquivos**. Os botões identificam formatos por assinatura binária, verificam SHA-256 com uma referência opcional e exportam um evento para a Central de evidências. Arquivos são processados localmente, até 32 MiB, sem execução ou extração de conteúdo. A identificação é preliminar. Use o exemplo sintético para testar.
@@ -83,3 +136,16 @@ Referência para triagem do Java4Shell: [CISA — CVE-2026-114938](https://conte
 Abra `web/aurion-integracoes.html` no navegador para ver os links oficiais, as etapas de conexão e um prompt inicial para o Codex. No VS Code, use **File → Open Folder…** e selecione a pasta local do repositório; depois abra o painel Codex e entre com sua conta ChatGPT. Não é necessário inserir uma API key para autenticação com ChatGPT. A extensão pode editar somente a pasta aberta, conforme as permissões e aprovações configuradas.
 
 O workflow `.github/workflows/tests.yml` executa a suíte de testes em Python 3.11, 3.12 e 3.13 em cada push para `main` e em pull requests. O repositório é público; o workflow não exige secrets, serviços externos pagos nem envia os arquivos de evidência para terceiros.
+
+
+## Aurion Device Health — SMART e bateria
+
+Execute o diagnóstico local e somente leitura:
+
+~~~bash
+python3 aurion_security_scan.py device-health --output aurion-device-health.json
+~~~
+
+Quando smartctl estiver instalado e o controlador expuser os dados, o módulo consulta o estado SMART, indicadores NVMe e atributos ATA selecionados, com limite de oito dispositivos. Também lê saúde, ciclos e capacidade atual/de projeto da bateria quando publicados pelo Linux. Não usa sudo, não instala pacotes, não executa autotestes, não repara discos e não apaga arquivos. Número de série e identificadores semelhantes são omitidos.
+
+Ausência de smartctl ou de dados SMART não significa que o disco esteja saudável. Alertas críticos justificam backup imediato e avaliação técnica. Leia docs/AURION-DEVICE-HEALTH.md e abra web/aurion-device-health.html no Command Center.

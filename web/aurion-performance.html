@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION | Performance & Cleaner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#203b3d,transparent 34%),#0a1118;color:#edf7f4;font:15px/1.6 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:clamp(18px,4vw,56px)}a{color:#8cf0d1}.eyebrow{color:#8cf0d1;font-size:12px;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.05em;line-height:1.02;margin:12px 0}h2{font-size:21px;margin:0 0 10px}p{color:#b9c9ce}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:15px;margin:22px 0}.card{background:#14222b;border:1px solid #35505a;border-radius:16px;padding:21px}.tag{font-size:11px;color:#8cf0d1;font-weight:800;letter-spacing:.12em}.subtle{font-size:12px;color:#9db2ba}.cmd{padding:13px;background:#09151d;border:1px solid #314c56;border-radius:10px;color:#adf6dc;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:56px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,input,select{font:inherit;border-radius:9px;padding:10px 12px}button{cursor:pointer;border:1px solid #52716f;background:#183b3a;color:#aaf5db;font-weight:750}button.primary{background:#8cf0d1;color:#09221b;border-color:#8cf0d1}input,select{background:#09151d;color:#edf7f4;border:1px solid #49616c;min-width:160px}.note{border-left:3px solid #dbb36e;padding:9px 14px;background:#211e17;color:#e8d7b8;border-radius:0 8px 8px 0}.ok{border-left-color:#8cf0d1;background:#10251f;color:#c6efe0}section{margin:25px 0}ul,ol{padding-left:20px;color:#bdcdd0}li{margin:7px 0}footer{border-top:1px solid #31434d;margin-top:30px;padding-top:14px;color:#90a5ae;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">AURION CYBER · PERFORMANCE LAB</p>
+<h1>Performance & Cleaner</h1>
+<p>Diagnóstico do processador, perfis de energia e limpeza assistida de temporários. A interface prepara os comandos; as operações são executadas localmente no seu computador.</p>
+<p><a href="index.html">← Voltar ao Command Center</a></p>
+
+<div class="grid">
+<section class="card">
+<p class="tag">01 · CPU INTELLIGENCE</p>
+<h2>Diagnóstico de desempenho</h2>
+<p>Mede carga da CPU, lista processos consumidores, lê frequências e governors disponíveis, temperaturas expostas pelo kernel e perfil de energia ativo.</p>
+<div class="cmd" id="cpu-scan">python3 aurion_security_scan.py cpu scan --output aurion-cpu-performance.json</div>
+<button class="copy" data-copy="cpu-scan" type="button">Copiar comando</button>
+<p class="subtle">Em Linux, usa CPUFreq e sensores térmicos publicados pelo sistema. Campos não expostos pelo hardware aparecem como indisponíveis.</p>
+</section>
+
+<section class="card">
+<p class="tag">02 · POWER PROFILE</p>
+<h2>Perfis de energia</h2>
+<p>Selecione apenas perfis disponíveis no equipamento. Balanced é o ponto de partida recomendado; performance pode elevar temperatura, consumo e ruído.</p>
+<label for="profile">Perfil desejado</label>
+<div class="row">
+<select id="profile">
+<option value="balanced">balanced — uso cotidiano</option>
+<option value="power-saver">power-saver — economia</option>
+<option value="performance">performance — carga pesada</option>
+</select>
+<button id="profile-build" type="button">Montar comando</button>
+</div>
+<div class="cmd" id="profile-cmd">python3 aurion_security_scan.py cpu profile --set balanced --confirm</div>
+<button class="copy" data-copy="profile-cmd" type="button">Copiar comando</button>
+<p class="subtle">O AURION exige confirmação explícita. O perfil performance é bloqueado se os sensores disponíveis indicarem temperatura de 85 °C ou mais, ou se a bateria estiver descarregando sem alimentação externa.</p>
+</section>
+</div>
+
+<section class="card">
+<p class="tag">03 · CLEANUP PREVIEW</p>
+<h2>Limpeza de temporários</h2>
+<p>Analisa apenas a árvore do diretório temporário do usuário. O padrão é listar arquivos com mais de 30 dias, sem mover nem apagar nada.</p>
+<label for="age">Idade mínima dos arquivos</label>
+<div class="row">
+<select id="age">
+<option value="7">7 dias</option>
+<option value="14">14 dias</option>
+<option value="30" selected>30 dias</option>
+<option value="60">60 dias</option>
+<option value="90">90 dias</option>
+</select>
+<button id="preview-build" type="button">Montar prévia</button>
+</div>
+<div class="cmd" id="preview-cmd">python3 aurion_security_scan.py cleanup preview --older-than-days 30 --output aurion-cleanup-plan.json</div>
+<button class="copy" data-copy="preview-cmd" type="button">Copiar comando de prévia</button>
+<div class="note ok"><strong>Primeiro revise o plano JSON.</strong> Ele mostra cada caminho relativo, tamanho e metadados do arquivo. Não apaga nada.</div>
+</section>
+
+<section class="card">
+<p class="tag">04 · REVERSIBLE QUARANTINE</p>
+<h2>Quarentena e restauração</h2>
+<p>Depois de revisar o plano, você pode mover os itens elegíveis para uma quarentena local e restaurá-los posteriormente. A operação não faz exclusão permanente.</p>
+<div class="cmd" id="quarantine-cmd">python3 aurion_security_scan.py cleanup quarantine --plan aurion-cleanup-plan.json --confirm</div>
+<button class="copy" data-copy="quarantine-cmd" type="button">Copiar comando de quarentena</button>
+<p>O programa retorna um identificador de quarentena. Guarde esse identificador para restaurar:</p>
+<div class="row">
+<input id="qid" maxlength="32" placeholder="ID de 32 caracteres" autocomplete="off">
+<button id="restore-build" type="button">Montar restauração</button>
+</div>
+<div class="cmd" id="restore-cmd">python3 aurion_security_scan.py cleanup restore --quarantine-id ID --confirm</div>
+<button class="copy" data-copy="restore-cmd" type="button">Copiar comando de restauração</button>
+<p class="subtle">A quarentena padrão fica em ~/.local/share/aurion/quarantine. Ela precisa estar no mesmo sistema de arquivos dos temporários para que o movimento seja reversível. O programa recusa a operação se isso não for possível.</p>
+</section>
+
+<section class="card">
+<h2>O que o AURION protege</h2>
+<ul>
+<li>Não faz overclock, undervolting, alteração de BIOS ou desativação de proteção térmica.</li>
+<li>Não mata processos automaticamente nem limpa RAM à força.</li>
+<li>Não percorre Downloads, Documentos, fotos, projetos ou pastas de aplicativos.</li>
+<li>Ignora links simbólicos, arquivos ocultos, hard links, arquivos de outros usuários e outros sistemas de arquivos.</li>
+<li>Revalida tamanho, inode e timestamps antes de mover cada arquivo, para rejeitar itens que mudaram após a prévia.</li>
+<li>Não existe comando de exclusão permanente no módulo de limpeza.</li>
+</ul>
+</section>
+
+<p id="status" class="subtle" role="status" aria-live="polite"></p>
+<footer>Perfis de energia só atuam quando o daemon e o hardware os suportam. A limpeza é restrita a temporários antigos, mas aplicativos podem manter arquivos temporários em uso; feche os aplicativos relevantes antes de aplicar a quarentena.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('button.copy').forEach(button=>button.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($(button.dataset.copy).textContent);$('status').textContent='Comando copiado.'}
+  catch{$('status').textContent='Selecione o comando no quadro e copie manualmente.'}
+}));
+$('profile-build').addEventListener('click',()=>{
+  const profile=$('profile').value;
+  $('profile-cmd').textContent='python3 aurion_security_scan.py cpu profile --set '+profile+' --confirm';
+  $('status').textContent='Comando montado. Leia os avisos antes de executar.';
+});
+$('preview-build').addEventListener('click',()=>{
+  const age=Number($('age').value);
+  if(!Number.isInteger(age)||age<7||age>3650){$('status').textContent='Idade inválida.';return}
+  $('preview-cmd').textContent='python3 aurion_security_scan.py cleanup preview --older-than-days '+age+' --output aurion-cleanup-plan.json';
+  $('status').textContent='Prévia montada. Nenhum arquivo será alterado ao executar este comando.';
+});
+$('restore-build').addEventListener('click',()=>{
+  const id=$('qid').value.trim().toLowerCase();
+  if(!/^[a-f0-9]{32}$/.test(id)){$('status').textContent='Informe o ID de 32 caracteres retornado pela quarentena.';return}
+  $('restore-cmd').textContent='python3 aurion_security_scan.py cleanup restore --quarantine-id '+id+' --confirm';
+  $('status').textContent='Comando de restauração montado. Ele não sobrescreve arquivos existentes.';
+});
+</script>
+</body>
+</html>

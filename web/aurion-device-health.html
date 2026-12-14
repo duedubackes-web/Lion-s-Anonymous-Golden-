@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION | Device Health</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#263b4d,transparent 35%),#0a1118;color:#edf7f4;font:15px/1.65 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,56px)}
+a{color:#a9dcff}.eyebrow{color:#a9dcff;font-size:12px;letter-spacing:.16em;font-weight:800}
+h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.05em;line-height:1.02;margin:12px 0}
+h2{font-size:21px;margin:0 0 9px}p{color:#bdcbd2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:15px;margin:22px 0}
+.card{background:#14222b;border:1px solid #385365;border-radius:16px;padding:21px}
+.tag{font-size:11px;color:#a9dcff;font-weight:800;letter-spacing:.12em}
+.subtle{font-size:12px;color:#9fb3bd}
+.cmd{padding:13px;background:#09151d;border:1px solid #314c56;border-radius:10px;color:#c8e8ff;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid #66869b;background:#18384c;color:#c7e8ff;font:inherit;border-radius:9px;padding:10px 13px;font-weight:750}
+button.primary{background:#a9dcff;color:#082033;border-color:#a9dcff}
+.note{border-left:3px solid #d9b26e;padding:10px 14px;background:#211e17;color:#ead8b9;border-radius:0 8px 8px 0}
+.note.safe{border-left-color:#a9dcff;background:#102333;color:#d1e8f7}
+section{margin:24px 0}ul,ol{padding-left:20px;color:#c1cfd5}li{margin:7px 0}
+footer{border-top:1px solid #31434d;margin-top:30px;padding-top:14px;color:#90a5ae;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">AURION CYBER · DEVICE INTELLIGENCE</p>
+<h1>Device Health</h1>
+<p>Uma leitura técnica do armazenamento e da bateria: indicadores SMART de SSD/HD e capacidade de bateria publicada pelo Linux. A análise é local e somente leitura.</p>
+<p><a href="index.html">← Voltar ao Command Center</a> · <a href="../docs/AURION-DEVICE-HEALTH.md">Documentação técnica</a></p>
+
+<div class="grid">
+<section class="card">
+<p class="tag">01 · ONE-CLICK DIAGNOSTIC</p>
+<h2>Executar diagnóstico</h2>
+<p>O comando gera um relatório JSON no seu computador. Ele não repara discos, não apaga arquivos e não muda configurações.</p>
+<div class="cmd" id="scan-command">python3 aurion_security_scan.py device-health --output aurion-device-health.json</div>
+<div class="row"><button class="primary copy" data-copy="scan-command" type="button">Copiar comando</button></div>
+<p id="copy-status" class="subtle" role="status">Execute o comando no terminal, dentro da pasta do projeto.</p>
+</section>
+
+<section class="card">
+<p class="tag">02 · SMART STORAGE</p>
+<h2>Saúde de SSD e HD</h2>
+<p>Quando smartctl está disponível, o AURION consulta o estado SMART, indicadores NVMe e atributos ATA selecionados. A consulta é limitada a oito dispositivos.</p>
+<ul>
+<li>Falha informada pelo SMART ou alerta crítico NVMe.</li>
+<li>Setores ATA realocados, pendentes ou não corrigíveis, quando publicados.</li>
+<li>Desgaste NVMe e reserva disponível, quando suportados.</li>
+</ul>
+<p class="subtle">Sem smartctl, sem permissão ou sem suporte do controlador, o resultado será indisponível — nunca será tratado como “disco saudável”.</p>
+</section>
+
+<section class="card">
+<p class="tag">03 · BATTERY CONDITION</p>
+<h2>Condição da bateria</h2>
+<p>Lê carga, estado, saúde, ciclos e capacidade atual versus capacidade de projeto quando o kernel publica esses dados.</p>
+<p class="subtle">A estimativa é indicativa, não um teste laboratorial. Campos ausentes são reportados como indisponíveis.</p>
+</section>
+
+<section class="card">
+<p class="tag">04 · SAFE OPERATIONS</p>
+<h2>Limites de proteção</h2>
+<ul>
+<li>Nenhum sudo, elevação de privilégio ou senha.</li>
+<li>Nenhum autoteste SMART longo, reparo ou gravação no disco.</li>
+<li>Nenhum número de série, UUID ou conteúdo de arquivo no relatório.</li>
+<li>Nenhum envio externo ou instalação automática de pacotes.</li>
+</ul>
+<p class="note safe">Se o SMART emitir alerta crítico, faça backup imediato dos dados importantes e procure avaliação técnica. Um resultado sem alertas não garante que o disco não falhará.</p>
+</section>
+</div>
+
+<section class="card">
+<p class="tag">05 · HOW TO READ THE RESULT</p>
+<h2>Como interpretar</h2>
+<p><strong>critical:</strong> há sinal de falha ou alerta crítico publicado pelo dispositivo. Priorize backup e avaliação técnica.</p>
+<p><strong>warning:</strong> há indicador que merece acompanhamento, como setores pendentes ou desgaste NVMe atingido.</p>
+<p><strong>healthy:</strong> os indicadores consultados não publicaram alerta nessa amostra. Isso não é garantia de integridade futura.</p>
+<p><strong>unavailable / unknown:</strong> o sistema não forneceu dados suficientes. Verifique suporte do dispositivo e permissões, sem tentar contornar controles de acesso.</p>
+</section>
+
+<footer>AURION CYBER · Diagnóstico local, consentido e não destrutivo.</footer>
+</main>
+<script>
+document.querySelectorAll(".copy").forEach(button => {
+  button.addEventListener("click", async () => {
+    const target = document.getElementById(button.dataset.copy);
+    const status = document.getElementById("copy-status");
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      status.textContent = "Comando copiado. Cole-o no terminal dentro da pasta do projeto.";
+    } catch {
+      status.textContent = "A cópia automática não está disponível neste contexto. Selecione o comando e copie manualmente.";
+    }
+  });
+});
+</script>
+</body>
+</html>

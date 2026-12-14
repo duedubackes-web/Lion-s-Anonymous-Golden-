@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION | Cyber Defense</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#203b3d,transparent 34%),#0a1118;color:#edf7f4;font:15px/1.6 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,54px)}a{color:#8cf0d1}.eyebrow{color:#8cf0d1;font-size:12px;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.05em;line-height:1.02;margin:12px 0}h2{font-size:21px;margin:0 0 10px}h3{margin:0 0 6px;font-size:16px}p{color:#b9c9ce}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:15px;margin:22px 0}.card{background:#14222b;border:1px solid #35505a;border-radius:16px;padding:21px}.tag{font-size:11px;color:#8cf0d1;font-weight:800;letter-spacing:.12em}.subtle{font-size:12px;color:#9db2ba}.cmd{padding:13px;background:#09151d;border:1px solid #314c56;border-radius:10px;color:#adf6dc;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:56px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,input{font:inherit;border-radius:9px;padding:10px 12px}button{cursor:pointer;border:1px solid #52716f;background:#183b3a;color:#aaf5db;font-weight:750}button.primary{background:#8cf0d1;color:#09221b;border-color:#8cf0d1}input{background:#09151d;color:#edf7f4;border:1px solid #49616c;min-width:210px}.note{border-left:3px solid #dbb36e;padding:9px 14px;background:#211e17;color:#e8d7b8;border-radius:0 8px 8px 0}.ok{border-left-color:#8cf0d1;background:#10251f;color:#c6efe0}section{margin:25px 0}ul{padding-left:20px;color:#bdcdd0}li{margin:7px 0}footer{border-top:1px solid #31434d;margin-top:30px;padding-top:14px;color:#90a5ae;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">AURION CYBER · COMMAND CENTER</p>
+<h1>Cyber Defense</h1>
+<p>Diagnóstico local do computador, inspeção básica de Android autorizado e integração inicial com motores antivírus. Esta página prepara os comandos; a execução acontece no seu computador, não no navegador.</p>
+<p><a href="index.html">← Voltar ao Command Center</a> · <a href="aurion-performance.html">Abrir Performance & Cleaner →</a></p>
+
+<div class="grid">
+<section class="card">
+<p class="tag">01 · HOST HEALTH</p>
+<h2>CPU, memória e armazenamento</h2>
+<p>Coleta uma amostra de uso da CPU, lista processos locais por consumo, mede memória e espaço livre. Não encerra processos nem apaga arquivos.</p>
+<div class="cmd" id="host-cmd">python3 aurion_security_scan.py host --output aurion-host-report.json</div>
+<button class="copy" data-copy="host-cmd" type="button">Copiar comando</button>
+<p class="subtle">No Linux, o scanner lê /proc. Em Windows/macOS, a leitura detalhada de CPU e processos requer psutil instalado.</p>
+</section>
+
+<section class="card">
+<p class="tag">02 · ANDROID HEALTH</p>
+<h2>Diagnóstico do smartphone</h2>
+<p>Consulta modelo, versão do Android, nível/temperatura da bateria, uso de /data e quantidade de pacotes de terceiros usando ADB autorizado.</p>
+<label for="serial">Serial exibido pelo ADB</label>
+<div class="row"><input id="serial" maxlength="160" placeholder="Ex.: R58M123456A" autocomplete="off"><button id="android-build" type="button">Montar comando</button></div>
+<div class="cmd" id="android-cmd">adb devices -l</div>
+<button class="copy" data-copy="android-cmd" type="button">Copiar comando</button>
+<p class="subtle">Desbloqueie o aparelho e aceite a solicitação de depuração USB na própria tela. Se houver mais de um aparelho, selecione o serial correto.</p>
+</section>
+
+<section class="card">
+<p class="tag">03 · ANTIVIRUS INVENTORY</p>
+<h2>Motores disponíveis</h2>
+<p>Identifica ferramentas já instaladas. Não instala pacotes, não baixa regras e não transmite arquivos.</p>
+<div class="cmd" id="engines-cmd">python3 aurion_security_scan.py engines --output aurion-engines.json</div>
+<button class="copy" data-copy="engines-cmd" type="button">Copiar comando</button>
+<p class="subtle">Verifica ClamAV, YARA-X, YARA legado e MVT Android. Sigma aparece como catálogo de regras, não como antivírus de arquivos.</p>
+<div class="cmd" id="yara-cmd">python3 aurion_security_scan.py yara-x --rules ./rules/yara --path ./pasta-autorizada --output aurion-yara-report.json</div>
+<button class="copy" data-copy="yara-cmd" type="button">Copiar comando YARA-X</button>
+<p class="subtle">YARA-X utiliza regras locais .yar/.yara. O repositório inclui uma regra sintética de laboratório para validar o fluxo.</p>
+<p><a href="https://github.com/VirusTotal/yara-x/releases">Binários oficiais YARA-X</a> · <a href="https://virustotal.github.io/yara-x/docs/cli/commands/">Manual do comando yr scan</a> · <a href="https://docs.clamav.net/manual/Usage/Scanning.html">Manual ClamAV</a></p>
+</section>
+
+<section class="card">
+<p class="tag">04 · FILE SCAN</p>
+<h2>Varredura ClamAV</h2>
+<p>Analisa um arquivo ou diretório que você escolheu. O adaptador foi configurado para não remover, mover ou colocar itens em quarentena.</p>
+<label for="path">Caminho local autorizado</label>
+<div class="row"><input id="path" maxlength="500" placeholder="./pasta-para-analisar"><button id="clam-build" type="button">Montar comando</button></div>
+<div class="cmd" id="clam-cmd">python3 aurion_security_scan.py clamav --path ./pasta-para-analisar --output aurion-antivirus-report.json</div>
+<button class="copy" data-copy="clam-cmd" type="button">Copiar comando</button>
+<p class="subtle">Requer ClamAV instalado e assinaturas locais disponíveis. Percorre diretórios recursivamente, limita o conjunto a 2.000 arquivos regulares e respeita limites de tamanho e profundidade.</p>
+</section>
+</div>
+
+<section class="card">
+<h2>Como liberar espaço sem arriscar dados</h2>
+<div class="note ok"><strong>Regra do Aurion:</strong> diagnosticar primeiro; nenhuma limpeza automática.</div>
+<ul>
+<li><strong>CPU:</strong> não existe limpeza de CPU por software. Revise os processos identificados e feche somente aplicativos que você reconhece.</li>
+<li><strong>Computador:</strong> revise Downloads, arquivos grandes e caches pelas ferramentas do sistema. Não remova arquivos de sistema nem pastas desconhecidas.</li>
+<li><strong>Android:</strong> use Configurações → Armazenamento e Configurações → Apps → Armazenamento → Limpar cache. Não automatize "Limpar dados", pois isso pode remover sessões, mensagens e arquivos.</li>
+<li><strong>Temperatura:</strong> alta temperatura pode indicar carga ou problema físico de ventilação; o software não remove poeira do cooler.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Camada de inteligência antivírus</h2>
+<ul>
+<li><strong>ClamAV:</strong> varredura local por assinaturas, já ligada ao adaptador Python.</li>
+<li><strong>YARA-X:</strong> varredura por padrões locais já integrada, com limites de CPU, threads e tempo.</li>
+<li><strong>Sigma:</strong> regras para eventos e logs; precisa de pipeline compatível.</li>
+<li><strong>MVT:</strong> ferramenta de perícia móvel consensual; não é um limpador de Android para consumidor.</li>
+<li><strong>Wazuh e osquery:</strong> referências para telemetria, inventário e proteção de endpoints, com análise de licença antes de distribuição.</li>
+</ul>
+<p><a href="https://github.com/Cisco-Talos/clamav">ClamAV</a> · <a href="https://github.com/VirusTotal/yara-x">YARA-X</a> · <a href="https://github.com/SigmaHQ/sigma">Sigma</a> · <a href="https://github.com/mvt-project/mvt">MVT</a> · <a href="https://github.com/wazuh/wazuh">Wazuh</a> · <a href="https://github.com/osquery/osquery">osquery</a></p>
+<p><a href="../docs/ANTIVIRUS-ECOSYSTEM.md">Abrir matriz técnica, licenças e governança do ecossistema antivírus</a></p>
+</section>
+
+<p id="status" class="subtle" role="status" aria-live="polite"></p>
+<footer>Os relatórios são locais. Ausência de detecção não comprova que um dispositivo esteja livre de ameaças. Toda evidência deve ter origem e autorização documentadas.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('button.copy').forEach(button=>button.addEventListener('click',async()=>{
+  const value=$(button.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(value);$('status').textContent='Comando copiado.'}
+  catch{$('status').textContent='Selecione o comando no quadro e copie manualmente.'}
+}));
+$('android-build').addEventListener('click',()=>{
+  const serial=$('serial').value.trim();
+  if(!serial || !/^[A-Za-z0-9._:-]{1,160}$/.test(serial)){
+    $('status').textContent='Informe o serial exibido por adb devices -l.';
+    return;
+  }
+  $('android-cmd').textContent='python3 aurion_security_scan.py android --serial '+serial+' --output aurion-android-report.json';
+  $('status').textContent='Comando Android montado. Confirme o serial antes de executar.';
+});
+$('clam-build').addEventListener('click',()=>{
+  const path=$('path').value.trim();
+  if(!path || path.startsWith('-') || /[\r\n]/.test(path)){
+    $('status').textContent='Informe um caminho local válido, sem iniciar com hífen.';
+    return;
+  }
+  $('clam-cmd').textContent='python3 aurion_security_scan.py clamav --path "'+path.replace(/"/g,'\\"')+'" --output aurion-antivirus-report.json';
+  $('status').textContent='Comando ClamAV montado. Revise o caminho antes de executar.';
+});
+</script>
+</body>
+</html>

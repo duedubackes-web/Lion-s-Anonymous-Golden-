@@ -1,0 +1,3 @@
+AURION LAB FIXTURE
+AURION_LAB_SYNTHETIC_MARKER_2026
+This is benign synthetic content for testing the rule pipeline.
