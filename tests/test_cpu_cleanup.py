@@ -36,6 +36,30 @@ class CpuOptimizerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cpu_optimizer.set_power_profile("balanced")
 
+    def test_balanced_profile_changes_only_after_explicit_confirmation(self):
+        inventory = {"status": "ok", "active": "power-saver", "profiles": ["balanced", "power-saver"]}
+        verified = {"status": "ok", "active": "balanced", "profiles": ["balanced", "power-saver"]}
+        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \\
+             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \\
+             patch.object(cpu_optimizer, "_power_profile_inventory", side_effect=[inventory, verified]), \\
+             patch.object(cpu_optimizer.subprocess, "run") as run:
+            result = cpu_optimizer.set_power_profile("balanced", confirm=True)
+        self.assertEqual(result["previous_profile"], "power-saver")
+        self.assertEqual(result["active_profile"], "balanced")
+        run.assert_called_once()
+
+    def test_performance_profile_is_blocked_at_high_temperature(self):
+        inventory = {"status": "ok", "active": "balanced", "profiles": ["balanced", "performance"]}
+        scaling = {"thermal_zones": [{"sensor": "cpu", "temperature_celsius": 85.0}]}
+        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \\
+             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \\
+             patch.object(cpu_optimizer, "_power_profile_inventory", return_value=inventory), \\
+             patch.object(cpu_optimizer, "inspect_cpu_scaling", return_value=scaling), \\
+             patch.object(cpu_optimizer.subprocess, "run") as run:
+            with self.assertRaises(RuntimeError):
+                cpu_optimizer.set_power_profile("performance", confirm=True)
+        run.assert_not_called()
+
     def test_profile_name_is_allowlisted(self):
         with self.assertRaises(ValueError):
             cpu_optimizer.set_power_profile("overclock")
@@ -90,6 +114,21 @@ class CleanupTests(unittest.TestCase):
             restored = restore_quarantine(result["quarantine_id"], confirm=True, quarantine_dir=quarantine_base)
             self.assertEqual(restored["restored_count"], 1)
             self.assertEqual(original.read_text(), "temporary test file")
+
+    def test_tampered_plan_cannot_reduce_minimum_age(self):
+        with tempfile.TemporaryDirectory() as temp_root:
+            base = Path(temp_root)
+            root = base / "scope"
+            root.mkdir()
+            original = root / "stale.tmp"
+            self._old_file(original)
+            plan_path = base / "plan.json"
+            plan = preview_cleanup(root, older_than_days=30)
+            plan["older_than_days"] = 1
+            plan_path.write_text(json.dumps(plan))
+            with self.assertRaises(ValueError):
+                quarantine_from_plan(plan_path, confirm=True, quarantine_dir=base / "quarantine")
+            self.assertTrue(original.exists())
 
     def test_changed_file_is_not_quarantined_after_preview(self):
         with tempfile.TemporaryDirectory() as temp_root:
