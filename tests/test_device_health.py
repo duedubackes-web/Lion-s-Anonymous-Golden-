@@ -120,6 +120,31 @@ class SmartHealthTests(unittest.TestCase):
         self.assertNotIn("sudo", query)
         self.assertNotIn("--test", query)
 
+    def test_smart_inventory_rejects_untrusted_device_type(self):
+        payload = {"devices": [{"name": "/dev/sda", "type": "; touch /tmp/should-not-run"}]}
+        result = SimpleNamespace(stdout=json.dumps(payload), returncode=0, stderr="")
+        with patch.object(device_health.subprocess, "run", return_value=result):
+            found, error = device_health._smart_device_inventory("/usr/sbin/smartctl")
+        self.assertIsNone(error)
+        self.assertEqual(found[0]["device_type"], "")
+
+    def test_smart_payload_without_health_fields_is_incomplete(self):
+        parsed = device_health._parse_smart_health({"model_name": "example"})
+        self.assertFalse(parsed["data_present"])
+        self.assertEqual(parsed["health"], "unknown")
+
+    def test_unknown_storage_data_is_not_presented_as_healthy(self):
+        with patch.object(device_health.platform, "system", return_value="Linux"), \
+             patch.object(device_health, "inspect_smart_storage", return_value={
+                 "status": "queried",
+                 "devices": [{"device": "/dev/sda", "health": "unknown", "status": "queried"}],
+             }), \
+             patch.object(device_health, "inspect_batteries", return_value={
+                 "status": "no_battery_detected", "count": 0, "batteries": [], "recommendations": [],
+             }):
+            report = device_health.scan_device_health()
+        self.assertTrue(any("não foi confirmada" in item for item in report["recommendations"]))
+
     def test_absent_smartctl_does_not_claim_storage_is_healthy(self):
         with patch.object(device_health.shutil, "which", return_value=None):
             report = device_health.inspect_smart_storage()
