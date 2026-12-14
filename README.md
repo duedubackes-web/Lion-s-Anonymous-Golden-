@@ -54,6 +54,13 @@ Referência para o desenho do laboratório: [nsacyber/simon-speck-supercop](http
 
 Identificador do projeto: `7x77`.
 
+
+## Linha do tempo e grafo forense
+
+Abra `web/aurion-forensics.html` no Command Center para importar um conjunto JSON local, normalizar eventos em UTC, visualizar relações de coocorrência e listar candidatos a âncora entre artefatos distintos. A análise acontece no navegador e não transmite os arquivos. Consulte `docs/AURION-CORRELATION.md` para o contrato dos dados e as limitações: `mtime < ctime` é apenas um indício, referências a espaço livre dependem de metadados fornecidos por um parser, e correlação não identifica pessoas.
+
+Os módulos Python `detection/anti_forensics.py`, `correlation/timeline.py` e `correlation/entity_graph.py` possuem testes sintéticos executados pelo workflow em Python 3.11, 3.12 e 3.13.
+
 ## Investigação de arquivos
 
 No painel Aurion, abra **Investigação de arquivos**. Os botões identificam formatos por assinatura binária, verificam SHA-256 com uma referência opcional e exportam um evento para a Central de evidências. Arquivos são processados localmente, até 32 MiB, sem execução ou extração de conteúdo. A identificação é preliminar. Use o exemplo sintético para testar.
