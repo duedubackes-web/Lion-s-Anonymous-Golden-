@@ -22,7 +22,7 @@ A documentação do ClamAV esclarece que ele é um toolkit antivírus, mas não 
 
 - `scanners/host_health.py`: mede uso de CPU, memória, armazenamento e processos locais; não encerra processos.
 - `scanners/android.py`: consulta modelo, versão Android, bateria, volume /data e quantidade de pacotes de terceiros via ADB autorizado.
-- `detection/antivirus.py`: inventaria executáveis locais e oferece varredura explícita não destrutiva via ClamAV.
+- `detection/antivirus.py`: inventaria executáveis locais e oferece varreduras explícitas não destrutivas via ClamAV e YARA-X.
 - `aurion_security_scan.py`: CLI unificada para diagnóstico do host, Android, motores disponíveis e varredura ClamAV.
 - `tests/test_host_android_scanners.py` e `tests/test_antivirus.py`: contratos com dados sintéticos e comandos simulados.
 
@@ -47,7 +47,15 @@ adb devices -l
 python3 aurion_security_scan.py android --serial IDENTIFICADOR_ADB --output aurion-android-report.json
 ```
 
-Varredura de um caminho que você possui ou está autorizado a analisar:
+Varredura YARA-X com regras locais revisadas:
+
+```bash
+python3 aurion_security_scan.py yara-x --rules ./rules/yara --path ./pasta-autorizada --output aurion-yara-report.json
+```
+
+O adaptador exige o executável `yr`, limita CPU, threads, tempo, tamanho do conjunto de regras e quantidade de arquivos. O repositório contém uma regra sintética de laboratório, não uma assinatura de ameaça real.
+
+Varredura ClamAV de um caminho que você possui ou está autorizado a analisar:
 
 ```bash
 python3 aurion_security_scan.py clamav --path ./pasta-para-analisar --output aurion-antivirus-report.json
