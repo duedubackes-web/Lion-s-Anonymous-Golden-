@@ -287,6 +287,7 @@ def quarantine_from_plan(
             "status": "nothing_quarantined",
             "quarantine_id": None,
             "moved_files": [],
+            "moved_count": 0,
             "skipped": skipped,
         }
     return {
