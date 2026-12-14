@@ -39,9 +39,9 @@ class CpuOptimizerTests(unittest.TestCase):
     def test_balanced_profile_changes_only_after_explicit_confirmation(self):
         inventory = {"status": "ok", "active": "power-saver", "profiles": ["balanced", "power-saver"]}
         verified = {"status": "ok", "active": "balanced", "profiles": ["balanced", "power-saver"]}
-        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \\
-             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \\
-             patch.object(cpu_optimizer, "_power_profile_inventory", side_effect=[inventory, verified]), \\
+        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \
+             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \
+             patch.object(cpu_optimizer, "_power_profile_inventory", side_effect=[inventory, verified]), \
              patch.object(cpu_optimizer.subprocess, "run") as run:
             result = cpu_optimizer.set_power_profile("balanced", confirm=True)
         self.assertEqual(result["previous_profile"], "power-saver")
@@ -51,10 +51,10 @@ class CpuOptimizerTests(unittest.TestCase):
     def test_performance_profile_is_blocked_at_high_temperature(self):
         inventory = {"status": "ok", "active": "balanced", "profiles": ["balanced", "performance"]}
         scaling = {"thermal_zones": [{"sensor": "cpu", "temperature_celsius": 85.0}]}
-        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \\
-             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \\
-             patch.object(cpu_optimizer, "_power_profile_inventory", return_value=inventory), \\
-             patch.object(cpu_optimizer, "inspect_cpu_scaling", return_value=scaling), \\
+        with patch.object(cpu_optimizer.platform, "system", return_value="Linux"), \
+             patch.object(cpu_optimizer.shutil, "which", return_value="/usr/bin/powerprofilesctl"), \
+             patch.object(cpu_optimizer, "_power_profile_inventory", return_value=inventory), \
+             patch.object(cpu_optimizer, "inspect_cpu_scaling", return_value=scaling), \
              patch.object(cpu_optimizer.subprocess, "run") as run:
             with self.assertRaises(RuntimeError):
                 cpu_optimizer.set_power_profile("performance", confirm=True)
