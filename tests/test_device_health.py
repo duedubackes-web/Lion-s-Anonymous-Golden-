@@ -9,7 +9,7 @@ from scanners import device_health
 
 
 class BatteryHealthTests(unittest.TestCase):
-    def _battery(self, root: Path, *, health: str = "Good", full: int = 42_000_000):
+    def _battery(self, root: Path, *, health: str = "Good", full: int = 38_000_000):
         battery = root / "BAT0"
         battery.mkdir()
         values = {
@@ -30,7 +30,7 @@ class BatteryHealthTests(unittest.TestCase):
             self._battery(Path(directory))
             report = device_health.inspect_batteries(Path(directory))
         self.assertEqual(report["status"], "available")
-        self.assertEqual(report["batteries"][0]["health_percent_of_design"], 84.0)
+        self.assertEqual(report["batteries"][0]["health_percent_of_design"], 76.0)
         self.assertEqual(report["batteries"][0]["cycle_count"], 320)
         self.assertTrue(report["recommendations"])
 
