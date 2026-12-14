@@ -136,3 +136,16 @@ Referência para triagem do Java4Shell: [CISA — CVE-2026-114938](https://conte
 Abra `web/aurion-integracoes.html` no navegador para ver os links oficiais, as etapas de conexão e um prompt inicial para o Codex. No VS Code, use **File → Open Folder…** e selecione a pasta local do repositório; depois abra o painel Codex e entre com sua conta ChatGPT. Não é necessário inserir uma API key para autenticação com ChatGPT. A extensão pode editar somente a pasta aberta, conforme as permissões e aprovações configuradas.
 
 O workflow `.github/workflows/tests.yml` executa a suíte de testes em Python 3.11, 3.12 e 3.13 em cada push para `main` e em pull requests. O repositório é público; o workflow não exige secrets, serviços externos pagos nem envia os arquivos de evidência para terceiros.
+
+
+## Aurion Device Health — SMART e bateria
+
+Execute o diagnóstico local e somente leitura:
+
+~~~bash
+python3 aurion_security_scan.py device-health --output aurion-device-health.json
+~~~
+
+Quando smartctl estiver instalado e o controlador expuser os dados, o módulo consulta o estado SMART, indicadores NVMe e atributos ATA selecionados, com limite de oito dispositivos. Também lê saúde, ciclos e capacidade atual/de projeto da bateria quando publicados pelo Linux. Não usa sudo, não instala pacotes, não executa autotestes, não repara discos e não apaga arquivos. Número de série e identificadores semelhantes são omitidos.
+
+Ausência de smartctl ou de dados SMART não significa que o disco esteja saudável. Alertas críticos justificam backup imediato e avaliação técnica. Leia docs/AURION-DEVICE-HEALTH.md e abra web/aurion-device-health.html no Command Center.
