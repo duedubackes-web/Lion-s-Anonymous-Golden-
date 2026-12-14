@@ -45,6 +45,22 @@ class AntivirusTests(unittest.TestCase):
         self.assertEqual(report["status"], "detection_found")
         self.assertEqual(len(report["detections"]), 1)
 
+    def test_directory_scan_is_recursive_and_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "nested").mkdir()
+            (root / "nested" / "sample.txt").write_text("synthetic")
+            captured = {}
+            def fake_run(args, **kwargs):
+                captured["args"] = args
+                return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/clamscan"), \\
+                 patch("detection.antivirus.subprocess.run", side_effect=fake_run):
+                report = scan_with_clamav(root)
+            self.assertIn("--recursive", captured["args"])
+            self.assertEqual(report["regular_files_selected"], 1)
+            self.assertEqual(report["status"], "no_detection")
+
     def test_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "real.txt"
