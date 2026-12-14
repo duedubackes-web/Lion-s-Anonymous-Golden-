@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import platform
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -197,7 +198,7 @@ def scan_host(interval: float = 0.2) -> dict[str, Any]:
     return {
         "product": "Aurion Host Health Scanner",
         "mode": "read-only",
-        "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "host": {"system": platform.system(), "release": platform.release(), "machine": platform.machine(), "python": platform.python_version()},
         "cpu": {"usage_percent": cpu_percent, "logical_cores": os.cpu_count(), "load_average": load_average},
         "memory": memory,
