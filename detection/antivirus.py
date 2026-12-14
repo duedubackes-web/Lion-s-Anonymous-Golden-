@@ -1,6 +1,7 @@
 """Local antivirus engine inventory and non-destructive ClamAV scanning."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -47,6 +48,29 @@ def engine_inventory() -> dict[str, Any]:
     }
 
 
+MAX_SCAN_FILES = 2000
+
+
+def _count_regular_files(target: Path, maximum: int = MAX_SCAN_FILES) -> int:
+    """Count regular files without following symlinks; refuse oversized folders."""
+    if target.is_file():
+        return 1
+    count = 0
+    for current, directories, filenames in os.walk(target, followlinks=False):
+        directories[:] = [name for name in directories if not (Path(current) / name).is_symlink()]
+        for name in filenames:
+            candidate = Path(current) / name
+            try:
+                if candidate.is_symlink() or not candidate.is_file():
+                    continue
+            except OSError:
+                continue
+            count += 1
+            if count > maximum:
+                raise ValueError(f"A seleção excede o limite de {maximum} arquivos; escolha uma pasta menor.")
+    return count
+
+
 def scan_with_clamav(path: str | Path, timeout: int = 600) -> dict[str, Any]:
     """Scan one explicitly selected file/folder without deleting, quarantining or repairing it."""
     original = Path(path).expanduser()
@@ -55,6 +79,7 @@ def scan_with_clamav(path: str | Path, timeout: int = 600) -> dict[str, Any]:
     target = original.resolve(strict=True)
     if not target.is_file() and not target.is_dir():
         raise ValueError("O caminho deve ser um arquivo ou diretório.")
+    file_count = _count_regular_files(target)
     binary = shutil.which("clamscan")
     if not binary:
         raise RuntimeError("ClamAV (clamscan) não está instalado neste computador.")
@@ -69,10 +94,10 @@ def scan_with_clamav(path: str | Path, timeout: int = 600) -> dict[str, Any]:
         "--max-scansize=100M",
         "--max-files=2000",
         "--max-recursion=10",
-        "--follow-dir-symlinks=0",
-        "--follow-file-symlinks=0",
-        str(target),
     ]
+    if target.is_dir():
+        args.append("--recursive")
+    args.append(str(target))
     try:
         result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
@@ -105,6 +130,7 @@ def scan_with_clamav(path: str | Path, timeout: int = 600) -> dict[str, Any]:
         "engine": "ClamAV",
         "status": status,
         "target": str(target),
+        "regular_files_selected": file_count,
         "return_code": result.returncode,
         "detections": detections,
         "errors": errors,
@@ -112,7 +138,7 @@ def scan_with_clamav(path: str | Path, timeout: int = 600) -> dict[str, Any]:
         "limitations": [
             "Nenhum arquivo foi removido, colocado em quarentena ou modificado.",
             "O resultado depende da versão e da atualização das assinaturas locais.",
-            "Arquivos acima dos limites de tamanho e profundidade configurados podem não ser inspecionados.",
+            "A seleção limita-se a 2.000 arquivos regulares; arquivos acima dos limites de tamanho e profundidade podem ser ignorados.",
             "Ausência de detecção não significa ausência garantida de malware.",
         ],
     }
