@@ -63,12 +63,13 @@ O scanner local foi unificado em `aurion_security_scan.py`:
 ```bash
 python3 aurion_security_scan.py host --output aurion-host-report.json
 python3 aurion_security_scan.py engines --output aurion-engines.json
+python3 aurion_security_scan.py yara-x --rules ./rules/yara --path ./pasta-autorizada --output aurion-yara-report.json
 adb devices -l
 python3 aurion_security_scan.py android --serial IDENTIFICADOR_ADB --output aurion-android-report.json
 python3 aurion_security_scan.py clamav --path ./pasta-autorizada --output aurion-antivirus-report.json
 ```
 
-O modo host mede carga de CPU, memória, armazenamento e processos locais. O modo Android exige autorização ADB no próprio aparelho e consulta somente modelo, versão, bateria, volume `/data` e contagem de pacotes de terceiros. O modo ClamAV varre somente o caminho informado e não remove nem coloca arquivos em quarentena. Nenhuma função faz limpeza automática.
+O modo host mede carga de CPU, memória, armazenamento e processos locais. O modo Android exige autorização ADB no próprio aparelho e consulta somente modelo, versão, bateria, volume `/data` e contagem de pacotes de terceiros. O modo YARA-X usa regras locais revisadas, com limites de CPU/tempo/arquivos. O modo ClamAV varre somente o caminho informado e não remove nem coloca arquivos em quarentena. Nenhuma função faz limpeza automática.
 
 Abra `web/aurion-defesa.html` para o guia de utilização. Para entender a seleção de projetos, licenças, atribuição de regras e limitações, consulte `docs/ANTIVIRUS-ECOSYSTEM.md`. Motores não são instalados nem atualizados automaticamente; a ausência de alerta não comprova que o sistema está livre de ameaças.
 
