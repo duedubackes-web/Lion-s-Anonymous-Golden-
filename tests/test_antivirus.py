@@ -69,11 +69,11 @@ class AntivirusTests(unittest.TestCase):
             rules.write_text("rule lab { condition: false }")
             target.write_bytes(b"synthetic sample")
             captured = {}
-            ndjson = '{"path":"' + str(target) + '","rules":[{"identifier":"lab_rule","namespace":"default"}]}\\n'
+            ndjson = '{"path":"' + str(target) + '","rules":[{"identifier":"lab_rule","namespace":"default"}]}\n'
             def fake_run(args, **kwargs):
                 captured["args"] = args
                 return subprocess.CompletedProcess(args, 0, stdout=ndjson, stderr="")
-            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \\
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \
                  patch("detection.antivirus.subprocess.run", side_effect=fake_run):
                 report = scan_with_yara_x(rules, target)
         self.assertEqual(report["engine"], "YARA-X")
@@ -98,7 +98,7 @@ class AntivirusTests(unittest.TestCase):
             def fake_run(args, **kwargs):
                 captured["args"] = args
                 return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
-            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \\
+            with patch("detection.antivirus.shutil.which", return_value="/usr/bin/yr"), \
                  patch("detection.antivirus.subprocess.run", side_effect=fake_run):
                 report = scan_with_yara_x(rules, target)
         self.assertIn("--recursive=10", captured["args"])
