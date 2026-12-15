@@ -24,7 +24,7 @@ API_URL = "https://otx.alienvault.com/api/v1/indicators/file/{}/general"
 
 def _extract_hashes(report: dict[str, Any]) -> list[str]:
     found: set[str] = set()
-    for item in report.get("results", []):
+    for item in (report.get("results", []) + report.get("file_results", [])):
         if not isinstance(item, dict):
             continue
         hashes = item.get("hashes")
