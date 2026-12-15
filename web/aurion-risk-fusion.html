@@ -35,6 +35,12 @@ python3 aurion_cti_otx.py aurion-full-report.json --consent-hash-sharing --outpu
 python3 aurion_containment_receipt.py --case-id CASO-001 --action quarantine_file --target-ref sha256:HASH --mode monitor --output caso/receipt.json</pre>
 <p>O recibo registra as condições de política, simulação genérica, hash do alvo e encadeamento opcional. O HMAC-SHA256 é ativado quando a chave está configurada.</p>
 </section>
+<section class="panel" id="agent-control">
+<h2>5 · Agent Control Plane</h2>
+<p>O avaliador aplica allowlist, orçamento de autonomia e checkpoints humanos. O padrão é recommend-only:</p>
+<pre>python3 aurion_agent_control_plane.py request.json --output caso/agent-decision.json</pre>
+<p>Mesmo quando uma solicitação supervisionada é considerada elegível, nenhuma ferramenta é chamada nesta versão. A execução dependerá de um executor separado e auditado.</p>
+</section>
 <section class="panel">
 <h2>Limites honestos desta versão</h2>
 <ul><li>O OTX só consulta hashes mediante consentimento explícito.</li><li>Os pesos HIED e limiares R-Sentry ainda precisam de calibração com conjuntos rotulados.</li><li>O digital twin é uma simulação genérica, não uma réplica validada do seu computador.</li><li>O recibo não executa contenção. Não existe executor ativo neste incremento.</li><li>eBPF/BTF, forense de memória, Wazuh, Velociraptor e osquery ainda não estão integrados.</li></ul>
