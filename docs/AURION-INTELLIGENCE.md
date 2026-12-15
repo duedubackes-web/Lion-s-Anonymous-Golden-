@@ -64,3 +64,18 @@ O barramento é JSONL local com permissões restritas e append. O agendador usa
 somente a biblioteca padrão. O comando watch consome o watcher e associa a
 pontuação explicável aos eventos observados. A descoberta recursiva ignora links
 simbólicos e limita a coleta a 10.000 arquivos por execução.
+
+## Risk Graph (correlação explicável)
+
+Gera um grafo JSON local a partir do barramento, relacionando endpoint, processos,
+arquivos identificados por SHA-256 e categorias de achados. O export minimiza
+dados: não inclui caminhos completos, argumentos de processo nem conteúdo dos arquivos.
+
+```sh
+python3 aurion_risk_graph.py --input caso/events.jsonl --output caso/risk-graph.json --case-id CASO-001
+```
+
+O grafo agrupa processos por nome e endpoint; por isso é uma visão de triagem,
+não uma reconstrução forense definitiva de identidade de processo ou causalidade.
+Linhas JSONL inválidas são contabilizadas. O arquivo de saída é criado em modo
+exclusivo para evitar sobrescrever resultados anteriores.
