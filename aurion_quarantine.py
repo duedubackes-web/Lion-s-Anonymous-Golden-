@@ -107,11 +107,15 @@ def quarantine_file(source: Path, quarantine_root: Path, *, case_id: str,
 
     destination = case_dir / "quarantined.bin"
     try:
-        os.rename(original, destination)
+        # link() creates the destination atomically without overwriting an
+        # existing path; unlink the source only after the destination hash
+        # has been verified. A crash in between leaves two copies, not zero.
+        os.link(original, destination, follow_symlinks=False)
         moved_hash = sha256_file(destination)
         if moved_hash != digest:
-            os.rename(destination, original)
-            raise ValueError("Hash mudou durante a movimentação; arquivo restaurado à origem.")
+            os.unlink(destination)
+            raise ValueError("Hash mudou durante a movimentação; original preservado.")
+        os.unlink(original)
         record = {
             "schema": SCHEMA,
             "action": "quarantine",
@@ -128,7 +132,8 @@ def quarantine_file(source: Path, quarantine_root: Path, *, case_id: str,
     except Exception:
         if destination.exists() and not original.exists():
             try:
-                os.rename(destination, original)
+                os.link(destination, original, follow_symlinks=False)
+                os.unlink(destination)
             except OSError:
                 pass
         raise
@@ -173,10 +178,13 @@ def restore_file(case_dir: Path, destination: Path, *, confirm_sha256: str,
     target = target_parent / target.name
     if source.stat().st_dev != target_parent.stat().st_dev:
         raise ValueError("Origem e destino precisam estar no mesmo sistema de arquivos.")
-    os.rename(source, target)
+    # Exclusive hard-link creation prevents overwriting a file created after
+    # the earlier existence check. Keep the quarantine copy until verified.
+    os.link(source, target, follow_symlinks=False)
     if sha256_file(target) != digest:
-        os.rename(target, source)
-        raise ValueError("Verificação pós-restauração falhou; arquivo voltou à quarentena.")
+        os.unlink(target)
+        raise ValueError("Verificação pós-restauração falhou; arquivo permaneceu em quarentena.")
+    os.unlink(source)
     record = {
         "schema": SCHEMA,
         "action": "restore",
@@ -188,7 +196,16 @@ def restore_file(case_dir: Path, destination: Path, *, confirm_sha256: str,
         "result": "restored_and_hash_verified",
         "file_deleted": False,
     }
-    _write_exclusive(case_dir / "restore-action.json", record)
+    try:
+        _write_exclusive(case_dir / "restore-action.json", record)
+    except Exception:
+        if target.exists() and not source.exists():
+            try:
+                os.link(target, source, follow_symlinks=False)
+                os.unlink(target)
+            except OSError:
+                pass
+        raise
     return record
 
 
