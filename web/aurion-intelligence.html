@@ -20,8 +20,7 @@ python3 -m unittest discover -s tests -v</pre><p>YARA é opcional. Para usá-lo,
 </main>
 <script>
 const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value===null||value===undefined?'—':String(value);return n;};
-const hashCanonical=async value=>{const bytes=new TextEncoder().encode(JSON.stringify(value,Object.keys(value).sort()));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');};
-document.querySelector('#scanFile').addEventListener('change',async e=>{
+const canonical=value=>Array.isArray(value)?'['+value.map(canonical).join(',')+']':value&&typeof value==='object'?'{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}':JSON.stringify(value);document.querySelector('#scanFile').addEventListener('change',async e=>{
  const f=e.target.files?.[0];if(!f)return;
  const status=document.querySelector('#scanStatus');const view=document.querySelector('#scanView');view.classList.add('hidden');
  try{
@@ -42,7 +41,7 @@ document.querySelector('#ledgerFile').addEventListener('change',async e=>{
  const status=document.querySelector('#ledgerStatus');
  try{
   const lines=(await f.text()).split(/\r?\n/).filter(Boolean);let previous='0'.repeat(64);let count=0;
-  for(const line of lines){const record=JSON.parse(line);const claimed=record.record_hash;delete record.record_hash;if(record.previous_record_hash!==previous)throw new Error('Quebra na cadeia no registro '+(count+1));const canonical=JSON.stringify(Object.fromEntries(Object.keys(record).sort().map(k=>[k,record[k]])));const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');if(actual!==claimed)throw new Error('Hash divergente no registro '+(count+1));previous=claimed;count++;}
+  for(const line of lines){const record=JSON.parse(line);const claimed=record.record_hash;delete record.record_hash;if(record.previous_record_hash!==previous)throw new Error('Quebra na cadeia no registro '+(count+1));const payload=canonical(record);const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(payload));const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');if(actual!==claimed)throw new Error('Hash divergente no registro '+(count+1));previous=claimed;count++;}
   status.textContent='Cadeia válida: '+count+' registros verificados localmente.';
  }catch(err){status.textContent='Verificação falhou: '+err.message;}
 });
