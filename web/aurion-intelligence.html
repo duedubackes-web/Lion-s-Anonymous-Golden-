@@ -10,8 +10,10 @@
 <p class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION CYBER</p>
 <h1>Intelligence Core</h1>
 <p>Triagem local, correlação explicável e preservação de evidências. Este painel apenas abre relatórios no navegador; não executa scanners nem envia os arquivos para servidores.</p>
-<section class="panel"><h2>Executar triagem no Linux</h2><pre>python3 aurion_intelligence.py ./amostra1 ./amostra2 --workers 4
-python3 aurion_watcher.py --interval 5 --duration 120
+<section class="panel"><h2>Executar triagem no Linux</h2><pre>python3 aurion_intelligence.py ./amostra1 ./amostra2 --workers 4 --rules rules/aurion-heuristics.yar
+python3 aurion_orchestrator.py scan ./pasta --bus caso/events.jsonl
+python3 aurion_orchestrator.py watch --bus caso/events.jsonl --duration 120
+python3 aurion_orchestrator.py schedule ./pasta --bus caso/events.jsonl --interval 86400 --duration 172800
 python3 -m unittest discover -s tests -v</pre><p>YARA é opcional. Para usá-lo, instale yara-python e forneça um arquivo de regras revisado por você com <code>--rules</code>.</p></section>
 <section class="panel"><h2>Importar relatório de triagem</h2><input id="scanFile" type="file" accept=".json,application/json"><p id="scanStatus" class="status" role="status">Aguardando JSON do AURION.</p><div id="scanView" class="hidden"><div id="metrics" class="grid"></div><h3>Resultados por arquivo</h3><table><thead><tr><th>Arquivo</th><th>Risco</th><th>Hashes</th><th>Achados</th></tr></thead><tbody id="scanRows"></tbody></table></div></section>
 <section class="panel"><h2>Importar eventos do watcher (JSONL)</h2><input id="eventsFile" type="file" accept=".jsonl,.ndjson,.txt"><p id="eventsStatus" class="status" role="status">Aguardando eventos JSONL.</p><table id="eventsTable" class="hidden"><thead><tr><th>Horário UTC</th><th>Processo</th><th>Evento</th><th>Coletor</th></tr></thead><tbody id="eventsRows"></tbody></table></section>
