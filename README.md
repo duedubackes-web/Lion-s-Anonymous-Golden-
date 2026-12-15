@@ -176,3 +176,17 @@ python3 -m unittest discover -s tests -p 'test_aurion_evidence_vault.py' -v
 
 Detecta alterações, remoções, adições e adulteração do manifesto. Não substitui
 assinatura digital nem armazenamento imutável; proteja uma cópia independente.
+
+
+## AURION Timeline Intelligence
+
+Gere uma cronologia local a partir do barramento, com referências explícitas aos
+achados de anomalia e aos indicadores Android:
+
+```sh
+python3 aurion_timeline.py --events caso/events.jsonl --anomalies caso/anomalies.json --android caso/android-triage.json --case-id CASO-001 --output caso/timeline.json
+python3 -m unittest discover -s tests -p 'test_aurion_timeline.py' -v
+```
+
+Horários ausentes ou inválidos não são inventados; aparecem ao final da cronologia.
+A correlação não prova causalidade nem comprometimento.
