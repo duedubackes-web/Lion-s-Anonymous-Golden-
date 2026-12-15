@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>AURION | Scanner de Endpoint</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#edf4ff;font:15px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(20px,5vw,56px)}a{color:#9ff5d2}.eyebrow{color:#9ff5d2;font-weight:750;letter-spacing:.14em}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:12px 0}p{color:#bdcbd8}.panel{background:#121e2b;border:1px solid #354b5d;border-radius:14px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:#0b1520;border:1px solid #293d4e;border-radius:10px;padding:14px}.metric b{display:block;font-size:25px;color:#9ff5d2}button,input{font:inherit}button{background:#9ff5d2;color:#071a15;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}input{max-width:100%;padding:10px;border:1px solid #52687a;border-radius:8px;color:#edf4ff}code,pre{background:#07111d;color:#9ff5d2;border-radius:7px;padding:3px 6px}pre{padding:14px;overflow:auto;white-space:pre-wrap}table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:9px;border-bottom:1px solid #354b5d;white-space:nowrap}.muted{color:#9fb0bf}.status{padding:10px;border-left:3px solid #9ff5d2;background:#10232b}.hidden{display:none}.danger{color:#ffcc99}
+</style>
+<main>
+<p class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION CYBER</p>
+<h1>Endpoint Scanner</h1>
+<p>Diagnóstico local do Linux com inventário de processos, memória, armazenamento e portas TCP em escuta. A coleta é somente leitura; este painel não executa comandos no seu computador.</p>
+<section class="panel">
+<h2>1. Gerar relatório no computador</h2>
+<p>Na pasta do repositório, execute:</p>
+<pre>python3 aurion_endpoint_scan.py scan --output endpoint-report.json</pre>
+<p>O scanner não encerra processos, não altera configurações e não lê argumentos de linha de comando que possam conter credenciais.</p>
+</section>
+<section class="panel">
+<h2>2. Importar relatório JSON</h2>
+<input id="file" type="file" accept=".json,application/json">
+<p id="status" class="status" role="status">Aguardando arquivo JSON do AURION.</p>
+</section>
+<div id="report" class="hidden">
+<section class="panel"><h2>Resumo do ambiente</h2><div class="grid" id="metrics"></div><p id="host" class="muted"></p></section>
+<section class="panel"><h2>Sinais para revisão</h2><div id="signals"></div></section>
+<section class="panel"><h2>Processos inventariados</h2><table><thead><tr><th>PID</th><th>Nome</th><th>UID</th><th>PPID</th><th>Executável</th></tr></thead><tbody id="processes"></tbody></table></section>
+<section class="panel"><h2>Portas TCP em escuta</h2><table><thead><tr><th>Família</th><th>Porta</th><th>Estado</th></tr></thead><tbody id="ports"></tbody></table></section>
+<section class="panel"><h2>Limitações</h2><ul id="limits"></ul></section>
+</div>
+<p><a href="index.html">← Voltar ao painel principal</a></p>
+</main>
+<script>
+const fileInput=document.querySelector('#file');
+const statusNode=document.querySelector('#status');
+const reportNode=document.querySelector('#report');
+function cell(tag,value){const node=document.createElement(tag);node.textContent=value===null||value===undefined?'—':String(value);return node;}
+function metric(label,value){const card=document.createElement('div');card.className='metric';card.append(cell('span',label),cell('b',value));return card;}
+fileInput.addEventListener('change',async()=>{
+  const file=fileInput.files?.[0];if(!file)return;
+  reportNode.classList.add('hidden');
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.schema!=='aurion.endpoint.scan.v1'||data.read_only!==true)throw new Error('Schema incompatível ou relatório sem garantia read_only=true.');
+    const m=data.metrics||{};
+    const metrics=document.querySelector('#metrics');metrics.replaceChildren(
+      metric('Processos',m.process_count??0),
+      metric('Portas TCP',m.listening_tcp_count??0),
+      metric('Partições',m.filesystems?.length??0),
+      metric('Sinais',data.signals?.length??0)
+    );
+    document.querySelector('#host').textContent=[data.host?.system,data.host?.release,data.host?.machine,'Gerado: '+(data.generated_at||'n/d')].filter(Boolean).join(' · ');
+    const signals=document.querySelector('#signals');signals.replaceChildren();
+    if(!data.signals?.length)signals.append(cell('p','Nenhum indicador heurístico foi registrado nesta coleta. Isso não prova ausência de malware.'));
+    for(const s of data.signals){const p=document.createElement('p');p.textContent='['+(s.severity||'info')+'] '+(s.title||s.category||'Sinal')+' — '+JSON.stringify(s.detail||{});signals.append(p);}
+    const processBody=document.querySelector('#processes');processBody.replaceChildren();
+    for(const p of (data.processes||[])){const tr=document.createElement('tr');for(const v of [p.pid,p.name,p.uid,p.ppid,p.exe])tr.append(cell('td',v));processBody.append(tr);}
+    const portBody=document.querySelector('#ports');portBody.replaceChildren();
+    for(const p of (data.listening_tcp||[])){const tr=document.createElement('tr');for(const v of [p.table,p.port,p.state])tr.append(cell('td',v));portBody.append(tr);}
+    const limits=document.querySelector('#limits');limits.replaceChildren();
+    for(const item of (data.limitations||[]))limits.append(cell('li',item));
+    reportNode.classList.remove('hidden');
+    statusNode.textContent='Relatório validado e carregado localmente. Nenhum dado foi enviado para um servidor.';
+  }catch(error){statusNode.textContent='Não foi possível importar: '+error.message;}
+});
+</script>
+</html>
