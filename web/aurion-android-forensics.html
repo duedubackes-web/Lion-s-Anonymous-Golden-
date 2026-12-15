@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AURION | Android Forensics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#edf4f7;font:16px/1.6 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:clamp(20px,5vw,64px)}a{color:#7cebd4}header strong{color:#e9c77b;letter-spacing:.12em}h1{font-size:clamp(34px,7vw,58px);line-height:1.05;margin:18px 0}p,li{color:#bdcbd3}.panel{background:#121e29;border:1px solid #334b58;border-radius:14px;padding:20px;margin:18px 0}code,pre{font:14px/1.6 ui-monospace,monospace;color:#f3d68f}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081018;border-radius:10px;padding:16px}small{color:#91a8b5}.tag{display:inline-block;border:1px solid #42695f;border-radius:99px;padding:4px 10px;color:#7cebd4;font-size:13px}
+</style>
+<main>
+<header><strong>AURION CYBER / MOBILE FORENSICS</strong><h1>Android Forensics</h1><p>Triagem local, não destrutiva e orientada à preservação de evidências.</p><span class="tag">Offline · Sem API paga · Sem conexão ao aparelho</span></header>
+<section class="panel">
+<h2>O que o módulo analisa</h2>
+<ul>
+<li>Inventário de pacotes identificáveis no relatório principal.</li>
+<li>Permissões sensíveis explicitamente marcadas como concedidas.</li>
+<li>Indicadores de configuração relacionados a ADB, SELinux e propriedades de inicialização.</li>
+<li>SHA-256 do arquivo original para referência de integridade.</li>
+</ul>
+<p>O resultado é uma triagem inicial. Uma permissão concedida não significa que um aplicativo a utilizou indevidamente, e um indicador isolado não confirma comprometimento.</p>
+</section>
+<section class="panel">
+<h2>1. Obtenha um bugreport autorizado</h2>
+<p>No próprio Android, use a opção de relatório de erros/bug report disponibilizada pelo fabricante. Em aparelhos com Opções do desenvolvedor, ela costuma estar nessa área. Salve o TXT ou ZIP gerado pelo sistema.</p>
+<p>Faça isso somente em um dispositivo seu ou com autorização explícita do responsável. O relatório pode conter dados pessoais; não o publique.</p>
+</section>
+<section class="panel">
+<h2>2. Execute a análise no computador</h2>
+<p>Coloque o relatório na pasta do projeto. Abra um terminal nessa pasta e execute:</p>
+<pre>python3 aurion_android_forensics.py bugreport.zip --output android-triage.json</pre>
+<p>Se o relatório for TXT, substitua <code>bugreport.zip</code> pelo nome do arquivo TXT. O destino precisa ser um nome novo; o AURION não sobrescreve relatórios existentes.</p>
+<p>Para executar os testes:</p>
+<pre>python3 -m unittest discover -s tests -p 'test_aurion_android_forensics.py' -v</pre>
+</section>
+<section class="panel">
+<h2>3. Limites e proteção dos dados</h2>
+<ul>
+<li>O ZIP é lido sem extrair seus membros para o disco.</li>
+<li>Há limites de tamanho, quantidade de membros e tamanho do relatório analisado.</li>
+<li>Não há desbloqueio, exploração, bypass de permissões, acesso remoto, extração de mensagens ou captura de câmera/microfone.</li>
+<li>O módulo não altera configurações do Android nem executa ações de contenção.</li>
+<li>Guarde o relatório original e o JSON em local protegido, com acesso restrito.</li>
+</ul>
+<p><a href="../docs/AURION-INTELLIGENCE.md">Documentação técnica do AURION</a> · <a href="https://github.com/duedubackes-web/Lion-s-Anonymous-Golden-/blob/main/aurion_android_forensics.py">Código-fonte</a></p>
+</section>
+<p><a href="index.html">← Voltar ao painel AURION</a></p>
+</main>
+</html>
