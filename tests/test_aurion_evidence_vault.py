@@ -34,6 +34,14 @@ class EvidenceVaultTests(unittest.TestCase):
         self.assertEqual(verified["verification"], "review_required")
         self.assertEqual(verified["issue_count"], 1)
 
+    def test_detects_added_evidence_file(self):
+        create_manifest(self.source, self.manifest, "CASE-NEW")
+        (self.source / "new.txt").write_text("new evidence", encoding="utf-8")
+        verified = verify_manifest(self.manifest, self.source)
+        self.assertEqual(verified["verification"], "review_required")
+        added = [row for row in verified["results"] if row["status"] == "added"]
+        self.assertEqual([row["path"] for row in added], ["new.txt"])
+
     def test_detects_manifest_tampering(self):
         create_manifest(self.source, self.manifest, "CASE-003")
         data = json.loads(self.manifest.read_text(encoding="utf-8"))
