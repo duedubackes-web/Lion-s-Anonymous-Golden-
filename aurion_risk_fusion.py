@@ -20,7 +20,7 @@ def fuse(scan: dict[str, Any], cti: dict[str, Any] | None = None) -> dict[str, A
             if isinstance(row, dict) and isinstance(row.get("sha256"), str):
                 cti_map[row["sha256"].lower()] = row
     fused = []
-    for row in scan.get("results", []):
+    for row in (scan.get("results", []) + scan.get("file_results", [])):
         if not isinstance(row, dict):
             continue
         hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
