@@ -79,3 +79,21 @@ O grafo agrupa processos por nome e endpoint; por isso é uma visão de triagem,
 não uma reconstrução forense definitiva de identidade de processo ou causalidade.
 Linhas JSONL inválidas são contabilizadas. O arquivo de saída é criado em modo
 exclusivo para evitar sobrescrever resultados anteriores.
+
+## Explainable Anomaly Engine
+
+O `aurion_anomaly_engine.py` faz triagem estatística offline do barramento JSONL.
+Ele procura processos raros dentro da própria coleta e combina esses sinais com
+pontuações de risco já presentes nos eventos. Cada alerta inclui razões legíveis,
+um índice de evento e a ação `review_required`. Nenhuma resposta automática é
+executada.
+
+```sh
+python3 aurion_anomaly_engine.py caso/events.jsonl --output caso/anomalies.json
+python3 -m unittest discover -s tests -p 'test_aurion_anomaly_engine.py' -v
+```
+
+O mecanismo é determinístico e explicável; não é uma rede neural, não treina
+um modelo e não prova intenção maliciosa. A raridade depende do tamanho e do
+escopo da coleta: uma amostra pequena pode não produzir alertas de raridade.
+O relatório não exporta caminhos completos nem argumentos de processo.
