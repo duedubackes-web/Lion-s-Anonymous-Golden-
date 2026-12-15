@@ -162,3 +162,17 @@ python3 -m unittest discover -s tests -p 'test_aurion_android_forensics.py' -v
 Ele resume permissões sensíveis concedidas e indicadores explícitos de
 configuração. Não desbloqueia dispositivos, não contorna controles e não acessa
 dados privados de aplicativos. Veja [a documentação técnica](docs/AURION-INTELLIGENCE.md).
+
+
+## AURION Evidence Vault — integridade de evidências
+
+Crie e verifique um manifesto SHA-256 local sem copiar ou modificar os originais:
+
+```sh
+python3 aurion_evidence_vault.py create ./caso/evidencias --case-id CASO-001 --output ./caso/CASO-001-manifest.json
+python3 aurion_evidence_vault.py verify ./caso/CASO-001-manifest.json ./caso/evidencias
+python3 -m unittest discover -s tests -p 'test_aurion_evidence_vault.py' -v
+```
+
+Detecta alterações, remoções, adições e adulteração do manifesto. Não substitui
+assinatura digital nem armazenamento imutável; proteja uma cópia independente.
