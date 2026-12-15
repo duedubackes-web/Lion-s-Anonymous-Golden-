@@ -77,7 +77,7 @@ def create_receipt(*, case_id: str, action: str, target_ref: str,
         "execution_performed": False,
         "previous_receipt_hash": previous_receipt_hash,
         "integrity": {"algorithm": "HMAC-SHA256" if hmac_key else "SHA-256",
-                      "status": "pending"},
+                      "status": "hmac_protected" if hmac_key else "hash_only_untrusted_without_external_anchor"},
     }
     digest = hashlib.sha256(_canonical(payload)).hexdigest()
     payload["receipt_sha256"] = digest
@@ -85,10 +85,40 @@ def create_receipt(*, case_id: str, action: str, target_ref: str,
         payload["integrity"]["hmac_sha256"] = hmac.new(
             hmac_key.encode("utf-8"), _canonical(payload), hashlib.sha256
         ).hexdigest()
-        payload["integrity"]["status"] = "hmac_protected"
-    else:
-        payload["integrity"]["status"] = "hash_only_untrusted_without_external_anchor"
     return payload
+
+
+def verify_receipt(receipt: dict[str, Any], hmac_key: str | None = None,
+                   expected_previous_hash: str | None = None) -> dict[str, Any]:
+    if not isinstance(receipt, dict) or receipt.get("schema") != SCHEMA:
+        return {"valid": False, "reason": "invalid_schema"}
+    if receipt.get("execution_performed") is not False:
+        return {"valid": False, "reason": "unexpected_execution_claim"}
+    if expected_previous_hash is not None and receipt.get("previous_receipt_hash") != expected_previous_hash:
+        return {"valid": False, "reason": "chain_mismatch"}
+    claimed_hash = receipt.get("receipt_sha256")
+    unsigned = dict(receipt)
+    unsigned.pop("receipt_sha256", None)
+    integrity = dict(unsigned.get("integrity") or {})
+    claimed_hmac = integrity.pop("hmac_sha256", None)
+    unsigned["integrity"] = integrity
+    actual_hash = hashlib.sha256(_canonical(unsigned)).hexdigest()
+    if not isinstance(claimed_hash, str) or not hmac.compare_digest(claimed_hash, actual_hash):
+        return {"valid": False, "reason": "receipt_hash_mismatch"}
+    if claimed_hmac is not None:
+        if not hmac_key:
+            return {"valid": False, "reason": "hmac_key_required"}
+        signed = dict(receipt)
+        signed_integrity = dict(signed.get("integrity") or {})
+        signed_integrity.pop("hmac_sha256", None)
+        signed["integrity"] = signed_integrity
+        actual_hmac = hmac.new(hmac_key.encode("utf-8"), _canonical(signed), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(str(claimed_hmac), actual_hmac):
+            return {"valid": False, "reason": "hmac_mismatch"}
+    elif receipt.get("integrity", {}).get("algorithm") == "HMAC-SHA256":
+        return {"valid": False, "reason": "missing_hmac"}
+    return {"valid": True, "receipt_sha256": claimed_hash,
+            "integrity": receipt.get("integrity", {}).get("status")}
 
 
 def main(argv=None) -> int:
