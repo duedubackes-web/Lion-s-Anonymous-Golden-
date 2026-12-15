@@ -38,6 +38,7 @@ SENSITIVE_PERMISSIONS = {
     "android.permission.READ_EXTERNAL_STORAGE",
     "android.permission.WRITE_EXTERNAL_STORAGE",
 }
+SENSITIVE_PERMISSION_KEYS = {permission.lower() for permission in SENSITIVE_PERMISSIONS}
 
 
 def _read_report(path: Path) -> Tuple[str, str]:
@@ -87,9 +88,9 @@ def analyze_text(report: str, source_sha256: Optional[str] = None) -> Dict[str, 
             packages.setdefault(current, set())
         if current:
             for permission, granted in GRANT_RE.findall(line):
-                normalized = permission.upper()
-                if granted.lower() == "true" and normalized in SENSITIVE_PERMISSIONS:
-                    packages[current].add(normalized)
+                normalized = permission.lower()
+                if granted.lower() == "true" and normalized in SENSITIVE_PERMISSION_KEYS:
+                    packages[current].add(permission)
 
     package_results = [
         {"package": name, "sensitive_permissions_granted": sorted(grants)}
