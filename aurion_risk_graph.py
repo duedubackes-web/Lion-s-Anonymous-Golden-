@@ -67,9 +67,11 @@ def build_graph(events: list[dict[str, Any]], case_id: str = "UNASSIGNED") -> di
         path_name = _basename(event.get("path"))
         hashes = event.get("hashes") if isinstance(event.get("hashes"), dict) else {}
         sha256 = str(hashes.get("sha256") or "")[:64]
-        if sha256:
-            file_key = "sha256:" + sha256
-            file_node = node("file", file_key, path_name or sha256[:16], sha256=sha256)
+        file_node = None
+        if sha256 or path_name:
+            file_key = "sha256:" + sha256 if sha256 else f"name:{asset_name}:{path_name}"
+            file_node = node("file", file_key, path_name or sha256[:16],
+                             **({"sha256": sha256} if sha256 else {}))
             if process:
                 edge(process, file_node, "associated_with", score)
             else:
