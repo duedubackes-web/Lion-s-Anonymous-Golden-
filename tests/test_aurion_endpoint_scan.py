@@ -60,6 +60,24 @@ class EndpointScanTests(unittest.TestCase):
         self.assertEqual(result[0]["port"], 8080)
         self.assertEqual(result[0]["state"], "LISTEN")
 
+    def test_filesystem_inventory_includes_all_detected_local_mounts(self):
+        from aurion_endpoint_scan import _filesystem_inventory
+        mounts = self.proc / "mounts"
+        mounts.write_text(
+            "/dev/sda1 / ext4 rw 0 0\\n"
+            "/dev/sdb1 /media/dados ext4 rw 0 0\\n"
+            "tmpfs /run tmpfs rw 0 0\\n"
+            "server:/share /mnt/net nfs rw 0 0\\n",
+            encoding="utf-8",
+        )
+        with patch("aurion_endpoint_scan.shutil.disk_usage") as disk_usage:
+            disk_usage.return_value.total = 100
+            disk_usage.return_value.used = 40
+            disk_usage.return_value.free = 60
+            result = _filesystem_inventory(mounts)
+        self.assertEqual([item["mountpoint"] for item in result], ["/", "/media/dados"])
+        self.assertEqual(len(result), 2)
+
     def test_scan_schema_is_read_only_and_has_limitations(self):
         (self.proc / "meminfo").write_text("MemTotal: 100 kB\nMemAvailable: 90 kB\n")
         with patch("aurion_endpoint_scan._filesystem_inventory", return_value=[]):
