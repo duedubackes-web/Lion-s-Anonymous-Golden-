@@ -105,3 +105,21 @@ o scanner nem envia o relatório para um servidor.
 Escopo e limitações: [docs/AURION-ENDPOINT.md](docs/AURION-ENDPOINT.md).
 Este módulo é um inventário inicial, não um antivírus/EDR e não determina que
 um processo ou uma porta sejam maliciosos.
+
+
+## AURION Intelligence Core
+
+Triagem estática paralela, hashes múltiplos, entropia PE/ELF, YARA opcional,
+correlação comportamental e cadeia de custódia encadeada:
+
+```sh
+python3 aurion_intelligence.py ./amostra1 ./amostra2 --workers 4
+python3 aurion_intelligence.py ./amostra --rules ./regras-locais.yar
+python3 aurion_watcher.py --interval 5 --duration 120
+python3 -m unittest discover -s tests -v
+```
+
+Consulte [docs/AURION-INTELLIGENCE.md](docs/AURION-INTELLIGENCE.md) para limites,
+privacidade e interpretação. O watcher usa psutil quando instalado e fallback
+/proc; não é eBPF e não substitui um EDR. A camada YARA é opcional e usa regras
+locais explicitamente fornecidas pelo operador.
