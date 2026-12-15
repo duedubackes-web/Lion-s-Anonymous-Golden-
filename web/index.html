@@ -23,7 +23,7 @@
   <h2>Enxergar. Correlacionar.<br><span style="color:var(--cyan)">Proteger com evidências.</span></h2>
   <p>Importe relatórios gerados pelo AURION para consolidar varreduras, sinais de ransomware, indicadores, processos e evidências em uma única visão. Os arquivos são processados localmente nesta página e não são enviados a servidores.</p>
   <div class="actions">
-   <label class="upload primary">＋ Importar relatório JSON<input id="file" type="file" accept=".json,application/json"></label>
+   <label class="upload primary">＋ Importar relatório JSON<input id="file" type="file" accept=".json,.jsonl,application/json,application/x-ndjson"></label>
    <button id="demo" type="button">Carregar demonstração</button>
    <button id="export" type="button" disabled>Exportar resumo</button>
   </div>
@@ -99,6 +99,11 @@ function normalize(report,name){
   summary={files_scanned:files.length,files_with_findings:files.filter(x=>x.risk_score>=30).length};
  }else if(schema==='aurion.hybrid-r-sentry.v1'){
   signals=report.signals||[];summary={files_scanned:0,files_with_findings:signals.length};metrics={};response.push({title:'R-Sentry',detail:'Modo '+(report.mode||'monitor')+' · ação efetiva: '+(report.effective_action||'recommend_only')});
+ }else if(schema==='aurion.guardian.events.v1'){
+  const events=report.events||[];
+  files=events.filter(x=>x.sha256).map(x=>({path:x.path,hashes:{sha256:x.sha256},risk_score:x.risk_score||0,risk_label:x.risk_label,status:x.status,findings:x.findings||[]}));
+  signals=events.filter(x=>(Number(x.risk_score)||0)>=30).map(x=>({title:'Guardian: arquivo novo/alterado',explanation:(x.path||'')+' · score '+x.risk_score,category:'guardian_alert',severity:x.risk_score>=60?'high':'medium'}));
+  summary={files_scanned:events.filter(x=>x.status==='scanned').length,files_with_findings:signals.length};
  }else if(schema==='aurion.quarantine-action.v1'){
   response.push({title:'Ação: '+report.action,detail:(report.result||'')+' · SHA-256 '+(report.sha256||'')});
  }else if(schema==='aurion.containment-receipt.v1'){
@@ -134,7 +139,7 @@ function render(){
  $('export').disabled=!all.length;state.summary={generated_at:new Date().toISOString(),reports:all.map(x=>({name:x.name,schema:x.schema})),files_scanned:totalScanned,files_with_findings:findings,processes_observed:processes.length,max_observed_score:risk,alerts:combined};
 }
 function addResource(root,label,pct,detail){const row=el('div','resource-row');row.append(el('span','',label));const bar=el('div','bar');const i=el('i');i.style.width=(pct===null?0:Math.max(0,Math.min(100,pct)))+'%';bar.append(i);row.append(bar,el('span','',pct===null?detail:Math.round(pct)+'%'));root.append(row);if(detail&&pct!==null)root.append(el('div','source',detail))}
-async function loadFile(file){if(!file)return; if(file.size>25*1024*1024){alert('Arquivo excede o limite local de 25 MiB.');return}try{const report=JSON.parse(await file.text());if(!report||typeof report!=='object'||Array.isArray(report))throw new Error('JSON deve conter um objeto.');state.reports.push(normalize(report,file.name));render()}catch(e){alert('Não foi possível importar: '+e.message)}}
+async function loadFile(file){if(!file)return; if(file.size>25*1024*1024){alert('Arquivo excede o limite local de 25 MiB.');return}try{const raw=await file.text();let report;if(file.name.toLowerCase().endsWith('.jsonl')){const events=raw.split(/\\r?\\n/).filter(Boolean).map(line=>JSON.parse(line));report={schema:'aurion.guardian.events.v1',events}}else{report=JSON.parse(raw)}if(!report||typeof report!=='object'||Array.isArray(report))throw new Error('O relatório deve conter um objeto JSON ou eventos JSONL.');state.reports.push(normalize(report,file.name));render()}catch(e){alert('Não foi possível importar: '+e.message)}}
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
 $('demo').addEventListener('click',()=>{state.reports=[normalize({schema:'aurion.full_scan.v1',summary:{files_scanned:128,files_with_findings:2},resource_snapshot:{metrics:{memory_bytes:{total:17179869184,available:6442450944},filesystems:[{mountpoint:'/',used_percent:72,free_bytes:85899345920}]},processes:[{pid:842,name:'systemd',exe:'/usr/lib/systemd/systemd',ppid:1},{pid:1294,name:'browser',exe:'/usr/bin/browser',ppid:842}]},file_results:[{status:'scanned',path:'/home/demo/downloads/sample.bin',hashes:{sha256:'DEMO-SHA256-NOT-REAL'},risk_score:68,risk_label:'high'}],file_findings:[{path:'/home/demo/downloads/sample.bin',sha256:'DEMO-SHA256-NOT-REAL',risk_score:68,findings:[{category:'heuristic',severity:'high',explanation:'Exemplo ilustrativo de indicador estático para revisão.'}]}]},'DEMONSTRAÇÃO — DADOS FICTÍCIOS')];render();});
 $('export').addEventListener('click',()=>{if(!state.summary)return;const blob=new Blob([JSON.stringify(state.summary,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='aurion-investigation-summary.json';a.click();URL.revokeObjectURL(url)});
