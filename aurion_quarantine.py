@@ -49,6 +49,9 @@ def _write_exclusive(path: Path, payload: dict[str, Any]) -> None:
 
 def _private_root(raw: Path) -> Path:
     raw.mkdir(parents=True, exist_ok=True, mode=0o700)
+    raw_info = raw.lstat()
+    if stat.S_ISLNK(raw_info.st_mode) or not stat.S_ISDIR(raw_info.st_mode):
+        raise ValueError("A pasta de quarentena não pode ser link simbólico.")
     root = raw.resolve(strict=True)
     info = root.lstat()
     if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
@@ -134,7 +137,11 @@ def quarantine_file(source: Path, quarantine_root: Path, *, case_id: str,
 
 def restore_file(case_dir: Path, destination: Path, *, confirm_sha256: str,
                  hmac_key: str) -> dict[str, Any]:
-    case_dir = case_dir.expanduser().resolve(strict=True)
+    raw_case_dir = case_dir.expanduser()
+    raw_info = raw_case_dir.lstat()
+    if stat.S_ISLNK(raw_info.st_mode) or not stat.S_ISDIR(raw_info.st_mode):
+        raise ValueError("Pasta de caso não pode ser link simbólico.")
+    case_dir = raw_case_dir.resolve(strict=True)
     info = case_dir.lstat()
     if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
         raise ValueError("Pasta de caso inválida.")
