@@ -248,3 +248,19 @@ python3 aurion_containment_receipt.py --case-id CASO-001 --action quarantine_fil
 ```
 
 The receipt records policy gates, a generic digital-twin simulation, previous receipt hash and optional HMAC-SHA256. This implementation never performs containment. The digital twin is a conservative placeholder, not a validated replica of the endpoint. A separate executor is intentionally not included.
+
+
+## Agent Control Plane — autonomy budget + HITL
+
+O avaliador aplica allowlist de ferramentas, orçamento de autonomia e checkpoints
+human-in-the-loop. O padrão é recommend-only. Nenhuma ferramenta é invocada:
+
+```sh
+python3 aurion_agent_control_plane.py request.json --output caso/agent-decision.json
+python3 -m unittest discover -s tests -p 'test_aurion_agent_control_plane.py' -v
+```
+
+Para uma política supervisionada, forneça um JSON de política revisado com
+`mode: supervised`, allowlist explícita e orçamento. Mesmo quando a avaliação
+retorna elegibilidade, a execução depende de um executor separado, ainda não
+incluído. Ações de impacto elevado exigem checkpoint humano.
