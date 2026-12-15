@@ -209,3 +209,42 @@ quarentena nem modifica arquivos. Ignora links simbólicos, limita a coleta a
 10.000 arquivos e a análise individual a 32 MiB. RAM é observada por métricas
 e metadados, não por despejo da memória privada de processos. É uma camada de
 triagem defensiva, ainda não um antivírus completo nem proteção em tempo real.
+
+
+## CTI + HIED Risk Fusion + Hybrid R-Sentry
+
+### 1. CTI OTX (opt-in)
+
+Only SHA-256 hashes are sent to AlienVault OTX. No sample, path, user or process data is uploaded. A key and explicit consent flag are required:
+
+```sh
+export AURION_OTX_API_KEY="SUA_CHAVE_OTX"
+python3 aurion_cti_otx.py aurion-full-report.json --consent-hash-sharing --output caso/otx.json
+```
+
+### 2. Risk Fusion
+
+```sh
+python3 aurion_risk_fusion.py aurion-full-report.json --cti caso/otx.json --output caso/risk-fusion.json
+```
+
+Fusion preserves its feature vector and uses CTI as a bounded feature, not a verdict. Weights are experimental and require labeled datasets/calibration.
+
+### 3. Hybrid R-Sentry
+
+Consumes normalized JSONL from approved sensors and evaluates five surfaces: file activity, process lineage, memory pressure, filesystem pressure and network activity.
+
+```sh
+python3 aurion_ransomware_sentry.py caso/events.jsonl --output caso/r-sentry.json
+```
+
+Monitor is default. Even if `--mode enforce` is supplied, this detector only recommends; it never executes endpoint actions.
+
+### 4. Containment Receipt
+
+```sh
+export AURION_RECEIPT_HMAC_KEY="SEGREDO_FORTE_GUARDADO_FORA_DO_REPOSITORIO"
+python3 aurion_containment_receipt.py --case-id CASO-001 --action quarantine_file --target-ref sha256:HASH --mode monitor --output caso/receipt.json
+```
+
+The receipt records policy gates, a generic digital-twin simulation, previous receipt hash and optional HMAC-SHA256. This implementation never performs containment. The digital twin is a conservative placeholder, not a validated replica of the endpoint. A separate executor is intentionally not included.
