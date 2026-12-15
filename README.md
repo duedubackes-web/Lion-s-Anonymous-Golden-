@@ -264,3 +264,46 @@ Para uma política supervisionada, forneça um JSON de política revisado com
 `mode: supervised`, allowlist explícita e orçamento. Mesmo quando a avaliação
 retorna elegibilidade, a execução depende de um executor separado, ainda não
 incluído. Ações de impacto elevado exigem checkpoint humano.
+
+
+## AURION Guardian — monitoramento local de arquivos
+
+Observa pastas explicitamente escolhidas por polling e examina arquivos novos ou
+alterados com o Intelligence Core. Gera alertas JSONL localmente; não é proteção
+instantânea nem serviço persistente.
+
+```sh
+python3 aurion_guardian.py "$HOME/Downloads" "$HOME/Desktop" \
+  --interval 10 --duration 3600 --bus caso/guardian-events.jsonl
+```
+
+## Quarentena reversível com recibo HMAC
+
+A quarentena só movimenta um arquivo regular escolhido pelo operador. Exige
+SHA-256 confirmado, aprovação explícita, score/confiança informado pelo operador,
+recibo HMAC e movimentação atômica no mesmo sistema de arquivos. Não apaga o
+arquivo e permite restauração com verificação do hash. Links simbólicos e
+hard links são recusados.
+
+```sh
+export AURION_RECEIPT_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+# Guarde a chave com segurança e reutilize a mesma chave para restaurar.
+sha256sum arquivo-suspeito
+python3 aurion_quarantine.py quarantine arquivo-suspeito \
+  --quarantine-dir "$HOME/AURION-Quarantine" --case-id CASO-001 \
+  --confirm-sha256 HASH_SHA256_COMPLETO --confidence 0.95 \
+  --threshold 0.90 --operator-approved
+python3 aurion_quarantine.py restore "$HOME/AURION-Quarantine/HASH_SHA256_COMPLETO" \
+  --destination "$HOME/arquivo-restaurado" --confirm-sha256 HASH_SHA256_COMPLETO
+```
+
+A confiança é uma avaliação do operador, não uma probabilidade produzida pelo
+motor. Não use quarentena para arquivos do sistema, arquivos em uso crítico ou
+evidências que precisem permanecer intactas; preserve uma cópia forense antes
+de qualquer movimentação.
+
+## Command Dashboard
+
+Abra `web/index.html` localmente e importe os relatórios JSON gerados pelos
+módulos. A interface processa os dados no navegador, sem enviar telemetria.
+Importar um relatório não ativa monitoramento em tempo real.
