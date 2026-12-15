@@ -202,3 +202,23 @@ python3 -m unittest discover -s tests -v
 
 No receipt or score overrides the human operator. Wazuh, Velociraptor, osquery,
 eBPF/BTF and memory forensics are not claimed as integrated by these modules.
+
+
+## Agent Control Plane — Autonomy Budget e HITL
+
+O `aurion_agent_control_plane.py` avalia pedidos normalizados de ferramentas
+contra uma allowlist, custo de risco, orçamento de autonomia e checkpoints
+human-in-the-loop. O padrão é `recommend_only`; política inválida, ferramenta
+não autorizada, orçamento esgotado ou ação de alto impacto fazem fallback para
+recomendação. O avaliador não invoca ferramentas.
+
+```sh
+python3 aurion_agent_control_plane.py request.json --output caso/agent-decision.json
+python3 -m unittest discover -s tests -p 'test_aurion_agent_control_plane.py' -v
+```
+
+O modo `supervised` pode declarar uma solicitação elegível para um executor
+separado, mas não executa a ação. Ações como quarentena, isolamento ou suspensão
+de processo requerem checkpoint humano e política explícita. Não conecte um
+executor até haver validação independente, testes de falha segura e recibos
+obrigatórios.
