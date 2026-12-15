@@ -13,7 +13,7 @@
 
 \`\`\`sh
 python3 aurion_intelligence.py ./arquivo1 ./arquivo2 --workers 4
-python3 aurion_intelligence.py ./amostra --rules ./regras-locais.yar --output triagem.json
+python3 aurion_intelligence.py ./amostra --rules rules/aurion-heuristics.yar --output triagem.json
 python3 aurion_watcher.py --interval 5 --duration 120
 python3 aurion_watcher.py --duration 3600 --output processos.jsonl
 python3 -m unittest discover -s tests -v
@@ -47,3 +47,7 @@ armazenamento WORM, com controle de acesso.
 - Nenhum bloqueio, quarentena ou encerramento automático é executado.
 - O registro de caminho de origem e usuário do sistema é dado sensível; proteja os
   relatórios e use identificadores de caso sem dados pessoais desnecessários.
+
+## Regras YARA incluídas
+
+O arquivo `rules/aurion-heuristics.yar` traz regras textuais conservadoras para combinações de download/execução, linguagem de nota de extorsão e frases de manipulação de prompt. São heurísticas de triagem, não assinaturas de famílias específicas; podem produzir falsos positivos e devem ser validadas no seu ambiente antes de uso operacional.
