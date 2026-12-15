@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AURION Guardian & Quarantine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1118;color:#e7f1f5;font:16px/1.65 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:clamp(22px,5vw,60px)}h1{font-size:clamp(34px,7vw,58px);line-height:1.08;color:#f4c779}h2{color:#5ce1e6}.panel{background:#132331;border:1px solid #294454;border-radius:14px;padding:20px;margin:18px 0}p,li{color:#a9bfca}pre{background:#081017;border:1px solid #294454;color:#a7f3d0;border-radius:9px;padding:15px;overflow:auto;white-space:pre-wrap}a{color:#f4c779}.warn{border-left:3px solid #ffcc77;padding-left:14px}
+</style></head>
+<body><main>
+<p><a href="index.html">← Voltar ao Command Dashboard</a></p>
+<p style="letter-spacing:.18em;color:#5ce1e6;font-weight:800">AURION CYBER DEFENSE</p>
+<h1>Guardian & Reversible Quarantine</h1>
+<p>Monitoramento local de arquivos, investigação e resposta reversível, com evidência criptográfica e aprovação humana.</p>
+<section class="panel">
+<h2>1 · Guardian — monitoramento por polling</h2>
+<p>Selecione explicitamente as pastas que deseja observar. O exemplo monitora Downloads e Desktop por uma hora, reexaminando arquivos novos ou alterados a cada dez segundos.</p>
+<pre>mkdir -p caso
+python3 aurion_guardian.py "$HOME/Downloads" "$HOME/Desktop" \
+  --interval 10 --duration 3600 --bus caso/guardian-events.jsonl</pre>
+<p>O processo permanece no terminal enquanto monitora. Para interromper, use Ctrl+C. Não é um serviço de inicialização automática e não substitui proteção em tempo real.</p>
+</section>
+<section class="panel">
+<h2>2 · Varredura completa local</h2>
+<pre>python3 aurion_full_scan.py "$HOME/Downloads" "$HOME/Documents" \
+  --output caso/full-scan.json</pre>
+<p>O Full Scan examina arquivos estáticos dentro dos limites documentados, além de coletar inventário pontual de RAM, processos e sistemas de arquivos. Não despeja memória privada de processos.</p>
+</section>
+<section class="panel">
+<h2>3 · Preparar chave de integridade</h2>
+<pre>export AURION_RECEIPT_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"</pre>
+<p class="warn">Guarde a chave em um gerenciador de senhas e reutilize exatamente a mesma chave para restaurar. Se perdê-la, a verificação HMAC não poderá ser concluída. Nunca envie a chave ao GitHub ou inclua-a nos relatórios.</p>
+</section>
+<section class="panel">
+<h2>4 · Quarentena reversível</h2>
+<p>Primeiro, examine o relatório e copie o SHA-256 completo do arquivo escolhido. A confiança abaixo é uma avaliação humana, não uma probabilidade calibrada pelo motor.</p>
+<pre>sha256sum "$HOME/Downloads/arquivo-suspeito"
+python3 aurion_quarantine.py quarantine "$HOME/Downloads/arquivo-suspeito" \
+  --quarantine-dir "$HOME/AURION-Quarantine" \
+  --case-id CASO-001 \
+  --confirm-sha256 HASH_SHA256_COMPLETO \
+  --confidence 0.95 --threshold 0.90 --operator-approved</pre>
+<p>O arquivo é movido para uma pasta privada no mesmo sistema de arquivos. Não é apagado. A operação exige hash confirmado, aprovação explícita e recibo HMAC válido. Links simbólicos e hard links são recusados.</p>
+</section>
+<section class="panel">
+<h2>5 · Restaurar</h2>
+<pre>python3 aurion_quarantine.py restore \
+  "$HOME/AURION-Quarantine/HASH_SHA256_COMPLETO" \
+  --destination "$HOME/arquivo-restaurado" \
+  --confirm-sha256 HASH_SHA256_COMPLETO</pre>
+<p>O AURION valida o recibo e o hash antes e depois da restauração. Se o destino já existir, a operação é recusada; nenhum arquivo é sobrescrito.</p>
+</section>
+<section class="panel">
+<h2>Limites e boas práticas</h2>
+<ul>
+<li>O Guardian usa polling; arquivos criados e removidos entre ciclos podem não ser vistos.</li>
+<li>O detector estático pode produzir falsos positivos e não garante detecção de todas as ameaças.</li>
+<li>Não quarentene arquivos do sistema, evidências originais ou componentes críticos sem análise especializada.</li>
+<li>Faça cópia forense antes de movimentar artefatos importantes.</li>
+<li>O painel importa relatórios locais; ele não é um sensor nem um serviço de proteção contínua.</li>
+<li>Não há remoção automática, encerramento de processos ou bloqueio de rede.</li>
+</ul>
+</section>
+</main></body></html>
