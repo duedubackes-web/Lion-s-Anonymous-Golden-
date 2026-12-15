@@ -158,3 +158,47 @@ são ligadas pelo índice do evento no mesmo barramento, não por suposição de
 A saída registra SHA-256 dos arquivos de origem, minimiza dados pessoais e nunca
 exporta caminhos completos ou argumentos. Correlação temporal não comprova
 causalidade, autoria ou comprometimento. A saída é criada sem sobrescrever arquivos.
+
+
+## CTI enrichment and HIED-style Risk Fusion
+
+`aurion_cti_otx.py` performs optional hash-only lookups against AlienVault OTX. The operator must provide `AURION_OTX_API_KEY` and pass `--consent-hash-sharing`. Only SHA-256 indicators are sent; no sample files, paths or process metadata leave the host. The result captures OTX pulse count as a feature. An empty result is not proof of benignity.
+
+`aurion_risk_fusion.py` fuses static engine features and optional CTI features. It retains the feature vector and emits an experimental score. The weights are not calibrated probabilities and must not be used as a standalone malware verdict or containment trigger.
+
+```sh
+export AURION_OTX_API_KEY="SUA_CHAVE_OTX"
+python3 aurion_cti_otx.py caso/full-scan.json --consent-hash-sharing --output caso/otx.json
+python3 aurion_risk_fusion.py caso/full-scan.json --cti caso/otx.json --output caso/risk-fusion.json
+```
+
+## Hybrid R-Sentry — five surfaces
+
+`aurion_ransomware_sentry.py` evaluates normalized signals from file activity,
+process lineage, memory pressure, filesystem pressure and network activity.
+It defaults to Monitor. Even with `--mode enforce`, this version only returns
+recommendations and never changes endpoint state. Its thresholds are
+experimental and require validation with a labeled benign/malicious corpus.
+
+```sh
+python3 aurion_ransomware_sentry.py caso/events.jsonl --output caso/r-sentry.json
+```
+
+## Containment Receipt and pre-action gates
+
+`aurion_containment_receipt.py` generates an auditable pre-action receipt.
+It records explicit Enforce policy, confidence threshold, operator approval,
+digital-twin simulation outcome, target reference hash and previous receipt
+hash. Optional HMAC-SHA256 uses `AURION_RECEIPT_HMAC_KEY` from the environment.
+The receipt is created before any external action; this module never executes
+containment. A generic digital-twin result is not a validated endpoint
+simulation, and no external executor is supplied in this increment.
+
+```sh
+export AURION_RECEIPT_HMAC_KEY="SEGREDO_FORTE_FORA_DO_REPOSITORIO"
+python3 aurion_containment_receipt.py --case-id CASO-001 --action quarantine_file --target-ref sha256:HASH --mode monitor --output caso/receipt.json
+python3 -m unittest discover -s tests -v
+```
+
+No receipt or score overrides the human operator. Wazuh, Velociraptor, osquery,
+eBPF/BTF and memory forensics are not claimed as integrated by these modules.
