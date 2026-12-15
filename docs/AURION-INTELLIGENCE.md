@@ -222,3 +222,51 @@ separado, mas não executa a ação. Ações como quarentena, isolamento ou susp
 de processo requerem checkpoint humano e política explícita. Não conecte um
 executor até haver validação independente, testes de falha segura e recibos
 obrigatórios.
+
+
+## Guardian — monitoramento de arquivos
+
+`aurion_guardian.py` acompanha diretórios selecionados por polling, detecta
+arquivos novos/alterados e executa triagem estática pelo Intelligence Core.
+Publica eventos JSONL no barramento local. Limites: polling não é instantâneo,
+máximo de 10.000 caminhos e arquivos de até 32 MiB; não persiste como serviço,
+não faz quarentena nem executa ações.
+
+```sh
+python3 aurion_guardian.py "$HOME/Downloads" "$HOME/Desktop" \
+  --interval 10 --duration 3600 --bus caso/guardian-events.jsonl
+```
+
+## Quarentena reversível
+
+`aurion_quarantine.py` oferece movimentação atômica de um arquivo regular para
+diretório privado no mesmo filesystem. Exige SHA-256 confirmado, aprovação
+explícita, modo Enforce, limiar de confiança e recibo HMAC verificado antes da
+movimentação. Recusa links simbólicos, hard links, destino já existente e
+diretório de quarentena não privado. A restauração é explícita e valida hash
+antes e depois. O arquivo não é apagado.
+
+A confiança fornecida pela pessoa operadora é uma declaração manual, não uma
+probabilidade calibrada. O digital twin existente é genérico e não é usado
+como substituto de uma simulação real de endpoint. Não há resposta automática.
+
+```sh
+export AURION_RECEIPT_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+sha256sum arquivo-suspeito
+python3 aurion_quarantine.py quarantine arquivo-suspeito \
+  --quarantine-dir "$HOME/AURION-Quarantine" --case-id CASO-001 \
+  --confirm-sha256 HASH_SHA256_COMPLETO --confidence 0.95 \
+  --threshold 0.90 --operator-approved
+```
+
+Guarde a chave HMAC em local seguro e reutilize a mesma chave na restauração.
+Não coloque a chave no repositório nem em relatórios. Preserve evidências e não
+quarentene arquivos críticos sem análise humana.
+
+## Command Dashboard
+
+`web/index.html` é um painel local para importar JSON do Full Scan, Risk Fusion,
+R-Sentry e registros de resposta. Apresenta inventário, alertas, arquivos,
+processos e estado dos recibos. Não coleta telemetria, não conecta sensores e
+não representa proteção em tempo real. Os dados são mantidos apenas na memória
+da página.
