@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AURION | Risk Fusion & AI Shield</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.6 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(22px,5vw,60px)}h1{font-size:clamp(36px,7vw,60px);line-height:1.05;color:#ffd18d}h2{color:#ffd18d}.panel{background:#192628;border:1px solid #485f62;border-radius:14px;padding:20px;margin:18px 0}p,li{color:#c9d5d3}pre{background:#0a1112;color:#a7f3d0;border-radius:8px;padding:15px;overflow:auto;white-space:pre-wrap}a{color:#ffd18d}.note{border-left:3px solid #ffd18d;padding-left:14px}
+</style>
+<main>
+<p><a href="index.html">← Painel AURION</a></p>
+<p style="letter-spacing:.15em;color:#a7f3d0;font-weight:700">LION'S ANONYMOUS GOLDEN · AURION CYBER</p>
+<h1>Risk Fusion & AI Shield</h1>
+<p>Fusão explicável de inteligência de endpoint e CTI, detecção multi-superfície de ransomware e governança prévia de contenção.</p>
+<section class="panel">
+<h2>1 · CTI opcional — AlienVault OTX</h2>
+<p>Somente hashes SHA-256 são consultados. Nenhum arquivo ou caminho é enviado. A consulta exige uma chave e consentimento explícito:</p>
+<pre>export AURION_OTX_API_KEY="SUA_CHAVE"
+python3 aurion_cti_otx.py aurion-full-report.json --consent-hash-sharing --output caso/otx.json</pre>
+</section>
+<section class="panel">
+<h2>2 · HIED Risk Fusion</h2>
+<pre>python3 aurion_risk_fusion.py aurion-full-report.json --cti caso/otx.json --output caso/risk-fusion.json</pre>
+<p>O motor mantém as features separadas e combina sinais estáticos e CTI com pesos experimentais. O resultado não é probabilidade calibrada nem veredito de malware.</p>
+</section>
+<section class="panel">
+<h2>3 · Hybrid R-Sentry — cinco superfícies</h2>
+<ul><li>Atividade de arquivos.</li><li>Linhagem de processos.</li><li>Pressão de memória.</li><li>Pressão do sistema de arquivos.</li><li>Atividade de rede.</li></ul>
+<pre>python3 aurion_ransomware_sentry.py caso/events.jsonl --output caso/r-sentry.json</pre>
+<p class="note">Monitor é o padrão. Mesmo com modo Enforce selecionado, este detector apenas recomenda; ele não encerra processos, bloqueia IPs nem remove arquivos.</p>
+</section>
+<section class="panel">
+<h2>4 · Containment Receipt</h2>
+<pre>export AURION_RECEIPT_HMAC_KEY="SEGREDO_FORTE_FORA_DO_REPOSITORIO"
+python3 aurion_containment_receipt.py --case-id CASO-001 --action quarantine_file --target-ref sha256:HASH --mode monitor --output caso/receipt.json</pre>
+<p>O recibo registra as condições de política, simulação genérica, hash do alvo e encadeamento opcional. O HMAC-SHA256 é ativado quando a chave está configurada.</p>
+</section>
+<section class="panel">
+<h2>Limites honestos desta versão</h2>
+<ul><li>O OTX só consulta hashes mediante consentimento explícito.</li><li>Os pesos HIED e limiares R-Sentry ainda precisam de calibração com conjuntos rotulados.</li><li>O digital twin é uma simulação genérica, não uma réplica validada do seu computador.</li><li>O recibo não executa contenção. Não existe executor ativo neste incremento.</li><li>eBPF/BTF, forense de memória, Wazuh, Velociraptor e osquery ainda não estão integrados.</li></ul>
+</section>
+</main>
+</html>
