@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'">
+<title>AURION Timeline Intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.6 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:clamp(20px,5vw,64px)}a{color:#ffd18d}header,section{background:#192628;border:1px solid #485f62;border-radius:14px;padding:22px;margin:18px 0}h1{font:clamp(34px,7vw,58px)/1.1 Georgia,serif;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1112;border:1px solid #39494b;border-radius:9px;padding:14px;color:#ffd18d}.note{border-left:3px solid #ffd18d;padding-left:14px}
+</style>
+<main><p><a href="index.html">← Voltar ao painel AURION</a></p>
+<header><strong>AURION CYBER / INVESTIGATION CENTER</strong><h1>Timeline Intelligence</h1><p>Uma linha do tempo local para revisar eventos, alertas e indicadores de diferentes fontes sem misturar hipótese com fato.</p></header>
+<section><h2>Fluxo de análise</h2><ol><li>Gere eventos com o orquestrador AURION.</li><li>Opcionalmente gere o relatório de anomalias.</li><li>Opcionalmente faça a triagem de um bugreport Android exportado pelo proprietário.</li><li>Combine os relatórios em uma cronologia JSON.</li></ol><pre>python3 aurion_timeline.py --events caso/events.jsonl --anomalies caso/anomalies.json --android caso/android-triage.json --case-id CASO-001 --output caso/timeline.json</pre><p>Para fontes ausentes, remova o argumento correspondente. A saída deve ser um caminho novo.</p></section>
+<section><h2>O que a cronologia preserva</h2><ul><li>Horários com fuso explícito, ordenados em UTC.</li><li>Eventos sem horário confiável mantidos ao final, sem horário artificial.</li><li>Referências de anomalia associadas ao índice original no barramento.</li><li>Indicadores Android apresentados sem data presumida.</li><li>SHA-256 dos arquivos de origem para apoiar a rastreabilidade.</li></ul></section>
+<section><h2>Limites de interpretação</h2><p class="note">Uma sequência temporal ou correlação entre fontes não prova causalidade, autoria, invasão ou comprometimento. Confirme os registros originais, a sincronização dos relógios, a origem dos dados e o contexto antes de concluir.</p><p>O processamento é local. A saída minimiza dados e não exporta caminhos completos nem argumentos de processos. Preserve os arquivos originais e mantenha cópias independentes protegidas.</p></section></main></html>
