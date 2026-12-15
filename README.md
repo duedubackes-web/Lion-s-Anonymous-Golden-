@@ -190,3 +190,22 @@ python3 -m unittest discover -s tests -p 'test_aurion_timeline.py' -v
 
 Horários ausentes ou inválidos não são inventados; aparecem ao final da cronologia.
 A correlação não prova causalidade nem comprometimento.
+
+
+## AURION Full Scan — varredura local integrada
+
+O Full Scan combina a triagem estática de arquivos com um snapshot de RAM,
+processos e sistemas de arquivos. Informe explicitamente as pastas que deseja
+examinar:
+
+```sh
+python3 aurion_full_scan.py ~/Downloads ~/Documents --output aurion-full-report.json
+python3 aurion_full_scan.py /caminho/da/pasta --rules rules/aurion-heuristics.yar --output caso/full-scan.json
+python3 -m unittest discover -s tests -p 'test_aurion_full_scan.py' -v
+```
+
+A varredura é local e somente leitura: não executa, apaga, limpa, coloca em
+quarentena nem modifica arquivos. Ignora links simbólicos, limita a coleta a
+10.000 arquivos e a análise individual a 32 MiB. RAM é observada por métricas
+e metadados, não por despejo da memória privada de processos. É uma camada de
+triagem defensiva, ainda não um antivírus completo nem proteção em tempo real.
