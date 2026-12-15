@@ -51,3 +51,16 @@ armazenamento WORM, com controle de acesso.
 ## Regras YARA incluídas
 
 O arquivo `rules/aurion-heuristics.yar` traz regras textuais conservadoras para combinações de download/execução, linguagem de nota de extorsão e frases de manipulação de prompt. São heurísticas de triagem, não assinaturas de famílias específicas; podem produzir falsos positivos e devem ser validadas no seu ambiente antes de uso operacional.
+
+## Orquestrador e barramento local
+
+\`\`\`sh
+python3 aurion_orchestrator.py scan ./pasta --bus caso/events.jsonl --workers 4
+python3 aurion_orchestrator.py watch --bus caso/events.jsonl --interval 5 --duration 300
+python3 aurion_orchestrator.py schedule ./pasta --bus caso/events.jsonl --interval 86400 --duration 172800
+\`\`\`
+
+O barramento é JSONL local com permissões restritas e append. O agendador usa
+somente a biblioteca padrão. O comando watch consome o watcher e associa a
+pontuação explicável aos eventos observados. A descoberta recursiva ignora links
+simbólicos e limita a coleta a 10.000 arquivos por execução.
