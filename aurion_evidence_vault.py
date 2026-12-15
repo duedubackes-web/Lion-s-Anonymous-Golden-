@@ -177,6 +177,14 @@ def verify_manifest(manifest_path: str | Path, source: str | Path,
         results.append({"path": rel, "status": status, "expected_sha256": item.get("sha256"),
                         "actual_sha256": digest, "expected_size_bytes": item.get("size_bytes"),
                         "actual_size_bytes": size})
+    # Detect files added after the manifest was created; symlinks remain excluded.
+    current_entries = _collect(root, DEFAULT_MAX_FILES, max_file_bytes)
+    for current in current_entries:
+        if current["path"] not in seen:
+            results.append({"path": current["path"], "status": "added",
+                            "expected_sha256": None, "actual_sha256": current["sha256"],
+                            "expected_size_bytes": None, "actual_size_bytes": current["size_bytes"]})
+    results.sort(key=lambda row: row["path"])
     return {
         "schema": SCHEMA,
         "case_id": manifest.get("case_id"),
