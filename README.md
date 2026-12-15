@@ -281,7 +281,7 @@ python3 aurion_guardian.py "$HOME/Downloads" "$HOME/Desktop" \
 
 A quarentena só movimenta um arquivo regular escolhido pelo operador. Exige
 SHA-256 confirmado, aprovação explícita, score/confiança informado pelo operador,
-recibo HMAC e movimentação atômica no mesmo sistema de arquivos. Não apaga o
+recibo HMAC e movimentação no mesmo sistema de arquivos com criação exclusiva do destino e verificação SHA-256 antes de remover a origem. Não apaga o
 arquivo e permite restauração com verificação do hash. Links simbólicos e
 hard links são recusados.
 
