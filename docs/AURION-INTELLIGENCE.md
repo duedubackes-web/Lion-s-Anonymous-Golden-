@@ -117,3 +117,25 @@ exemplo, ADB, SELinux e propriedades de boot), preservando o SHA-256 da origem.
 Permissões concedidas e indicadores isolados não provam comprometimento; valide
 a configuração com o responsável pelo dispositivo. O relatório de origem pode
 conter dados pessoais e deve ser protegido.
+
+
+## AURION Evidence Vault — integridade de arquivos
+
+O Evidence Vault cria um manifesto local com SHA-256, tamanho e caminho relativo
+para cada arquivo regular dentro de uma pasta de evidências. Não copia, executa,
+renomeia nem altera os arquivos de origem. Links simbólicos são ignorados; há
+limites configuráveis para quantidade e tamanho dos arquivos. O manifesto nunca
+é sobrescrito.
+
+```sh
+python3 aurion_evidence_vault.py create ./caso/evidencias --case-id CASO-001 --output ./caso/CASO-001-manifest.json
+python3 aurion_evidence_vault.py verify ./caso/CASO-001-manifest.json ./caso/evidencias
+python3 -m unittest discover -s tests -p 'test_aurion_evidence_vault.py' -v
+```
+
+A verificação detecta arquivos alterados, ausentes, adicionados e manifestos
+modificados. O resultado `intact` significa apenas que os arquivos listados
+correspondem ao manifesto verificado naquele momento. O manifesto não é uma
+assinatura digital nem garante imutabilidade: guarde uma cópia protegida,
+assinada ou em mídia separada/WORM para elevar a confiança. Preserve também
+originais e registre quem coletou, quando e sob qual autorização.
