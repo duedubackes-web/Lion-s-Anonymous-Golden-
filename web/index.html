@@ -1,117 +1,131 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
-<title>Lion's Anonymous Golden | Aurion Cyber</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION Cyber Defense | Central de Operações</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.55 system-ui,sans-serif}main{max-width:1090px;margin:auto;padding:clamp(20px,6vw,72px)}h1{font:clamp(40px,8vw,74px)/1.05 Georgia,serif;margin:12px 0}h2,h3{margin:0 0 8px}header strong,a{color:#ffd18d}p,small{color:#c9d5d3}nav,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:24px 0}.card,section{background:#192628;border:1px solid #485f62;border-radius:12px;padding:18px}.card{display:block;text-decoration:none}.card:hover{border-color:#ffd18d}.card span{display:block}.card small{display:block;margin-top:6px}section{margin:28px 0}button{font:inherit;border:1px solid #71674f;border-radius:7px;padding:8px 12px;background:#ffd18d;color:#171b1b;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.5;cursor:default}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #485f62}code{color:#ffd18d}
+:root{color-scheme:dark;--bg:#080e14;--panel:#101c27;--panel2:#132331;--line:#233d4d;--text:#e7f1f5;--muted:#91aab7;--cyan:#5ce1e6;--gold:#f4c779;--red:#ff727e;--green:#6fe0ae;--amber:#ffcc77}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#183849 0,transparent 42%),radial-gradient(ellipse at 95% 0%,#352a1d 0,transparent 28%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:24px clamp(16px,3vw,42px) 60px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0 22px}.brand{display:flex;gap:13px;align-items:center}.mark{width:48px;height:48px;border:1px solid #b88e4b;border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:24px;background:linear-gradient(145deg,#263c46,#121a20);box-shadow:0 0 28px #5ce1e622}.eyebrow{color:var(--cyan);letter-spacing:.19em;font-size:11px;font-weight:800}.brand h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:3px 0}.muted{color:var(--muted)}.status{border:1px solid #765d35;color:var(--amber);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin:22px 0}.hero-card,.panel,.metric{background:linear-gradient(145deg,#142431ee,#0e1822f2);border:1px solid var(--line);border-radius:17px;box-shadow:0 14px 44px #0004}.hero-card{padding:24px}.hero h2{font-size:clamp(24px,3.3vw,38px);line-height:1.12;margin:8px 0 12px}.hero p{max-width:780px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.upload{font:inherit;font-weight:700;border:1px solid #3d697a;border-radius:9px;padding:10px 14px;background:#12313e;color:var(--cyan);cursor:pointer}.upload.primary{background:linear-gradient(100deg,#d9ae66,#f2d39a);color:#161b1d;border-color:#d9ae66}.upload input{display:none}button:hover,.upload:hover{filter:brightness(1.15)}.upload.secondary{color:var(--text);background:#172631}.hero-side{padding:22px;display:flex;flex-direction:column;justify-content:space-between}.big-state{font-size:30px;font-weight:800;color:var(--amber)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 22px}.metric{padding:16px}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:clamp(22px,3vw,31px);font-weight:800;margin-top:4px}.metric .hint{font-size:11px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.panel{padding:19px;min-width:0}.panel h3{font-size:16px;margin:0 0 12px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;color:var(--cyan);border:1px solid #315d69;padding:3px 8px;border-radius:999px}.empty{border:1px dashed #38505e;border-radius:12px;padding:22px;color:var(--muted);text-align:center}.list{display:grid;gap:9px}.alert{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:11px;background:#0b151e}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);margin-top:7px;flex:none}.dot.high{background:var(--red);box-shadow:0 0 12px #ff727e66}.dot.low{background:var(--green)}.alert strong{display:block;font-size:13px}.alert small{color:var(--muted);display:block;overflow-wrap:anywhere}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:560px}th,td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:700}td{overflow-wrap:anywhere}.pill{display:inline-block;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:800;background:#293641;color:var(--muted)}.pill.high{background:#542831;color:#ffabb1}.pill.review{background:#514126;color:#ffdb9e}.pill.low{background:#173e34;color:#91f0c2}.bar{height:7px;background:#203440;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));width:0}.resource{display:grid;gap:12px}.resource-row{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;font-size:12px}.foot{margin-top:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:15px}.hidden{display:none!important}.wide{grid-column:1/-1}.source{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:850px){.hero,.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:430px){.metrics{grid-template-columns:1fr 1fr}.metric{padding:12px}.hero-card,.hero-side{padding:18px}.resource-row{grid-template-columns:90px 1fr 42px}}
 </style>
+</head>
+<body>
 <main>
-<header><strong>AURION CYBER</strong><h1>Lion’s Anonymous Golden</h1><p>Reúna, revise e verifique evidências de segurança.</p></header>
-<nav aria-label="Ferramentas">
-<a class="card" href="aurion-integracoes.html"><span>Integrações & Codex</span><small>Conecte o VS Code, abra o repositório e use o guia oficial.</small></a>
-<a class="card" href="aurion-intelligence.html"><span>Intelligence Core</span><small>Triagem paralela, comportamento, YARA opcional e cadeia de evidências.</small></a>
-<a class="card" href="aurion-timeline.html"><span>Timeline Intelligence</span><small>Unifique eventos, anomalias e indicadores Android em uma cronologia verificável.</small></a>
-<a class="card" href="aurion-evidence-vault.html"><span>Evidence Vault</span><small>Crie e verifique manifestos SHA-256; detecte alterações e arquivos adicionados.</small></a>
-<a class="card" href="aurion-android-forensics.html"><span>Android Forensics</span><small>Triagem local e não destrutiva de bugreports Android.</small></a>
-<a class="card" href="aurion-scanner.html"><span>Scanner & Optimizer</span><small>Diagnóstico local de RAM, armazenamento, cache, proteção e conectividade.</small></a>\n<a class="card" href="aurion-full-scan.html"><span>AURION Full Scan</span><small>Varredura estática de arquivos com inventário de RAM, processos e discos; somente leitura.</small></a>\n<a class="card" href="aurion-risk-fusion.html"><span>Risk Fusion & AI Shield</span><small>Fusão CTI opcional, R-Sentry de cinco superfícies e recibos de governança.</small></a>\n<a class="card" href="aurion-risk-fusion.html#agent-control"><span>Agent Control Plane</span><small>Orçamento de autonomia, allowlist de ferramentas e checkpoints humanos.</small></a>
-<a class="card" href="aurion-fontes.html"><span>Mesa de fontes</span><small>Registre fontes públicas, datas e status de verificação.</small></a>
-<a class="card" href="aurion-inventario.html"><span>Inventário de serviços</span><small>Compare duas coletas e encaminhe diferenças para investigação.</small></a>
-<a class="card" href="aurion-arquivos.html"><span>Investigação de arquivos</span><small>Identifique formatos, confira SHA-256 e exporte eventos.</small></a>
-<a class="card" href="aurion-triagem-web.html"><span>Triagem de logs web</span><small>Compare rotas e exporte eventos para investigação.</small></a>
-<a class="card" href="aurion-evidencias.html"><span>Central de evidências</span><small>Organize eventos, compare inventários e confira arquivos.</small></a>
-<a class="card" href="aurion-kit.html"><span>Senhas e histórico Git</span><small>Gere senhas e revise os metadados de commits.</small></a>
-<a class="card" href="aurion-enigma.html"><span>Simulador Enigma</span><small>Explore os rotores e acompanhe o sinal por letra.</small></a>
-</nav>
-<section>
-<h2>Processamento SELinux</h2>
-<p>Importe na Central de evidências os eventos gerados pelo analisador AVC. Para processar logs em lote, execute este comando na pasta do projeto:</p>
-<code>python3 avc_batch.py exemplo.log --output caso.zip</code>
+<header class="top">
+ <div class="brand"><div class="mark">◈</div><div><div class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION</div><h1>Cyber Defense Command</h1><div class="muted">Central de operações e investigação</div></div></div>
+ <div class="status" id="connection">● SEM SENSOR CONECTADO · MODO LOCAL</div>
+</header>
+<section class="hero">
+ <div class="hero-card">
+  <div class="eyebrow">DEFESA INTELIGENTE · ENDPOINT SECURITY</div>
+  <h2>Enxergar. Correlacionar.<br><span style="color:var(--cyan)">Proteger com evidências.</span></h2>
+  <p>Importe relatórios gerados pelo AURION para consolidar varreduras, sinais de ransomware, indicadores, processos e evidências em uma única visão. Os arquivos são processados localmente nesta página e não são enviados a servidores.</p>
+  <div class="actions">
+   <label class="upload primary">＋ Importar relatório JSON<input id="file" type="file" accept=".json,application/json"></label>
+   <button id="demo" type="button">Carregar demonstração</button>
+   <button id="export" type="button" disabled>Exportar resumo</button>
+  </div>
+  <div class="source" id="source">Aguardando relatório: AURION Full Scan, Risk Fusion, R-Sentry ou registro de quarentena.</div>
+ </div>
+ <div class="hero-card hero-side">
+  <div><div class="eyebrow">POSTURA DE PROTEÇÃO</div><div class="big-state" id="posture">AGUARDANDO DADOS</div><p id="postureText" class="muted">Nenhum relatório carregado. A interface não representa monitoramento em tempo real.</p></div>
+  <div class="bar"><i id="riskBar"></i></div>
+  <div class="source">Motor local · Sem telemetria externa · Sem execução automática</div>
+ </div>
 </section>
-<section id="benchmark">
-<h2>Laboratório SHA-256</h2>
-<p>Confira dois vetores conhecidos e meça o tempo de hash em quatro tamanhos de entrada. A medição usa dados sintéticos, a implementação do navegador e o tempo de ponta a ponta da chamada.</p>
-<button type="button" id="run">Executar medição</button><button type="button" id="export" disabled>Exportar resultados</button>
-<p id="status" role="status"></p>
-<table id="results" hidden><thead><tr><th scope="col">Entrada</th><th scope="col">Mediana</th><th scope="col">Amostras</th></tr></thead><tbody></tbody></table>
+<section class="metrics">
+ <div class="metric"><div class="k">ARQUIVOS EXAMINADOS</div><div class="v" id="mScanned">—</div><div class="hint">Relatório de varredura</div></div>
+ <div class="metric"><div class="k">INDICADORES PARA REVISÃO</div><div class="v" id="mFindings">—</div><div class="hint">Achados, não vereditos</div></div>
+ <div class="metric"><div class="k">PROCESSOS OBSERVADOS</div><div class="v" id="mProcesses">—</div><div class="hint">Inventário pontual</div></div>
+ <div class="metric"><div class="k">RISCO AGREGADO</div><div class="v" id="mRisk">—</div><div class="hint">Heurístico / experimental</div></div>
 </section>
+<section class="layout">
+ <div class="panel">
+  <div class="panel-head"><h3>Centro de alertas e investigação</h3><span class="tag" id="alertCount">0 ALERTAS</span></div>
+  <div class="list" id="alerts"><div class="empty">Importe um relatório para visualizar alertas e evidências.</div></div>
+ </div>
+ <div class="panel">
+  <h3>Saúde do endpoint</h3>
+  <div class="resource" id="resources"><div class="empty">Aguardando inventário de RAM e discos.</div></div>
+  <h3 style="margin-top:20px">Sensores / fontes</h3>
+  <div class="list" id="sensors"><div class="empty">Nenhuma fonte carregada.</div></div>
+ </div>
+ <div class="panel wide">
+  <div class="panel-head"><h3>Arquivos e artefatos sinalizados</h3><span class="tag">TRIAGEM ESTÁTICA</span></div>
+  <div class="table-wrap" id="fileTable"><div class="empty">Nenhum artefato carregado.</div></div>
+ </div>
+ <div class="panel">
+  <h3>Processos observados</h3>
+  <div class="table-wrap" id="processTable"><div class="empty">Nenhum inventário de processos carregado.</div></div>
+ </div>
+ <div class="panel">
+  <h3>Integridade e resposta</h3>
+  <div class="list" id="response"><div class="empty">Nenhum recibo ou registro de quarentena carregado.</div></div>
+ </div>
+</section>
+<footer class="foot">AURION CYBER DEFENSE · Interface de investigação local. Importar um relatório não ativa proteção contínua. Detecções heurísticas podem gerar falsos positivos. A quarentena é uma operação separada, reversível e sujeita a aprovação explícita. Nenhum dado é transmitido por esta interface.</footer>
 </main>
 <script>
-const encoder = new TextEncoder();
-const vectors = [
-  ['', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
-  ['abc', 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad']
-];
-async function verifyVectors(digest) {
-  for (const [message, expected] of vectors) {
-    const data = new Uint8Array(await digest(encoder.encode(message)));
-    const hex = Array.from(data, byte => byte.toString(16).padStart(2, '0')).join('');
-    if (hex !== expected) throw new Error('Falha de verificação SHA-256. Medição interrompida.');
-  }
+const $=id=>document.getElementById(id);
+let state={reports:[],summary:null};
+const fmt=n=>Number.isFinite(Number(n))?Number(n).toLocaleString('pt-BR'):'—';
+const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=String(txt);return x};
+function panelItem(root,title,detail,level=''){const row=el('div','alert');row.append(el('span','dot '+level));const wrap=el('div');wrap.append(el('strong','',title),el('small','',detail));row.append(wrap);root.append(row)}
+function table(headers,rows){const t=el('table');const thead=el('thead'),tr=el('tr');headers.forEach(h=>tr.append(el('th','',h)));thead.append(tr);t.append(thead);const body=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v=>{const c=el('td');if(v instanceof Node)c.append(v);else c.textContent=String(v??'—');r.append(c)});body.append(r)});t.append(body);return t}
+function riskPill(level){return el('span','pill '+(level==='high'?'high':level==='review'||level==='medium'?'review':'low'),level||'unknown')}
+function normalize(report,name){
+ const schema=report.schema||'unknown';let files=[],processes=[],signals=[],summary={},metrics={},response=[];
+ if(schema==='aurion.full_scan.v1'){
+  summary=report.summary||{};metrics=report.resource_snapshot?.metrics||{};
+  files=(report.file_results||[]).filter(x=>x.status==='scanned'||x.status==='allowlisted');
+  signals=(report.file_findings||[]).flatMap(x=>(x.findings||[]).map(f=>({...f,path:x.path,sha256:x.sha256,risk_score:x.risk_score})));
+  processes=report.resource_snapshot?.processes||[];
+ }else if(schema==='aurion.risk-fusion.v1'){
+  files=(report.items||[]).map(x=>({path:x.path,hashes:{sha256:x.sha256},risk_score:x.fusion_score,risk_label:x.risk_band,findings:(x.explanation||[]).map(e=>({category:'fusion_explanation',explanation:e,severity:x.risk_band==='high'?'high':'info'})),status:'scanned'}));
+  summary={files_scanned:files.length,files_with_findings:files.filter(x=>x.risk_score>=30).length};
+ }else if(schema==='aurion.hybrid-r-sentry.v1'){
+  signals=report.signals||[];summary={files_scanned:0,files_with_findings:signals.length};metrics={};response.push({title:'R-Sentry',detail:'Modo '+(report.mode||'monitor')+' · ação efetiva: '+(report.effective_action||'recommend_only')});
+ }else if(schema==='aurion.quarantine-action.v1'){
+  response.push({title:'Ação: '+report.action,detail:(report.result||'')+' · SHA-256 '+(report.sha256||'')});
+ }else if(schema==='aurion.containment-receipt.v1'){
+  response.push({title:'Recibo de contenção',detail:'Decisão: '+(report.decision||'')+' · execução: '+String(report.execution_performed)});
+ }else{
+  if(Array.isArray(report.results)){files=report.results;summary={files_scanned:report.scanned||report.summary?.files_scanned||0};}
+  signals=report.signals||report.findings||[];
+ }
+ return {schema,name,summary,metrics,files,processes,signals,response,report};
 }
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+function render(){
+ const all=state.reports;const files=all.flatMap(x=>x.files);const processes=all.flatMap(x=>x.processes);const signals=all.flatMap(x=>x.signals);const summaries=all.map(x=>x.summary);const totalScanned=summaries.reduce((n,s)=>n+(Number(s.files_scanned)||0),0);const findings=signals.length+files.filter(f=>(Number(f.risk_score)||0)>=30).length;
+ const scores=files.map(f=>Number(f.risk_score)||0).concat(all.map(x=>Number(x.report.score)||0));const risk=scores.length?Math.max(...scores):0;
+ $('mScanned').textContent=fmt(totalScanned||files.length);$('mFindings').textContent=fmt(findings);$('mProcesses').textContent=fmt(processes.length);$('mRisk').textContent=scores.length?risk+'/100':'—';
+ $('riskBar').style.width=Math.max(0,Math.min(100,risk))+'%';
+ const high=files.filter(f=>(Number(f.risk_score)||0)>=60).length+signals.filter(s=>s.severity==='high'||s.score>=30).length;
+ $('posture').textContent=all.length?(high?'REVISÃO PRIORITÁRIA':findings?'ATENÇÃO':'SEM ALTO SINAL OBSERVADO'):'AGUARDANDO DADOS';
+ $('posture').style.color=high?'var(--red)':findings?'var(--amber)':'var(--green)';
+ $('postureText').textContent=all.length?'Baseado em '+all.length+' relatório(s) local(is). Não equivale a proteção em tempo real.':'Nenhum relatório carregado. A interface não representa monitoramento em tempo real.';
+ $('connection').textContent='● '+(all.length?'RELATÓRIOS LOCAIS CARREGADOS':'SEM SENSOR CONECTADO · MODO LOCAL');
+ $('source').textContent=all.length?all.map(x=>x.name+' ('+x.schema+')').join(' · '):'Aguardando relatório: AURION Full Scan, Risk Fusion, R-Sentry ou registro de quarentena.';
+ const alerts=$('alerts');alerts.replaceChildren();const combined=signals.slice(0,25);
+ files.filter(f=>(Number(f.risk_score)||0)>=30).forEach(f=>combined.push({title:'Arquivo para revisão',explanation:f.path+' · score '+f.risk_score,category:f.risk_label,severity:f.risk_score>=60?'high':'medium'}));
+ if(!combined.length)alerts.append(el('div','empty',all.length?'Nenhum alerta explícito nos relatórios importados. Isso não prova ausência de ameaça.':'Importe um relatório para visualizar alertas e evidências.'));
+ combined.slice(0,30).forEach(s=>panelItem(alerts,s.title||s.category||'Indicador',s.explanation||s.reason||s.path||JSON.stringify(s),s.severity==='high'||s.score>=30?'high':''));
+ $('alertCount').textContent=combined.length+' ALERTAS';
+ const res=$('resources');res.replaceChildren();const metric=all.map(x=>x.metrics).find(x=>x.filesystems||x.memory_bytes);
+ if(metric){const mem=metric.memory_bytes||{};const total=Number(mem.total)||0,avail=Number(mem.available)||0;addResource(res,'RAM',total?((total-avail)/total*100):null,total?fmt(total/1073741824)+' GB':'Sem dados');(metric.filesystems||[]).forEach(fs=>addResource(res,'Disco '+(fs.mountpoint||''),Number(fs.used_percent),fmt(fs.free_bytes/1073741824)+' GB livres'))}else res.append(el('div','empty','Aguardando inventário de RAM e discos.'));
+ const sensor=$('sensors');sensor.replaceChildren();if(all.length)all.forEach(x=>panelItem(sensor,x.schema,x.name,'low'));else sensor.append(el('div','empty','Nenhuma fonte carregada.'));
+ const ft=$('fileTable');ft.replaceChildren();if(files.length){const rows=files.slice(0,100).map(f=>[f.path||'arquivo',f.hashes?.sha256||'—',fmt(f.risk_score||0),riskPill(f.risk_label||((f.risk_score||0)>=60?'high':(f.risk_score||0)>=30?'review':'low'))]);ft.append(table(['CAMINHO / ARTEFATO','SHA-256','SCORE','FAIXA'],rows))}else ft.append(el('div','empty','Nenhum artefato carregado.'));
+ const pt=$('processTable');pt.replaceChildren();if(processes.length)pt.append(table(['PID','PROCESSO','EXECUTÁVEL','PPID'],processes.slice(0,100).map(p=>[p.pid,p.name,p.exe,p.ppid])));else pt.append(el('div','empty','Nenhum inventário de processos carregado.'));
+ const rp=$('response');rp.replaceChildren();const items=all.flatMap(x=>x.response);if(items.length)items.forEach(x=>panelItem(rp,x.title,x.detail,'low'));else rp.append(el('div','empty','Nenhum recibo ou registro de quarentena carregado.'));
+ $('export').disabled=!all.length;state.summary={generated_at:new Date().toISOString(),reports:all.map(x=>({name:x.name,schema:x.schema})),files_scanned:totalScanned,files_with_findings:findings,processes_observed:processes.length,max_observed_score:risk,alerts:combined};
 }
-const button = document.querySelector('#run');
-const save = document.querySelector('#export');
-const status = document.querySelector('#status');
-const table = document.querySelector('#results');
-let report = null;
-
-button.addEventListener('click', async () => {
-  report = null;
-  button.disabled = true;
-  save.disabled = true;
-  table.hidden = true;
-  status.textContent = 'Validando vetores…';
-  try {
-    if (!globalThis.crypto?.subtle) throw new Error('Abra o painel em um navegador com suporte local à Web Crypto.');
-    const digest = input => crypto.subtle.digest('SHA-256', input);
-    await verifyVectors(digest);
-    const measurements = [];
-    for (const bytes of [1024, 16384, 262144, 1048576]) {
-      status.textContent = 'Medindo entrada de ' + bytes.toLocaleString('pt-BR') + ' bytes…';
-      const buffer = new Uint8Array(bytes);
-      await digest(buffer);
-      const elapsedMs = [];
-      for (let sample = 0; sample < 21; sample++) {
-        const start = performance.now();
-        await digest(buffer);
-        elapsedMs.push(performance.now() - start);
-      }
-      measurements.push({ bytes, medianMs: median(elapsedMs), elapsedMs });
-    }
-    report = { algorithm: 'SHA-256', runtime: 'Web Crypto', vectorsPassed: vectors.length, measurements };
-    const rows = measurements.map(({bytes, medianMs, elapsedMs}) => {
-      const row = document.createElement('tr');
-      for (const value of [bytes.toLocaleString('pt-BR') + ' bytes', medianMs.toLocaleString('pt-BR',{maximumFractionDigits:3}) + ' ms', elapsedMs.length]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      return row;
-    });
-    table.querySelector('tbody').replaceChildren(...rows);
-    table.hidden = false;
-    save.disabled = false;
-    status.textContent = 'Dois vetores validados. Medição concluída.';
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-save.addEventListener('click', () => {
-  if (!report) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'aurion-sha256-benchmark.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+function addResource(root,label,pct,detail){const row=el('div','resource-row');row.append(el('span','',label));const bar=el('div','bar');const i=el('i');i.style.width=(pct===null?0:Math.max(0,Math.min(100,pct)))+'%';bar.append(i);row.append(bar,el('span','',pct===null?detail:Math.round(pct)+'%'));root.append(row);if(detail&&pct!==null)root.append(el('div','source',detail))}
+async function loadFile(file){if(!file)return; if(file.size>25*1024*1024){alert('Arquivo excede o limite local de 25 MiB.');return}try{const report=JSON.parse(await file.text());if(!report||typeof report!=='object'||Array.isArray(report))throw new Error('JSON deve conter um objeto.');state.reports.push(normalize(report,file.name));render()}catch(e){alert('Não foi possível importar: '+e.message)}}
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('demo').addEventListener('click',()=>{state.reports=[normalize({schema:'aurion.full_scan.v1',summary:{files_scanned:128,files_with_findings:2},resource_snapshot:{metrics:{memory_bytes:{total:17179869184,available:6442450944},filesystems:[{mountpoint:'/',used_percent:72,free_bytes:85899345920}]},processes:[{pid:842,name:'systemd',exe:'/usr/lib/systemd/systemd',ppid:1},{pid:1294,name:'browser',exe:'/usr/bin/browser',ppid:842}]},file_results:[{status:'scanned',path:'/home/demo/downloads/sample.bin',hashes:{sha256:'DEMO-SHA256-NOT-REAL'},risk_score:68,risk_label:'high'}],file_findings:[{path:'/home/demo/downloads/sample.bin',sha256:'DEMO-SHA256-NOT-REAL',risk_score:68,findings:[{category:'heuristic',severity:'high',explanation:'Exemplo ilustrativo de indicador estático para revisão.'}]}]},'DEMONSTRAÇÃO — DADOS FICTÍCIOS')];render();});
+$('export').addEventListener('click',()=>{if(!state.summary)return;const blob=new Blob([JSON.stringify(state.summary,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='aurion-investigation-summary.json';a.click();URL.revokeObjectURL(url)});
+render();
 </script>
-</html>
+</body></html>
