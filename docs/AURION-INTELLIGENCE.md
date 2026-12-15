@@ -139,3 +139,22 @@ correspondem ao manifesto verificado naquele momento. O manifesto não é uma
 assinatura digital nem garante imutabilidade: guarde uma cópia protegida,
 assinada ou em mídia separada/WORM para elevar a confiança. Preserve também
 originais e registre quem coletou, quando e sob qual autorização.
+
+
+## AURION Timeline Intelligence
+
+A Timeline Intelligence combina eventos do barramento JSONL, referências explícitas
+do relatório de anomalias e indicadores do relatório Android em uma cronologia local.
+Ordena somente horários válidos com fuso explícito. Registros sem horário confiável
+permanecem ao final; indicadores Android não recebem horário inventado.
+
+```sh
+python3 aurion_timeline.py --events caso/events.jsonl --anomalies caso/anomalies.json --android caso/android-triage.json --case-id CASO-001 --output caso/timeline.json
+python3 -m unittest discover -s tests -p 'test_aurion_timeline.py' -v
+```
+
+Os argumentos `--anomalies` e `--android` são opcionais. Referências de anomalia
+são ligadas pelo índice do evento no mesmo barramento, não por suposição de identidade.
+A saída registra SHA-256 dos arquivos de origem, minimiza dados pessoais e nunca
+exporta caminhos completos ou argumentos. Correlação temporal não comprova
+causalidade, autoria ou comprometimento. A saída é criada sem sobrescrever arquivos.
