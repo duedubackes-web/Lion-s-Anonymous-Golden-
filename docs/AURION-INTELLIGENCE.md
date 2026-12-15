@@ -239,7 +239,7 @@ python3 aurion_guardian.py "$HOME/Downloads" "$HOME/Desktop" \
 
 ## Quarentena reversível
 
-`aurion_quarantine.py` oferece movimentação atômica de um arquivo regular para
+`aurion_quarantine.py` oferece movimentação com criação exclusiva do destino e verificação SHA-256 de um arquivo regular para
 diretório privado no mesmo filesystem. Exige SHA-256 confirmado, aprovação
 explícita, modo Enforce, limiar de confiança e recibo HMAC verificado antes da
 movimentação. Recusa links simbólicos, hard links, destino já existente e
