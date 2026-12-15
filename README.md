@@ -148,3 +148,17 @@ python3 aurion_anomaly_engine.py caso/events.jsonl --output caso/anomalies.json
 
 O relatório exige um caminho de saída novo e marca os achados como
 `review_required`. É uma priorização estatística, não uma confirmação de ataque.
+
+## Android Forensics — triagem de bugreport
+
+O módulo lê um relatório TXT/ZIP exportado voluntariamente pelo proprietário do
+Android, sem conexão ao aparelho e sem extração de arquivos do ZIP:
+
+```sh
+python3 aurion_android_forensics.py bugreport.zip --output caso/android-triage.json
+python3 -m unittest discover -s tests -p 'test_aurion_android_forensics.py' -v
+```
+
+Ele resume permissões sensíveis concedidas e indicadores explícitos de
+configuração. Não desbloqueia dispositivos, não contorna controles e não acessa
+dados privados de aplicativos. Veja [a documentação técnica](docs/AURION-INTELLIGENCE.md).
