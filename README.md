@@ -135,3 +135,16 @@ python3 aurion_orchestrator.py schedule ./pasta --bus caso/events.jsonl --interv
 
 Regras YARA heurísticas iniciais: `rules/aurion-heuristics.yar`.
 Painel visual: abra `web/aurion-intelligence.html`.
+
+## Triagem estatística de anomalias
+
+O AURION também pode revisar o barramento local e destacar eventos raros ou
+com sinais de risco, explicando cada motivo. O mecanismo é offline e não executa
+ações no endpoint:
+
+```sh
+python3 aurion_anomaly_engine.py caso/events.jsonl --output caso/anomalies.json
+```
+
+O relatório exige um caminho de saída novo e marca os achados como
+`review_required`. É uma priorização estatística, não uma confirmação de ataque.
