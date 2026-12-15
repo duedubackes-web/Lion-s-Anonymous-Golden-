@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>AURION | Intelligence Core</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(20px,5vw,60px)}a{color:#ffd18d}.eyebrow{color:#ffd18d;letter-spacing:.14em;font-weight:750}h1{font:clamp(36px,7vw,64px)/1.05 Georgia,serif;margin:12px 0}.panel{background:#192628;border:1px solid #485f62;border-radius:12px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.metric{background:#101719;border:1px solid #485f62;border-radius:9px;padding:12px}.metric b{display:block;font-size:25px;color:#ffd18d}p,small{color:#c9d5d3}input,button{font:inherit}input{max-width:100%;padding:9px}button{background:#ffd18d;color:#171b1b;border:0;border-radius:7px;padding:9px 12px;font-weight:700;cursor:pointer}table{width:100%;border-collapse:collapse;display:block;overflow:auto}td,th{text-align:left;padding:8px;border-bottom:1px solid #485f62;vertical-align:top}.status{padding:10px;background:#101719;border-left:3px solid #ffd18d}code,pre{color:#ffd18d;background:#101719;padding:3px 6px;border-radius:5px}pre{padding:12px;overflow:auto}.hidden{display:none}.risk-high{color:#ff9b87}.risk-medium{color:#ffd18d}.risk-low{color:#a7e6bd}
+</style>
+<main>
+<p class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION CYBER</p>
+<h1>Intelligence Core</h1>
+<p>Triagem local, correlação explicável e preservação de evidências. Este painel apenas abre relatórios no navegador; não executa scanners nem envia os arquivos para servidores.</p>
+<section class="panel"><h2>Executar triagem no Linux</h2><pre>python3 aurion_intelligence.py ./amostra1 ./amostra2 --workers 4
+python3 aurion_watcher.py --interval 5 --duration 120
+python3 -m unittest discover -s tests -v</pre><p>YARA é opcional. Para usá-lo, instale yara-python e forneça um arquivo de regras revisado por você com <code>--rules</code>.</p></section>
+<section class="panel"><h2>Importar relatório de triagem</h2><input id="scanFile" type="file" accept=".json,application/json"><p id="scanStatus" class="status" role="status">Aguardando JSON do AURION.</p><div id="scanView" class="hidden"><div id="metrics" class="grid"></div><h3>Resultados por arquivo</h3><table><thead><tr><th>Arquivo</th><th>Risco</th><th>Hashes</th><th>Achados</th></tr></thead><tbody id="scanRows"></tbody></table></div></section>
+<section class="panel"><h2>Importar eventos do watcher (JSONL)</h2><input id="eventsFile" type="file" accept=".jsonl,.ndjson,.txt"><p id="eventsStatus" class="status" role="status">Aguardando eventos JSONL.</p><table id="eventsTable" class="hidden"><thead><tr><th>Horário UTC</th><th>Processo</th><th>Evento</th><th>Coletor</th></tr></thead><tbody id="eventsRows"></tbody></table></section>
+<section class="panel"><h2>Verificar cadeia de evidências</h2><input id="ledgerFile" type="file" accept=".jsonl,.ndjson,.txt"><p id="ledgerStatus" class="status" role="status">Selecione o ledger JSONL gerado pelo módulo de evidências.</p></section>
+<p><a href="index.html">← Voltar ao painel principal</a></p>
+</main>
+<script>
+const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value===null||value===undefined?'—':String(value);return n;};
+const hashCanonical=async value=>{const bytes=new TextEncoder().encode(JSON.stringify(value,Object.keys(value).sort()));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');};
+document.querySelector('#scanFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ const status=document.querySelector('#scanStatus');const view=document.querySelector('#scanView');view.classList.add('hidden');
+ try{
+  const d=JSON.parse(await f.text());if(d.schema!=='aurion.intelligence.result.v1'||!Array.isArray(d.results))throw new Error('Formato de relatório não reconhecido.');
+  const rows=document.querySelector('#scanRows');rows.replaceChildren();
+  for(const r of d.results){const tr=document.createElement('tr');const values=[r.path,(r.risk_label||r.status||'—')+' ('+(r.risk_score??0)+')',r.hashes?'SHA-256 '+r.hashes.sha256:'—',(r.findings||[]).map(x=>x.category+': '+x.explanation).join('; ')||'Nenhum achado'];for(const v of values)tr.append(el('td',v));rows.append(tr);}
+  const m=document.querySelector('#metrics');m.replaceChildren();
+  for(const [k,v] of [['Arquivos analisados',d.scanned],['Ignorados',d.skipped],['Workers',d.workers],['YARA',d.yara_status]]){const card=document.createElement('div');card.className='metric';card.append(el('span',k),el('b',v));m.append(card);}
+  view.classList.remove('hidden');status.textContent='Relatório carregado localmente. '+d.results.length+' entradas.';
+ }catch(err){status.textContent='Falha ao ler relatório: '+err.message;}
+});
+document.querySelector('#eventsFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{const lines=(await f.text()).split(/\r?\n/).filter(Boolean);const parsed=lines.map(x=>JSON.parse(x));const body=document.querySelector('#eventsRows');body.replaceChildren();for(const item of parsed){const tr=document.createElement('tr');for(const v of [item.timestamp_utc,item.process_name,item.type,item.collector])tr.append(el('td',v));body.append(tr);}document.querySelector('#eventsTable').classList.remove('hidden');document.querySelector('#eventsStatus').textContent=parsed.length+' eventos importados localmente.';}catch(err){document.querySelector('#eventsStatus').textContent='JSONL inválido: '+err.message;}
+});
+document.querySelector('#ledgerFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ const status=document.querySelector('#ledgerStatus');
+ try{
+  const lines=(await f.text()).split(/\r?\n/).filter(Boolean);let previous='0'.repeat(64);let count=0;
+  for(const line of lines){const record=JSON.parse(line);const claimed=record.record_hash;delete record.record_hash;if(record.previous_record_hash!==previous)throw new Error('Quebra na cadeia no registro '+(count+1));const canonical=JSON.stringify(Object.fromEntries(Object.keys(record).sort().map(k=>[k,record[k]])));const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');if(actual!==claimed)throw new Error('Hash divergente no registro '+(count+1));previous=claimed;count++;}
+  status.textContent='Cadeia válida: '+count+' registros verificados localmente.';
+ }catch(err){status.textContent='Verificação falhou: '+err.message;}
+});
+</script>
+</html>
