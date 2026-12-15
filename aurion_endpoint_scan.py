@@ -111,11 +111,25 @@ def _parse_proc_net_tcp(proc_root: Path) -> list[dict[str, Any]]:
     return sorted(found, key=lambda item: (item["table"], item["port"], item["local_address_hex"]))
 
 
-def _filesystem_inventory() -> list[dict[str, Any]]:
+def _filesystem_inventory(mounts_file: Path = Path("/proc/self/mounts")) -> list[dict[str, Any]]:
+    """Inventory mounted local disk filesystems; ignore pseudo and network mounts."""
+    local_types = {
+        "ext2", "ext3", "ext4", "btrfs", "xfs", "vfat", "exfat",
+        "ntfs", "ntfs3", "fuseblk", "zfs",
+    }
+    mounts: set[str] = set()
+    try:
+        for line in mounts_file.read_text(encoding="utf-8", errors="replace").splitlines():
+            fields = line.split()
+            if len(fields) < 3 or fields[2] not in local_types:
+                continue
+            mount = (fields[1].replace("\\040", " ")
+                     .replace("\\011", "\\t").replace("\\134", "\\\\"))
+            mounts.add(mount)
+    except OSError:
+        mounts.update(m for m in ("/", "/home", "/tmp", "/var") if os.path.exists(m))
     items: list[dict[str, Any]] = []
-    for mount in ("/", "/home", "/tmp", "/var"):
-        if not os.path.exists(mount):
-            continue
+    for mount in sorted(mounts):
         try:
             usage = shutil.disk_usage(mount)
         except OSError:
