@@ -1,0 +1,49 @@
+# AURION Intelligence Core
+
+## Componentes
+
+- \`aurion_intelligence.py\`: triagem estática paralela, hashing MD5/SHA-1/SHA-256,
+  entropia de Shannon, parsing básico de seções PE/ELF, regras YARA opcionais,
+  allowlist, correlator comportamental e ledger JSONL encadeado.
+- \`aurion_watcher.py\`: observação de novos processos com psutil quando disponível
+  e fallback para /proc. Não captura argumentos, conteúdo de rede nem encerra processos.
+- \`aurion_intelligence.py\` não executa arquivos examinados e não realiza contenção.
+
+## Comandos
+
+\`\`\`sh
+python3 aurion_intelligence.py ./arquivo1 ./arquivo2 --workers 4
+python3 aurion_intelligence.py ./amostra --rules ./regras-locais.yar --output triagem.json
+python3 aurion_watcher.py --interval 5 --duration 120
+python3 aurion_watcher.py --duration 3600 --output processos.jsonl
+python3 -m unittest discover -s tests -v
+\`\`\`
+
+YARA é opcional: instale \`yara-python\` no ambiente local e forneça um arquivo
+de regras que você tenha revisado. Não baixamos regras nem atualizamos assinaturas
+automaticamente. Sem a dependência, a análise heurística continua.
+
+## Evidências
+
+\`\`\`python
+from aurion_intelligence import add_evidence, verify_ledger
+add_evidence("caso-001/evidence.jsonl", "amostra.bin", "CASO-001")
+print(verify_ledger("caso-001/evidence.jsonl"))
+\`\`\`
+
+O ledger é encadeado por hash e aberto em modo append. A verificação identifica
+alterações, remoções e quebras na cadeia. Isso não torna o arquivo inviolável:
+para maior garantia, mantenha cópias assinadas e backups em mídia separada ou
+armazenamento WORM, com controle de acesso.
+
+## Interpretação e limites
+
+- Entropia >= 7.2 é apenas indicador de compressão/criptografia; não é veredito.
+- Heurísticas textuais podem ter falsos positivos e não substituem análise dinâmica.
+- MD5 e SHA-1 são mantidos apenas para compatibilidade; SHA-256 é a referência de integridade.
+- O correlator consome eventos normalizados. Não há ainda captura eBPF neste incremento.
+- O watcher usa polling e pode perder processos muito curtos. eBPF/BCC/libbpf exigem
+  suporte de kernel, privilégios e revisão específica antes de habilitar.
+- Nenhum bloqueio, quarentena ou encerramento automático é executado.
+- O registro de caminho de origem e usuário do sistema é dado sensível; proteja os
+  relatórios e use identificadores de caso sem dados pessoais desnecessários.
