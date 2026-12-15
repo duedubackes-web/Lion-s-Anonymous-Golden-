@@ -34,7 +34,7 @@ DEFAULT_POLICY = {
 
 def evaluate_request(request: dict[str, Any], policy: dict[str, Any] | None = None,
                      budget_used: int = 0) -> dict[str, Any]:
-    policy = policy or DEFAULT_POLICY
+    policy = policy if isinstance(policy, dict) else {}
     mode = policy.get("mode")
     tool = request.get("tool")
     if mode not in {"recommend_only", "supervised"}:
@@ -42,7 +42,7 @@ def evaluate_request(request: dict[str, Any], policy: dict[str, Any] | None = No
         mode = "recommend_only"
     elif not isinstance(tool, str) or tool not in RISK:
         reason = "unknown_tool"
-    elif tool not in policy.get("allowed_tools", []):
+    elif not isinstance(policy.get("allowed_tools", []), list) or tool not in policy.get("allowed_tools", []):
         reason = "tool_not_allowlisted"
     else:
         reason = None
@@ -60,7 +60,8 @@ def evaluate_request(request: dict[str, Any], policy: dict[str, Any] | None = No
     if not isinstance(max_cost, int) or isinstance(max_cost, bool) or cost > max_cost:
         reason = reason or "single_action_cost_exceeded"
 
-    hitl = tool in policy.get("hitl_required_for", []) if isinstance(tool, str) else True
+    hitl_rules = policy.get("hitl_required_for", [])
+    hitl = (tool in hitl_rules if isinstance(hitl_rules, list) else True) if isinstance(tool, str) else True
     if mode == "recommend_only":
         reason = reason or "policy_recommend_only"
     elif hitl:
