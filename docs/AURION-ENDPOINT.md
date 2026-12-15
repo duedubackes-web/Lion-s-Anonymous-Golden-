@@ -9,7 +9,7 @@ para revisão humana.
 ```bash
 python3 aurion_endpoint_scan.py scan
 python3 aurion_endpoint_scan.py scan --output endpoint-report.json
-python3 -m unittest tests.test_aurion_endpoint_scan -v
+python3 -m unittest discover -s tests -p 'test_aurion_endpoint_scan.py' -v
 python3 -m unittest discover -s tests -v
 ```
 
