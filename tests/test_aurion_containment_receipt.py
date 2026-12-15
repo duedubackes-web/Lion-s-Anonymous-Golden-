@@ -1,5 +1,5 @@
 import unittest
-from aurion_containment_receipt import create_receipt
+from aurion_containment_receipt import create_receipt, verify_receipt
 
 
 class ReceiptTests(unittest.TestCase):
@@ -32,6 +32,24 @@ class ReceiptTests(unittest.TestCase):
                                  target_ref="pid:42", mode="enforce",
                                  confidence=0.2, threshold=0.9, operator_approved=True)
         self.assertFalse(receipt["gates"]["confidence_threshold_met"])
+
+
+    def test_hmac_receipt_verifies_and_detects_tampering(self):
+        receipt = create_receipt(case_id="C1", action="quarantine_file",
+                                 target_ref="sha256:" + "a" * 64, mode="monitor",
+                                 hmac_key="test-secret")
+        self.assertTrue(verify_receipt(receipt, "test-secret")["valid"])
+        self.assertEqual(verify_receipt(receipt)["reason"], "hmac_key_required")
+        receipt["case_id"] = "TAMPERED"
+        self.assertFalse(verify_receipt(receipt, "test-secret")["valid"])
+
+    def test_receipt_chain_reference_is_checked(self):
+        receipt = create_receipt(case_id="C1", action="quarantine_file",
+                                 target_ref="sha256:" + "a" * 64,
+                                 previous_receipt_hash="previous")
+        self.assertTrue(verify_receipt(receipt, expected_previous_hash="previous")["valid"])
+        self.assertEqual(verify_receipt(receipt, expected_previous_hash="wrong")["reason"],
+                         "chain_mismatch")
 
 
 if __name__ == "__main__":
