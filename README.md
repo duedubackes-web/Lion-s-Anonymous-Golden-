@@ -83,3 +83,25 @@ Referência para triagem do Java4Shell: [CISA — CVE-2026-114938](https://conte
 Abra `web/aurion-integracoes.html` no navegador para ver os links oficiais, as etapas de conexão e um prompt inicial para o Codex. No VS Code, use **File → Open Folder…** e selecione a pasta local do repositório; depois abra o painel Codex e entre com sua conta ChatGPT. Não é necessário inserir uma API key para autenticação com ChatGPT. A extensão pode editar somente a pasta aberta, conforme as permissões e aprovações configuradas.
 
 O workflow `.github/workflows/tests.yml` executa a suíte de testes em Python 3.11, 3.12 e 3.13 em cada push para `main` e em pull requests. O repositório é público; o workflow não exige secrets, serviços externos pagos nem envia os arquivos de evidência para terceiros.
+
+
+## AURION Endpoint Defense — diagnóstico Linux
+
+O primeiro módulo de inventário local está disponível em `aurion_endpoint_scan.py`.
+Ele coleta metadados de processos, memória, partições e sockets TCP em estado
+LISTEN. A coleta é somente leitura e não lê argumentos de processos, não
+encerra tarefas, não altera configurações e não limpa caches.
+
+```sh
+python3 aurion_endpoint_scan.py scan
+python3 aurion_endpoint_scan.py scan --output endpoint-report.json
+python3 -m unittest discover -s tests -p 'test_aurion_endpoint_scan.py' -v
+```
+
+Para visualizar um relatório no painel, abra `web/aurion-scanner.html`,
+gere o JSON no terminal e importe o arquivo localmente. O navegador não executa
+o scanner nem envia o relatório para um servidor.
+
+Escopo e limitações: [docs/AURION-ENDPOINT.md](docs/AURION-ENDPOINT.md).
+Este módulo é um inventário inicial, não um antivírus/EDR e não determina que
+um processo ou uma porta sejam maliciosos.
