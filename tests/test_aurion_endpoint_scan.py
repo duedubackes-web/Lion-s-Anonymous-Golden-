@@ -64,10 +64,10 @@ class EndpointScanTests(unittest.TestCase):
         from aurion_endpoint_scan import _filesystem_inventory
         mounts = self.proc / "mounts"
         mounts.write_text(
-            "/dev/sda1 / ext4 rw 0 0\\n"
-            "/dev/sdb1 /media/dados ext4 rw 0 0\\n"
-            "tmpfs /run tmpfs rw 0 0\\n"
-            "server:/share /mnt/net nfs rw 0 0\\n",
+            "/dev/sda1 / ext4 rw 0 0\n"
+            "/dev/sdb1 /media/dados ext4 rw 0 0\n"
+            "tmpfs /run tmpfs rw 0 0\n"
+            "server:/share /mnt/net nfs rw 0 0\n",
             encoding="utf-8",
         )
         with patch("aurion_endpoint_scan.shutil.disk_usage") as disk_usage:
