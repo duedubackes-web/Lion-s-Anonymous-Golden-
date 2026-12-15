@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'">
+<title>AURION Evidence Vault</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:16px/1.6 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:clamp(20px,5vw,64px)}a{color:#ffd18d}header,section{background:#192628;border:1px solid #485f62;border-radius:14px;padding:22px;margin:18px 0}h1{font:clamp(34px,7vw,58px)/1.1 Georgia,serif;margin:8px 0}h2{margin-top:0}code,pre{color:#ffd18d}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1112;border:1px solid #39494b;border-radius:9px;padding:14px}small{color:#c9d5d3}.notice{border-left:3px solid #ffd18d;padding-left:14px}
+</style>
+<main>
+<p><a href="index.html">← Voltar ao painel AURION</a></p>
+<header><strong>AURION CYBER / EVIDENCE VAULT</strong><h1>Cadeia de integridade local</h1><p>Registre a impressão SHA-256 dos arquivos de um caso e confira posteriormente se houve alteração, remoção ou inclusão de evidências.</p></header>
+<section><h2>1. Preparar a pasta</h2><p>Coloque somente cópias autorizadas dos materiais que serão examinados em uma pasta do caso. Preserve os originais em local separado e protegido. O Vault não copia nem modifica os arquivos.</p></section>
+<section><h2>2. Criar o manifesto</h2><p>Na pasta do repositório, execute:</p><pre>python3 aurion_evidence_vault.py create ./caso/evidencias --case-id CASO-001 --output ./caso/CASO-001-manifest.json</pre><p>Escolha um identificador de caso sem dados pessoais. O manifesto registra caminhos relativos, tamanhos e SHA-256. O arquivo de saída precisa ser novo; ele nunca é sobrescrito.</p></section>
+<section><h2>3. Verificar posteriormente</h2><pre>python3 aurion_evidence_vault.py verify ./caso/CASO-001-manifest.json ./caso/evidencias</pre><p><strong>intact</strong> significa que todos os itens listados conferem naquele momento. <strong>review_required</strong> indica arquivo alterado, ausente, adicionado ou não legível.</p></section>
+<section><h2>Proteção e limites</h2><ul><li>Processamento local, sem APIs, contas ou serviços pagos.</li><li>Não executa arquivos, não segue links simbólicos e não coleta o conteúdo para a nuvem.</li><li>Limite padrão: 10.000 arquivos e 512 MiB por arquivo.</li><li>O manifesto não é assinatura digital nem armazenamento inviolável. Guarde uma cópia independente e protegida, preferencialmente assinada ou em mídia WORM.</li><li>Uma verificação íntegra não prova autenticidade, origem ou legalidade da coleta; registre autorização, responsável, data e método.</li></ul><p class="notice">Use apenas evidências de sistemas e dispositivos que você possui ou tem autorização expressa para examinar. Nenhuma contenção ou alteração do endpoint é realizada.</p></section>
+</main>
+</html>
