@@ -123,3 +123,15 @@ Consulte [docs/AURION-INTELLIGENCE.md](docs/AURION-INTELLIGENCE.md) para limites
 privacidade e interpretação. O watcher usa psutil quando instalado e fallback
 /proc; não é eBPF e não substitui um EDR. A camada YARA é opcional e usa regras
 locais explicitamente fornecidas pelo operador.
+
+O orquestrador local publica resultados em um barramento JSONL e agenda varreduras
+sem serviços externos:
+
+```sh
+python3 aurion_orchestrator.py scan ./pasta --bus caso/events.jsonl --workers 4
+python3 aurion_orchestrator.py watch --bus caso/events.jsonl --interval 5 --duration 300
+python3 aurion_orchestrator.py schedule ./pasta --bus caso/events.jsonl --interval 86400 --duration 172800
+```
+
+Regras YARA heurísticas iniciais: `rules/aurion-heuristics.yar`.
+Painel visual: abra `web/aurion-intelligence.html`.
