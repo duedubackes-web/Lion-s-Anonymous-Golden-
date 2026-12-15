@@ -97,3 +97,23 @@ O mecanismo é determinístico e explicável; não é uma rede neural, não trei
 um modelo e não prova intenção maliciosa. A raridade depende do tamanho e do
 escopo da coleta: uma amostra pequena pode não produzir alertas de raridade.
 O relatório não exporta caminhos completos nem argumentos de processo.
+
+## Android Forensics (bugreport local)
+
+O módulo `aurion_android_forensics.py` analisa um TXT ou ZIP de bugreport
+exportado voluntariamente pelo proprietário do Android. Não conecta ao aparelho,
+não tenta desbloqueá-lo, não contorna permissões e não acessa câmera, microfone,
+mensagens ou arquivos privados de aplicativos.
+
+```sh
+python3 aurion_android_forensics.py bugreport.zip --output caso/android-triage.json
+python3 -m unittest discover -s tests -p 'test_aurion_android_forensics.py' -v
+```
+
+O ZIP é lido sem extrair membros para o disco. Há limites de tamanho, quantidade
+de membros e tamanho do relatório principal. A saída resume permissões sensíveis
+concedidas por pacote e alguns indicadores explícitos de configuração (por
+exemplo, ADB, SELinux e propriedades de boot), preservando o SHA-256 da origem.
+Permissões concedidas e indicadores isolados não provam comprometimento; valide
+a configuração com o responsável pelo dispositivo. O relatório de origem pode
+conter dados pessoais e deve ser protegido.
