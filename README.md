@@ -307,3 +307,16 @@ de qualquer movimentação.
 Abra `web/index.html` localmente e importe os relatórios JSON gerados pelos
 módulos. A interface processa os dados no navegador, sem enviar telemetria.
 Importar um relatório não ativa monitoramento em tempo real.
+
+
+## Neural-inspired Behavior Intelligence — baseline offline explicável
+
+O módulo de linha de base comportamental compara uma coleta de referência com uma coleta atual, destacando processos novos, relações pai-filho inéditas e desvios de frequência. É estatística determinística explicável, não uma rede neural treinada nem confirmação de malware.
+
+```sh
+python3 aurion_behavior_baseline.py train caso/referencia.jsonl --label "estacao-de-trabalho" --output caso/baseline.json
+python3 aurion_behavior_baseline.py score caso/baseline.json caso/atual.jsonl --output caso/drift-report.json
+python3 -m unittest discover -s tests -p 'test_aurion_behavior_baseline.py' -v
+```
+
+O modelo guarda apenas frequências agregadas, sem caminhos, PIDs, argumentos ou conteúdo. Os achados exigem revisão humana e não executam contenção. Documentação: docs/AURION-BEHAVIOR-BASELINE.md. Painel local: web/aurion-baseline.html.
