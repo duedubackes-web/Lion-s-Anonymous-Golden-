@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LION'S ANONYMOUS | Behavior Intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4efe5;font:15px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,56px)}.eyebrow{color:#ffd18d;letter-spacing:.14em;font-weight:750}h1{font-size:clamp(34px,6vw,58px);line-height:1.05}.panel{background:#192628;border:1px solid #485f62;border-radius:12px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.metric{background:#101719;border:1px solid #485f62;border-radius:9px;padding:12px}.metric b{display:block;font-size:25px;color:#ffd18d}small,p{color:#c9d5d3}input{max-width:100%;padding:9px}table{width:100%;border-collapse:collapse;display:block;overflow:auto}td,th{text-align:left;padding:9px;border-bottom:1px solid #485f62;vertical-align:top}pre{background:#101719;padding:12px;overflow:auto;color:#ffd18d}.status{padding:10px;background:#101719;border-left:3px solid #ffd18d}.hidden{display:none}a{color:#ffd18d}
+</style>
+<main>
+<p class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION CYBER</p>
+<h1>Behavior Intelligence</h1>
+<p>Comparação comportamental offline, explicável e com privacidade minimizada. O painel apenas lê JSON local; não envia dados, não bloqueia processos e não altera o dispositivo.</p>
+<section class="panel"><h2>Como gerar a inteligência comportamental</h2>
+<p>1. Gere uma linha de base a partir de uma coleta conhecida e autorizada:</p>
+<pre>python3 aurion_behavior_baseline.py train caso/referencia.jsonl --label "referencia" --output caso/baseline.json</pre>
+<p>2. Compare a coleta atual:</p>
+<pre>python3 aurion_behavior_baseline.py score caso/baseline.json caso/atual.jsonl --output caso/drift-report.json</pre>
+<p>3. Teste o módulo:</p><pre>python3 -m unittest discover -s tests -p 'test_aurion_behavior_baseline.py' -v</pre>
+</section>
+<section class="panel"><h2>Inspecionar linha de base</h2><input id="baseline" type="file" accept=".json,application/json"><p id="baselineStatus" class="status">Selecione baseline.json.</p><div id="baselineView" class="hidden"><div id="baselineMetrics" class="grid"></div><h3>Processos de referência</h3><table><thead><tr><th>Processo</th><th>Ocorrências</th></tr></thead><tbody id="processRows"></tbody></table></div></section>
+<section class="panel"><h2>Relatório de desvios</h2><input id="report" type="file" accept=".json,application/json"><p id="reportStatus" class="status">Selecione drift-report.json.</p><div id="reportView" class="hidden"><div id="reportMetrics" class="grid"></div><h3>Achados para revisão humana</h3><table><thead><tr><th>Categoria</th><th>Entidade</th><th>Referência</th><th>Atual</th><th>Risco</th><th>Motivo</th></tr></thead><tbody id="findingRows"></tbody></table></div></section>
+<p><a href="aurion-intelligence.html">← Intelligence Core</a> · <a href="index.html">Painel principal</a></p>
+</main>
+<script>
+const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value===null||value===undefined?'—':String(value);return n;};
+function metrics(target,items){const root=document.querySelector(target);root.replaceChildren();for(const [label,value] of items){const card=document.createElement('div');card.className='metric';card.append(el('span',label),el('b',value));root.append(card);}}
+document.querySelector('#baseline').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const status=document.querySelector('#baselineStatus');const view=document.querySelector('#baselineView');view.classList.add('hidden');try{const d=JSON.parse(await f.text());if(d.schema!=='aurion.behavior-baseline.v1'||!d.processes||!d.event_types)throw new Error('Linha de base incompatível.');metrics('#baselineMetrics',[['Rótulo',d.label],['Eventos',d.event_count],['Processos',Object.keys(d.processes).length],['Tipos',Object.keys(d.event_types).length]]);const rows=document.querySelector('#processRows');rows.replaceChildren();for(const [name,count] of Object.entries(d.processes).sort((a,b)=>b[1]-a[1])){const tr=document.createElement('tr');tr.append(el('td',name),el('td',count));rows.append(tr);}view.classList.remove('hidden');status.textContent='Linha de base importada localmente.';}catch(err){status.textContent='Falha: '+err.message;}});
+document.querySelector('#report').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const status=document.querySelector('#reportStatus');const view=document.querySelector('#reportView');view.classList.add('hidden');try{const d=JSON.parse(await f.text());if(d.schema!=='aurion.behavior-drift-report.v1'||!Array.isArray(d.findings))throw new Error('Relatório incompatível.');metrics('#reportMetrics',[['Eventos',d.summary?.events_analyzed],['Achados',d.summary?.findings],['Alto',d.summary?.high],['Médio',d.summary?.medium],['Baixo',d.summary?.low],['Registros inválidos',d.summary?.malformed_records]]);const rows=document.querySelector('#findingRows');rows.replaceChildren();for(const x of d.findings){const tr=document.createElement('tr');for(const v of [x.category,x.entity,x.baseline_count,x.observed_count,x.score+' · '+x.severity,x.reason])tr.append(el('td',v));rows.append(tr);}view.classList.remove('hidden');status.textContent='Relatório carregado no navegador. Todos os achados exigem validação contextual.';}catch(err){status.textContent='Falha: '+err.message;}});
+</script>
+</html>
