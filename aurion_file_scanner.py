@@ -105,20 +105,35 @@ def scan_file(path: Path, yara_rules=None, blocked_hashes: set[str] | None = Non
     digest = hashlib.sha256()
     total = 0
     sample = bytearray()
+    yara_data = bytearray() if yara_rules is not None else None
     eicar_found = False
     overlap = b""
-    with path.open("rb") as stream:
-        while True:
-            chunk = stream.read(CHUNK_SIZE)
-            if not chunk:
-                break
-            total += len(chunk)
-            digest.update(chunk)
-            if len(sample) < 65536:
-                sample.extend(chunk[:65536 - len(sample)])
-            if EICAR in overlap + chunk:
-                eicar_found = True
-            overlap = (overlap + chunk)[-len(EICAR):]
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags)
+    try:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode) or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
+            raise ValueError("Arquivo mudou durante a abertura; ignorado por segurança.")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            while True:
+                chunk = stream.read(CHUNK_SIZE)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_FILE_BYTES:
+                    return {"path": str(path), "status": "skipped_size_limit", "size_bytes": total, "findings": []}
+                digest.update(chunk)
+                if len(sample) < 65536:
+                    sample.extend(chunk[:65536 - len(sample)])
+                if yara_data is not None:
+                    yara_data.extend(chunk)
+                if EICAR in overlap + chunk:
+                    eicar_found = True
+                overlap = (overlap + chunk)[-len(EICAR):]
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
     sha = digest.hexdigest()
     head = bytes(sample[:4096])
     kind = _magic(head)
@@ -156,7 +171,7 @@ def scan_file(path: Path, yara_rules=None, blocked_hashes: set[str] | None = Non
     yara_names = []
     if yara_rules is not None:
         try:
-            matches = yara_rules.match(str(path), timeout=5)
+            matches = yara_rules.match(data=bytes(yara_data or b""), timeout=5)
             for match in matches:
                 yara_names.append(str(match.rule)[:200])
             for name in yara_names:
