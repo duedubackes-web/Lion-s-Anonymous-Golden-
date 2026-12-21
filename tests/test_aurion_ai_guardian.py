@@ -52,7 +52,9 @@ class AIGuardianTests(unittest.TestCase):
             source.write_text(json.dumps({"tools": [{"name": "terminal"}]}), encoding="utf-8")
             self.assertEqual(main([str(source), "--output", str(output)]), 0)
             self.assertTrue(output.exists())
-            self.assertEqual(main([str(source), "--output", str(output)]), 1)
+            with self.assertRaises(SystemExit) as raised:
+                main([str(source), "--output", str(output)])
+            self.assertEqual(raised.exception.code, 1)
 
 
 if __name__ == "__main__":
