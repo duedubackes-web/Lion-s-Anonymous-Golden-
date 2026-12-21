@@ -351,3 +351,18 @@ A limpeza considera apenas arquivos antigos dentro do cache do usuário e,
 após confirmação explícita, move-os para quarentena recuperável. Não apaga
 arquivos pessoais, não desinstala jogos, não altera arquivos do sistema e não
 faz limpeza artificial de RAM. Consulte [docs/AURION-MAINTENANCE.md](docs/AURION-MAINTENANCE.md).
+
+
+## AURION Offline File Scanner
+
+Varredura estática local, somente leitura, com SHA-256, divergência entre
+extensão/cabeçalho, dupla extensão, EICAR de teste e YARA opcional com regras
+locais confiáveis. Não executa nem remove arquivos:
+
+\`\`\`sh
+python3 aurion_file_scanner.py "$HOME/Downloads" --output scan-report.json
+python3 -m unittest discover -s tests -v
+\`\`\`
+
+Consulte [docs/AURION-FILE-SCANNER.md](docs/AURION-FILE-SCANNER.md) para limites e
+uso de YARA/blocklist.
