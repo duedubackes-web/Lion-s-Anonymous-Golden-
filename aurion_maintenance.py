@@ -188,6 +188,10 @@ def apply_cleanup_plan(plan: dict[str, Any], quarantine: Path | None = None) -> 
                 skipped.append({"path": str(source), "reason": "outside_cache_root"})
                 continue
             info = source.lstat()
+            resolved_source = source.resolve(strict=True)
+            if (resolved_source != source or not _inside(resolved_source, root)):
+                skipped.append({"path": str(source), "reason": "parent_path_changed"})
+                continue
             if (not stat.S_ISREG(info.st_mode) or source.is_symlink()
                     or info.st_dev != item.get("device") or info.st_ino != item.get("inode")
                     or info.st_size != item.get("size_bytes") or info.st_mtime_ns != item.get("mtime_ns")
