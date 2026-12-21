@@ -320,3 +320,15 @@ python3 -m unittest discover -s tests -p 'test_aurion_behavior_baseline.py' -v
 ```
 
 O modelo guarda apenas frequências agregadas, sem caminhos, PIDs, argumentos ou conteúdo. Os achados exigem revisão humana e não executam contenção. Documentação: docs/AURION-BEHAVIOR-BASELINE.md. Painel local: web/aurion-baseline.html.
+
+
+## AURION AI Guardian — auditoria de agentes e MCP
+
+Auditoria estática local de configurações JSON para identificar possíveis credenciais embutidas, permissões amplas de arquivos, saída de rede irrestrita, dependências sem versão fixada e ferramentas de execução ou alteração externa. Não conecta a agentes nem executa ferramentas.
+
+```sh
+python3 aurion_ai_guardian.py caminho/agent-config.json --output caso/ai-agent-audit.json
+python3 -m unittest discover -s tests -p 'test_aurion_ai_guardian.py' -v
+```
+
+Valores semelhantes a segredos são omitidos do relatório. O scanner é heurístico e não substitui validação das permissões efetivas ou monitoramento em runtime. Consulte [docs/AURION-AI-GUARDIAN.md](docs/AURION-AI-GUARDIAN.md).
