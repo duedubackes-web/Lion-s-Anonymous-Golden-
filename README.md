@@ -332,3 +332,22 @@ python3 -m unittest discover -s tests -p 'test_aurion_ai_guardian.py' -v
 ```
 
 Valores semelhantes a segredos são omitidos do relatório. O scanner é heurístico e não substitui validação das permissões efetivas ou monitoramento em runtime. Consulte [docs/AURION-AI-GUARDIAN.md](docs/AURION-AI-GUARDIAN.md).
+
+
+## AURION Maintenance & Integrity Guard
+
+Diagnóstico de RAM/disco, limpeza conservadora de caches antigos e proteção
+de arquivos por SHA-256. O modo padrão é somente leitura:
+
+\`\`\`sh
+python3 aurion_maintenance.py inspect
+python3 aurion_maintenance.py plan --days 30 --output cleanup-plan.json
+python3 aurion_maintenance.py protect /caminho/arquivo-importante --output protected-manifest.json
+python3 aurion_maintenance.py verify protected-manifest.json --output integrity-report.json
+python3 -m unittest discover -s tests -p 'test_aurion_maintenance.py' -v
+\`\`\`
+
+A limpeza considera apenas arquivos antigos dentro do cache do usuário e,
+após confirmação explícita, move-os para quarentena recuperável. Não apaga
+arquivos pessoais, não desinstala jogos, não altera arquivos do sistema e não
+faz limpeza artificial de RAM. Consulte [docs/AURION-MAINTENANCE.md](docs/AURION-MAINTENANCE.md).
