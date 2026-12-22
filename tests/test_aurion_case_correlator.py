@@ -87,6 +87,34 @@ class EvidenceConstellationTests(unittest.TestCase):
                             for e in report["graph"]["edges"]))
         self.assertEqual(report["summary"]["findings"], 2)
 
+    def test_invalid_jsonl_line_is_rejected_instead_of_ignored(self):
+        bus = self.root / "bad-events.jsonl"
+        bus.write_text(
+            json.dumps({"schema": "aurion.event.v1", "type": "process_start"}) + "\n{invalid json}\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(CorrelationError):
+            correlate_reports([bus])
+
+    def test_free_form_evidence_paths_are_not_copied(self):
+        digest = "b" * 64
+        report_file = self.write_json("private-evidence.json", {
+            "schema": "aurion.file-scan.v1",
+            "results": [{
+                "status": "scanned", "sha256": digest,
+                "findings": [{
+                    "title": "Arquivo suspeito /home/private/.ssh/id_rsa",
+                    "severity": "high",
+                    "evidence": "Encontrado em /home/private/.ssh/id_rsa",
+                }],
+            }],
+        })
+        report = correlate_reports([report_file])
+        serialized = json.dumps(report)
+        self.assertNotIn("/home/private", serialized)
+        self.assertIn("caminho omitido", serialized)
+        self.assertIn("não copiado por privacidade", serialized)
+
     def test_unsupported_schema_is_rejected(self):
         unknown = self.write_json("unknown.json", {"schema": "unknown.v9"})
         with self.assertRaises(CorrelationError):
