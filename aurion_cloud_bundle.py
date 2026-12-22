@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import sys
 from datetime import datetime, timezone
@@ -20,6 +21,58 @@ from aurion_hardware_health import build_report, inspect_smart
 
 SCHEMA = "aurion.security-center.bundle.v1"
 DEFAULT_MAX_FILES = 500
+
+
+def inspect_host(
+    proc_root: Path = Path("/proc"),
+    os_release_path: Path = Path("/etc/os-release"),
+) -> dict[str, Any]:
+    """Return privacy-minimized Linux identity and capacity metadata."""
+    release: dict[str, str] = {}
+    try:
+        for line in os_release_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            key, separator, value = line.partition("=")
+            if separator and key in {"ID", "PRETTY_NAME", "VERSION_ID", "VERSION_CODENAME"}:
+                release[key] = value.strip().strip('"').strip("'")[:120]
+    except OSError:
+        pass
+
+    cpu_model = None
+    try:
+        for line in (proc_root / "cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
+            key, _, value = line.partition(":")
+            if key.strip().lower() in {"model name", "hardware", "processor"} and value.strip():
+                cpu_model = value.strip()[:160]
+                break
+    except OSError:
+        pass
+
+    uptime_seconds = None
+    try:
+        uptime_seconds = round(float((proc_root / "uptime").read_text(encoding="ascii").split()[0]))
+    except (OSError, ValueError, IndexError):
+        pass
+
+    load_average = None
+    try:
+        load_average = [round(value, 2) for value in os.getloadavg()]
+    except (AttributeError, OSError):
+        pass
+
+    return {
+        "name": release.get("PRETTY_NAME") or platform.system(),
+        "distribution_id": release.get("ID"),
+        "version_id": release.get("VERSION_ID"),
+        "version_codename": release.get("VERSION_CODENAME"),
+        "kernel": platform.release(),
+        "architecture": platform.machine(),
+        "cpu_model": cpu_model,
+        "logical_cpu_count": os.cpu_count(),
+        "load_average_1_5_15": load_average,
+        "uptime_seconds": uptime_seconds,
+        "hostname_included": False,
+        "device_serial_included": False,
+    }
 
 
 def build_bundle(
@@ -104,6 +157,8 @@ def build_bundle(
             else "unknown"
         ),
         "android_status": android["status"],
+        "android_security_patch": (android.get("report") or {}).get("device", {}).get("security_patch"),
+        "android_verified_boot_state": (android.get("report") or {}).get("device", {}).get("verified_boot_state"),
     }
 
     return {
@@ -118,6 +173,7 @@ def build_bundle(
             "release": platform.release(),
             "machine": platform.machine(),
             "python": platform.python_version(),
+            "system": inspect_host(),
         },
         "summary": summary,
         "reports": {
