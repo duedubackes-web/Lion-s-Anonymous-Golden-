@@ -25,6 +25,7 @@
  </div>
  <div class="grid">
   <article class="panel"><h2>Saúde do hardware</h2><div id="hardware"></div></article>
+  <article class="panel"><h2>Computador e sistema operacional</h2><div id="host"></div></article>
   <article class="panel"><h2>Bateria e energia</h2><div id="battery"></div></article>
   <article class="panel"><h2>Armazenamento e SMART</h2><div id="storage"></div></article>
   <article class="panel"><h2>Android conectado</h2><div id="android"></div></article>
@@ -46,10 +47,21 @@ function render(data){
  if(data.schema!=='aurion.security-center.bundle.v1'||data.read_only!==true||data.network_access!==false||data.upload_performed!==false)throw new Error('Relatório incompatível ou política de privacidade não confirmada.');
  const r=data.reports||{},h=r.hardware||{},b=r.battery||{},e=r.endpoint||{},scan=r.full_scan||null,summary=data.summary||{};
  $('files').textContent=fmt(summary.files_scanned,0);$('findings').textContent=fmt(summary.file_findings,0);$('processes').textContent=fmt(summary.processes_observed,0);$('ram').textContent=summary.ram_used_percent==null?'Não informado':fmt(summary.ram_used_percent)+'%';
- const high=(h.signals||[]).some(s=>s.severity==='high')||(b.signals||[]).some(s=>s.severity==='high')||summary.file_findings>0;
- const warnings=(h.signals||[]).length+(b.signals||[]).length+(e.signals||[]).length+(scan?.file_findings||[]).length;
+ const androidSignals=r.android?.report?.signals||[];
+ const high=(h.signals||[]).some(s=>s.severity==='high')||(b.signals||[]).some(s=>s.severity==='high')||androidSignals.some(s=>s.severity==='high')||summary.file_findings>0;
+ const warnings=(h.signals||[]).length+(b.signals||[]).length+androidSignals.length+(e.signals||[]).length+(scan?.file_findings||[]).length;
  $('posture').textContent=high?'REVISÃO PRIORITÁRIA':warnings?'ATENÇÃO':'SEM ALERTA ALTO NOS DADOS';
  $('postureText').textContent='Snapshot de '+(data.generated_at_utc||'data não informada')+'. Resultado não equivale a proteção contínua nem prova ausência de malware.';
+ const host=$('host');host.replaceChildren();
+ const hostData=data.host||{},sys=hostData.system||{};
+ line(host,'Distribuição',sys.name||hostData.platform||'Não identificada');
+ line(host,'Kernel',sys.kernel||hostData.release||'Não informado');
+ line(host,'Arquitetura',sys.architecture||hostData.machine||'Não informada');
+ line(host,'Processador',sys.cpu_model||'Modelo não exposto');
+ line(host,'Núcleos lógicos',sys.logical_cpu_count??'Não informado');
+ line(host,'Tempo ligado',sys.uptime_seconds==null?'Não informado':fmt(sys.uptime_seconds/3600)+' horas');
+ line(host,'Carga média 1 / 5 / 15 min',Array.isArray(sys.load_average_1_5_15)?sys.load_average_1_5_15.join(' / '):'Não disponível');
+ line(host,'Coleta de identidade',sys.hostname_included===false&&sys.device_serial_included===false?'Nome do computador e número de série não coletados':'Metadados limitados');
  const hw=$('hardware');hw.replaceChildren();
  line(hw,'Uso de RAM',summary.ram_used_percent==null?'Não informado':fmt(summary.ram_used_percent)+'%',summary.ram_used_percent>=95?'bad':summary.ram_used_percent>=85?'warn':'');
  const zones=h.thermal_zones||[];line(hw,'Sensores térmicos',zones.length+' zonas');
@@ -58,7 +70,7 @@ function render(data){
  const batteries=b.batteries||[];if(!batteries.length)card(batt,'Bateria não detectada','O firmware ou sistema não expôs telemetria de bateria.','info');
  batteries.forEach(x=>{card(batt,x.name||'Bateria',x.health_assessment||'Saúde desconhecida',x.health_assessment==='degraded'?'high':x.health_assessment==='wear_detected'?'medium':'info');line(batt,'Carga',x.charge_percent==null?'—':fmt(x.charge_percent)+'%');line(batt,'Capacidade vs projeto',x.capacity_percent_of_design==null?'Não disponível':fmt(x.capacity_percent_of_design)+'%');line(batt,'Temperatura',x.temperature_c==null?'Não disponível':fmt(x.temperature_c)+' °C');line(batt,'Ciclos',x.cycle_count??'Não informado');line(batt,'Autonomia estimada',x.estimated_runtime_hours==null?'Não disponível':fmt(x.estimated_runtime_hours)+' h');});
  const st=$('storage');st.replaceChildren();const fs=h.storage?.filesystem||{};line(st,'Uso da partição',fs.used_percent==null?'—':fmt(fs.used_percent)+'%',fs.used_percent>=95?'bad':fs.used_percent>=85?'warn':'');line(st,'Espaço livre',fs.free_bytes==null?'—':fmt(fs.free_bytes/1073741824)+' GB');(h.storage?.block_devices||[]).forEach(d=>card(st,(d.name||'Disco')+' · '+(d.model||'modelo não informado'),'SMART: '+(d.smart_status||'não consultado')+' · '+(d.size_bytes_approx?fmt(d.size_bytes_approx/1e9)+' GB':'tamanho indisponível')));(h.smart||[]).forEach(s=>card(st,'SMART '+s.device,JSON.stringify({status:s.status,passed:s.smart_passed,warning:s.nvme_critical_warning})));
- const android=$('android');android.replaceChildren();if(r.android?.status==='collected'){const ar=r.android.report||{};card(android,'Android autorizado consultado','Relatório ADB de bateria disponível.');(ar.batteries||[]).forEach(x=>card(android,x.name||'Bateria',x.health_assessment||'Estado informado pelo dispositivo'));}else card(android,r.android?.status==='unavailable'?'Android indisponível':'Android não solicitado',r.android?.reason||'Conecte por ADB autorizado e solicite a coleta no computador.','info');
+ const android=$('android');android.replaceChildren();if(r.android?.status==='collected'){const ar=r.android.report||{},dev=ar.device||{};card(android,((dev.manufacturer||'Android')+' '+(dev.model||'')).trim(),'Versão '+(dev.android_version||'não informada')+' · patch '+(dev.security_patch||'não informado'));line(android,'Nível do patch',dev.security_patch_age_days==null?'Idade não calculável':fmt(dev.security_patch_age_days,0)+' dias',dev.security_patch_age_days>=180?'warn':'');line(android,'Verified Boot',dev.verified_boot_state||'Não informado',dev.verified_boot_state&&dev.verified_boot_state!=='green'?'warn':'');line(android,'Bootloader',dev.bootloader_locked===true?'Bloqueado':dev.bootloader_locked===false?'Desbloqueado':'Não informado',dev.bootloader_locked===false?'warn':'');line(android,'SELinux',dev.selinux_mode||'Não informado',/permissive|disabled/i.test(dev.selinux_mode||'')?'bad':'');line(android,'Criptografia',dev.encryption_state||'Não informada',dev.encryption_state==='unencrypted'?'warn':'');(ar.signals||[]).forEach(s=>card(android,s.id||'Sinal de segurança',s.recommendation||JSON.stringify(s),s.severity));(ar.batteries||[]).forEach(x=>card(android,x.name||'Bateria',x.health_assessment||'Estado informado pelo dispositivo'));}else card(android,r.android?.status==='unavailable'?'Android indisponível':'Android não solicitado',r.android?.reason||'Conecte por ADB autorizado e solicite a coleta no computador.','info');
  const ep=$('endpoint');ep.replaceChildren();ep.append(table(['PID','Processo','Executável','PPID'],(e.processes||[]).slice(0,120).map(p=>[p.pid,p.name,p.exe,p.ppid])));if(!(e.processes||[]).length)ep.append(el('p','Nenhum processo disponível.','muted'));const listeners=e.listening_tcp||[];card(ep,'Portas TCP em escuta',listeners.length+' entradas observadas. Porta aberta não é prova de atividade maliciosa.');
  const sf=$('scanFindings');sf.replaceChildren();if(!scan)card(sf,'Varredura de arquivos não solicitada','Gere outra coleta com --root e escolha uma pasta.','info');else{const fsig=scan.file_findings||[];if(!fsig.length)card(sf,'Nenhum achado explícito no relatório','Não significa garantia de ausência de malware.','info');fsig.slice(0,80).forEach(item=>(item.findings||[]).forEach(f=>card(sf,item.path||'Arquivo',f.title||f.rule_id||f.category||'Indicador',f.severity))); }
  const limits=$('limitations');limits.replaceChildren();const all=[...(data.limitations||[]),...(data.warnings||[])];all.forEach(t=>card(limits,'Nota',t));
