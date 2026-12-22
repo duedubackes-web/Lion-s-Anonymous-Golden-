@@ -419,8 +419,17 @@ docs/AURION-EVIDENCE-CONSTELLATION.md.
 
 ## AURION Cloud Security Console
 
-Abra web/aurion-cloud-console.html depois da publicação. Para gerar um único
-relatório integrado no Linux:
+Abra https://aurion-guardian.vercel.app/aurion-cloud-console.html depois da
+publicação. No Linux (Endless OS incluído), o modo guiado é:
+
+    bash aurion-start.sh
+
+O iniciador abre perguntas simples, salva o relatório em Documents/AURION-Reports
+e abre a central hospedada. Requer Bash e Python 3.10+; Zenity, ADB e smartctl
+são opcionais. Não usa sudo, não instala pacotes, não cria serviços persistentes
+e não transmite o relatório.
+
+Modo manual, sem varredura de conteúdo de arquivos:
 
     python3 aurion_cloud_bundle.py --output aurion-security-report.json
 
@@ -428,7 +437,9 @@ Para incluir uma pasta escolhida explicitamente:
 
     python3 aurion_cloud_bundle.py --root "$HOME/Downloads" --max-files 500 --output aurion-security-report.json
 
-Opcionalmente, acrescente --android para consultar bateria de um Android
-autorizado via ADB e --smart para consulta SMART em modo leitura. Importe o
-JSON no painel. O relatório não é enviado automaticamente: o navegador o
-processa localmente. Veja docs/AURION-CLOUD-CONSOLE.md.
+O inventário Linux inclui distribuição, kernel, arquitetura, CPU, memória,
+temperatura, armazenamento, bateria e processos. Opcionalmente, --android
+inclui bateria e triagem restrita de propriedades de segurança de um Android
+autorizado via ADB; --smart consulta SMART em modo leitura. O Android não tem
+varredura de aplicativos nesta etapa. Importe o JSON no painel: ele é processado
+localmente e não é enviado automaticamente. Veja docs/AURION-CLOUD-CONSOLE.md.
