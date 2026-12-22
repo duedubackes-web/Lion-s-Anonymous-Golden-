@@ -82,7 +82,7 @@ class EvidenceConstellationTests(unittest.TestCase):
             "findings": [{"event_index": 1, "event_type": "file_triage",
                           "severity": "high", "reasons": ["source score high"]}],
         })
-        report = correlate_reports([bus, anomaly])
+        report = correlate_reports([anomaly, bus])
         self.assertTrue(any(e["relation"] == "annotates_event"
                             for e in report["graph"]["edges"]))
         self.assertEqual(report["summary"]["findings"], 2)
