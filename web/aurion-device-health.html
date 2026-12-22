@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>AURION | Device Health</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08111a;color:#e8f2f8;font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(18px,4vw,46px)}a{color:#91eed1}.eyebrow{color:#91eed1;letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(34px,6vw,56px);line-height:1.05;margin:10px 0}.muted{color:#9fb1bf}.panel{background:#111f2b;border:1px solid #2b4657;border-radius:15px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.metric{background:#091722;border:1px solid #2b4657;border-radius:10px;padding:13px}.metric b{display:block;font-size:25px;color:#91eed1}.metric small{color:#9fb1bf}input,button{font:inherit}input{max-width:100%;padding:10px;border:1px solid #536c7d;border-radius:8px;background:#0b1720;color:#e8f2f8}button{background:#91eed1;color:#071711;border:0;border-radius:8px;padding:10px 14px;font-weight:750;cursor:pointer}.status{padding:10px;border-left:3px solid #91eed1;background:#0b2930}.alert{padding:12px;border:1px solid #344b5c;border-radius:10px;margin:9px 0}.high{border-color:#9b414b}.medium{border-color:#8a7040}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #344b5c}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07121b;padding:12px;border-radius:8px;color:#91eed1}
+</style>
+<main>
+<div class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION CYBER</div>
+<h1>Device Health</h1>
+<p class="muted">Diagnóstico de bateria e alimentação elétrica. Importa relatórios JSON gerados localmente; esta página não se conecta ao computador nem ao telefone.</p>
+<section class="panel">
+<h2>1. Coletar no computador Linux</h2>
+<pre>python3 aurion_device_health.py linux --output device-health-linux.json</pre>
+<h2>2. Coletar no Android autorizado</h2>
+<p>Ative a depuração USB somente se desejar, conecte o aparelho e aprove a autorização na tela do Android. Com ADB instalado:</p>
+<pre>adb devices
+python3 aurion_device_health.py android --output device-health-android.json</pre>
+<p class="muted">O modo Android lê somente o comando dumpsys battery e exige exatamente um aparelho autorizado. Não instala aplicativos nem acessa conteúdo pessoal.</p>
+</section>
+<section class="panel">
+<h2>Importar diagnóstico</h2>
+<input id="file" type="file" accept=".json,application/json">
+<p id="status" class="status" role="status">Aguardando relatório AURION Device Health.</p>
+</section>
+<div id="report" class="hidden">
+<section class="panel"><h2>Resumo da bateria</h2><div id="metrics" class="grid"></div></section>
+<section class="panel"><h2>Detalhes e telemetria</h2><div id="details"></div></section>
+<section class="panel"><h2>Alertas e recomendações</h2><div id="signals"></div></section>
+<section class="panel"><h2>Alimentação externa</h2><div id="adapters"></div></section>
+<section class="panel"><h2>Limitações da coleta</h2><ul id="limits"></ul></section>
+</div>
+<p><a href="index.html">← Voltar ao painel principal</a></p>
+</main>
+<script>
+const file=document.querySelector('#file'),status=document.querySelector('#status'),report=document.querySelector('#report');
+const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text===null||text===undefined?'Não informado':String(text);return n;};
+function metric(root,label,value){const box=el('div');box.className='metric';box.append(el('small',label),el('b',value));root.append(box);}
+file.addEventListener('change',async()=>{
+ const f=file.files?.[0];if(!f)return;report.classList.add('hidden');
+ try{
+  const data=JSON.parse(await f.text());
+  if(data.schema!=='aurion.device-health.v1'||data.read_only!==true)throw new Error('Relatório incompatível ou sem garantia read_only=true.');
+  const m=document.querySelector('#metrics');m.replaceChildren();
+  const batteries=data.batteries||[];
+  if(!batteries.length)metric(m,'Baterias detectadas','0');
+  batteries.forEach((b,i)=>{
+   metric(m,'Bateria '+(i+1),b.name||'—');
+   metric(m,'Carga atual',b.charge_percent===null||b.charge_percent===undefined?'—':b.charge_percent+'%');
+   metric(m,'Capacidade vs. projeto',b.capacity_percent_of_design===null||b.capacity_percent_of_design===undefined?'Não disponível':b.capacity_percent_of_design+'%');
+   metric(m,'Estado',b.health_assessment||'desconhecido');
+   metric(m,'Temperatura',b.temperature_c===null||b.temperature_c===undefined?'—':b.temperature_c+' °C');
+   metric(m,'Consumo',b.power_draw_w===null||b.power_draw_w===undefined?'—':b.power_draw_w+' W');
+   metric(m,'Autonomia estimada',b.estimated_runtime_hours===null||b.estimated_runtime_hours===undefined?'—':b.estimated_runtime_hours+' h');
+   metric(m,'Ciclos',b.cycle_count===null||b.cycle_count===undefined?'Não exposto pelo sistema':b.cycle_count);
+  });
+  const details=document.querySelector('#details');details.replaceChildren();
+  batteries.forEach(b=>{const p=el('p');p.textContent=[b.manufacturer,b.model,b.status,b.technology,b.voltage_v===undefined?'':b.voltage_v+' V'].filter(Boolean).join(' · ')||'Detalhes adicionais indisponíveis';details.append(p);});
+  const signals=document.querySelector('#signals');signals.replaceChildren();
+  if(!(data.signals||[]).length)signals.append(el('p','Nenhum alerta heurístico nesta coleta. Isso não prova que a bateria esteja perfeita.'));
+  (data.signals||[]).forEach(s=>{const box=el('div');box.className='alert '+(s.severity||'');box.append(el('strong',s.id||'Indicador'),el('p',JSON.stringify(s.detail||{})),el('p',s.recommendation||'Revise os dados com assistência técnica se houver sintomas.'));signals.append(box);});
+  const adapters=document.querySelector('#adapters');adapters.replaceChildren();
+  if(!(data.power_adapters||[]).length)adapters.append(el('p','Estado do carregador não exposto nesta coleta.'));
+  (data.power_adapters||[]).forEach(a=>adapters.append(el('p',a.name+' · '+a.type+' · '+(a.online===true?'conectado':a.online===false?'desconectado':'estado desconhecido'))));
+  const limits=document.querySelector('#limits');limits.replaceChildren();(data.limitations||[]).forEach(x=>limits.append(el('li',x)));
+  report.classList.remove('hidden');status.textContent='Relatório carregado localmente. Nenhum dado foi enviado.';
+ }catch(e){status.textContent='Falha ao importar: '+e.message;}
+});
+</script>
+</html>
