@@ -393,3 +393,25 @@ python3 -m unittest discover -s tests -p 'test_aurion_hardware_health.py' -v
 ```
 
 A consulta SMART é opcional, usa smartctl -a -j e não executa autotestes. Consulte [docs/AURION-HARDWARE-HEALTH.md](docs/AURION-HARDWARE-HEALTH.md) e o painel [web/aurion-hardware-health.html](web/aurion-hardware-health.html).
+
+
+## AURION Evidence Constellation — correlação explicável entre módulos
+
+Cruza relatórios locais de Full Scan, File Scanner, Risk Fusion, Endpoint Scan,
+Event Bus e Anomaly Engine. Agrupa SHA-256 idênticos, relaciona processo/evento
+por PID + fingerprint do caminho e apresenta a base de cada ligação:
+
+    python3 aurion_case_correlator.py \
+      --input endpoint-report.json \
+      --input full-scan.json \
+      --input risk-fusion.json \
+      --input aurion-events.jsonl \
+      --input anomalies.json \
+      --case-id CASO-001 \
+      --output evidence-constellation.json
+    python3 -m unittest discover -s tests -p 'test_aurion_case_correlator.py' -v
+
+Abra web/aurion-evidence-constellation.html e importe o JSON gerado.
+A ferramenta é local, determinística e somente leitura. O score é prioridade
+de revisão, não probabilidade ou veredito; veja
+docs/AURION-EVIDENCE-CONSTELLATION.md.
