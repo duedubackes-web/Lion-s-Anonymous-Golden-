@@ -210,7 +210,7 @@ def build_bundle(
             "Full Scan examina somente pastas/arquivos informados explicitamente e respeita o limite de arquivos.",
             "Processos são inventariados por metadados; a RAM privada dos processos não é despejada nem analisada byte a byte.",
             "SMART só é consultado com --smart e depende de smartctl, permissões e suporte do controlador.",
-            "Android usa ADB autorizado e consulta somente dumpsys battery nesta coleta; não lê arquivos privados nem inspeciona apps.",
+            "Android usa ADB autorizado e consulta bateria mais uma lista restrita de propriedades do sistema/SELinux; não lista apps nem lê arquivos privados.",
             "Windows e macOS ainda precisam de agentes nativos específicos.",
             "A central hospedada é estática: não executa scanners remotamente nem recebe relatórios automaticamente.",
             "Não remove arquivos, encerra processos, bloqueia portas, altera configurações nem instala pacotes.",
