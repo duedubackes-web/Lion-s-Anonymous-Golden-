@@ -203,7 +203,7 @@ def parse_android_security_metadata(properties_output: str, selinux_output: str 
     }
     values: dict[str, str] = {}
     for line in properties_output.splitlines():
-        match = re.match(r"^\\[([^]]+)\\]:\\s*\\[(.*)\\]$", line.strip())
+        match = re.match(r"^\[([^]]+)\]:\s*\[(.*)\]$", line.strip())
         if match and match.group(1) in allowed:
             values[match.group(1)] = match.group(2).strip()[:160]
 
