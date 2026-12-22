@@ -366,3 +366,17 @@ python3 -m unittest discover -s tests -v
 
 Consulte [docs/AURION-FILE-SCANNER.md](docs/AURION-FILE-SCANNER.md) para limites e
 uso de YARA/blocklist.
+
+
+## AURION Device Health — bateria e energia
+
+Diagnóstico somente leitura para Linux e Android autorizado via ADB:
+
+```sh
+python3 aurion_device_health.py linux --output device-health-linux.json
+adb devices
+python3 aurion_device_health.py android --output device-health-android.json
+python3 -m unittest discover -s tests -p 'test_aurion_device_health.py' -v
+```
+
+No Linux, coleta capacidade cheia/de projeto, ciclos, temperatura, tensão, consumo e autonomia aproximada quando disponíveis em sysfs. No Android, lê somente `adb shell dumpsys battery`; não inventa ciclos nem saúde química quando o sistema não os fornece. Não executa reparos ou testes SMART. Consulte [docs/AURION-DEVICE-HEALTH.md](docs/AURION-DEVICE-HEALTH.md).
