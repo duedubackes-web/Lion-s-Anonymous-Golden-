@@ -40,8 +40,9 @@ O navegador não executa código de varredura nem envia telemetria.
   não classifica a porta como maliciosa.
 
 A pontuação priority_score é apenas prioridade de revisão. Parte do maior
-score/severidade reportado pela origem e acrescenta até 20 pontos quando fontes
-independentes também pontuam o mesmo SHA-256. Não é uma probabilidade nem
+score/severidade reportado pela origem e acrescenta até 20 pontos quando
+relatórios com conteúdo diferente também pontuam o mesmo SHA-256. Isso não prova
+independência dos mecanismos que produziram os relatórios. Não é uma probabilidade nem
 um veredito.
 
 ## Privacidade e segurança
