@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>AURION Hardware Health</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08111a;color:#e8f2f8;font:15px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:28px 18px 60px}.eyebrow{color:#91eed1;letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(34px,6vw,54px);margin:8px 0}.muted{color:#9fb1bf}.panel{background:#111f2b;border:1px solid #2b4657;border-radius:15px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.metric{background:#091722;border:1px solid #2b4657;border-radius:10px;padding:13px}.metric b{display:block;font-size:24px;color:#91eed1}.metric small{color:#9fb1bf}input{max-width:100%;padding:10px;border:1px solid #536c7d;border-radius:8px;background:#0b1720;color:#e8f2f8}.status,.alert{padding:12px;border:1px solid #344b5c;border-radius:10px;margin:9px 0}.high{border-color:#a13e4b}.medium{border-color:#8a7040}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07121b;padding:12px;border-radius:8px;color:#91eed1}a{color:#91eed1}
+</style><main>
+<div class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION</div><h1>Hardware Health</h1>
+<p class="muted">Triagem de RAM, swap, sensores térmicos, armazenamento e indicadores SMART opcionais. A página apenas lê o JSON que você gerar; não acessa hardware diretamente.</p>
+<section class="panel"><h2>Executar no Linux</h2><pre>python3 aurion_hardware_health.py --output hardware-health.json</pre><p>Para consultar SMART, se smartctl já estiver instalado, solicite explicitamente:</p><pre>python3 aurion_hardware_health.py --smart --output hardware-smart.json</pre><p class="muted">SMART usa apenas consulta -a -j. Não executa autoteste, não instala pacotes e pode exigir permissões do sistema. Nunca rode com sudo sem entender a origem e o código do projeto.</p></section>
+<section class="panel"><h2>Importar relatório</h2><input id="file" type="file" accept=".json,application/json"><div id="status" class="status">Aguardando hardware-health.json</div></section>
+<div id="results" hidden>
+<section class="panel"><h2>Indicadores</h2><div id="metrics" class="grid"></div></section>
+<section class="panel"><h2>Sensores térmicos</h2><div id="thermal"></div></section>
+<section class="panel"><h2>Armazenamento e discos</h2><div id="storage"></div></section>
+<section class="panel"><h2>SMART</h2><div id="smart"></div></section>
+<section class="panel"><h2>Alertas e recomendações</h2><div id="signals"></div></section>
+<section class="panel"><h2>Limitações</h2><ul id="limits"></ul></section>
+</div><p><a href="index.html">← Voltar ao painel AURION</a></p></main>
+<script>
+const file=document.querySelector('#file'),status=document.querySelector('#status'),results=document.querySelector('#results');
+const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value===undefined||value===null?'Não informado':String(value);return n};
+function metric(root,label,value){const d=node('div');d.className='metric';d.append(node('small',label),node('b',value));root.append(d)}
+file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;results.hidden=true;try{
+const d=JSON.parse(await f.text());if(d.schema!=='aurion.hardware-health.v1'||d.read_only!==true)throw Error('Schema incompatível ou relatório não identificado como somente leitura.');
+const m=document.querySelector('#metrics');m.replaceChildren();const mem=d.memory||{};
+metric(m,'RAM total',mem.total_bytes===null?'—':(mem.total_bytes/1073741824).toFixed(2)+' GiB');
+metric(m,'RAM em uso',mem.used_percent===null?'—':mem.used_percent+'%');
+metric(m,'RAM disponível',mem.available_bytes===null?'—':(mem.available_bytes/1073741824).toFixed(2)+' GiB');
+metric(m,'Swap usada',mem.swap_used_percent===null?'—':mem.swap_used_percent+'%');
+const th=document.querySelector('#thermal');th.replaceChildren();if(!(d.thermal_zones||[]).length)th.append(node('p','Nenhum sensor térmico exposto pelo kernel.'));(d.thermal_zones||[]).forEach(x=>{const p=node('div',x.type+' · '+x.temperature_c+' °C · '+x.severity);p.className='alert '+x.severity;th.append(p)});
+const st=document.querySelector('#storage');st.replaceChildren();const fs=d.storage?.filesystem||{};st.append(node('p','Filesystem '+(fs.path||'')+' · usado '+(fs.used_percent??'—')+'% · livre '+(fs.free_bytes===undefined?'—':(fs.free_bytes/1073741824).toFixed(2)+' GiB')));(d.storage?.block_devices||[]).forEach(x=>st.append(node('p',x.name+' · '+x.model+' · '+(x.size_bytes_approx===null?'—':(x.size_bytes_approx/1e9).toFixed(1)+' GB')+' · '+(x.rotational===false?'não rotacional/SSD provável':x.rotational===true?'rotacional':'tipo desconhecido'))));
+const sm=document.querySelector('#smart');sm.replaceChildren();if(!(d.smart||[]).length)sm.append(node('p','SMART não consultado.'));(d.smart||[]).forEach(x=>{const p=node('div',x.device+' · '+x.status+' · SMART passed: '+x.smart_passed+' · NVMe critical warning: '+x.nvme_critical_warning+' · percentage used: '+x.nvme_percentage_used);p.className='alert '+(x.smart_passed===false||Number(x.nvme_critical_warning)>0?'high':'');sm.append(p)});
+const sg=document.querySelector('#signals');sg.replaceChildren();if(!(d.signals||[]).length)sg.append(node('p','Nenhum alerta heurístico nesta coleta; isso não garante ausência de defeitos.'));(d.signals||[]).forEach(x=>{const p=node('div',x.id+' · '+x.severity+' · '+JSON.stringify(x.detail||{})+' · '+x.recommendation);p.className='alert '+x.severity;sg.append(p)});
+const li=document.querySelector('#limits');li.replaceChildren();(d.limitations||[]).forEach(x=>li.append(node('li',x)));results.hidden=false;status.textContent='Relatório processado localmente; nada foi enviado.';
+}catch(e){status.textContent='Falha ao importar: '+e.message}});
+</script></main>
