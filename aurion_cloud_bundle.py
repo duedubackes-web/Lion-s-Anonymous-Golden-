@@ -38,12 +38,18 @@ def inspect_host(
         pass
 
     cpu_model = None
+    cpu_fallback = None
     try:
         for line in (proc_root / "cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
             key, _, value = line.partition(":")
-            if key.strip().lower() in {"model name", "hardware", "processor"} and value.strip():
+            normalized_key = key.strip().lower()
+            if normalized_key in {"model name", "hardware"} and value.strip():
                 cpu_model = value.strip()[:160]
                 break
+            if normalized_key == "processor" and value.strip() and cpu_fallback is None:
+                cpu_fallback = value.strip()[:160]
+        if cpu_model is None:
+            cpu_model = cpu_fallback
     except OSError:
         pass
 
