@@ -19,6 +19,7 @@ from typing import Any
 
 SCHEMA = "aurion.evidence-constellation.v1"
 MAX_SOURCE_BYTES = 64 * 1024 * 1024
+MAX_TOTAL_SOURCE_BYTES = 256 * 1024 * 1024
 MAX_SOURCES = 30
 MAX_EVENTS = 100_000
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -67,6 +68,15 @@ def _path_ref(value: Any) -> str | None:
 
 def _stable_id(prefix: str, value: str) -> str:
     return prefix + hashlib.sha256(value.encode("utf-8", errors="replace")).hexdigest()[:20]
+
+def _safe_excerpt(value: Any, limit: int = 220) -> str:
+    """Keep short explanatory labels while redacting absolute path-like tokens."""
+    raw = _text(value, limit * 2)
+    raw = re.sub(r"(?<![A-Za-z0-9])/(?:[^\s,;]+)", "[caminho omitido]", raw)
+    raw = re.sub(r"\b[A-Za-z]:\\(?:[^\s,;]+)", "[caminho omitido]", raw)
+    return raw[:limit]
+
+
 
 
 def _read_source(path: Path) -> tuple[dict[str, Any] | list[dict[str, Any]], str, int]:
@@ -137,6 +147,10 @@ def _read_source(path: Path) -> tuple[dict[str, Any] | list[dict[str, Any]], str
             malformed += 1
 
     if rows and all(row.get("schema") == "aurion.event.v1" for row in rows):
+        if malformed:
+            raise CorrelationError(
+                f"JSONL contém {malformed} linha(s) inválida(s): {path.name}"
+            )
         return rows, digest, len(rows)
     raise CorrelationError(
         f"JSON/JSONL não reconhecido em {path.name}; linhas inválidas: {malformed}"
@@ -172,15 +186,15 @@ def _row_score(row: dict[str, Any]) -> int:
 def _finding_record(source_id: str, index: int, finding: Any,
                     artifact_id: str | None = None) -> dict[str, Any] | None:
     if isinstance(finding, str):
-        title, severity, rule_id, evidence = _text(finding), "info", None, ""
+        title, severity, rule_id, evidence = _safe_excerpt(finding), "info", None, ""
     elif isinstance(finding, dict):
-        title = _text(finding.get("title") or finding.get("category")
-                      or finding.get("rule_id") or finding.get("explanation")
-                      or finding.get("reason"), 180)
+        title = _safe_excerpt(finding.get("title") or finding.get("category")
+                              or finding.get("rule_id") or finding.get("explanation")
+                              or finding.get("reason"), 180)
         severity = _text(finding.get("severity") or finding.get("risk_band"), 24).lower() or "info"
         rule_id = _text(finding.get("rule_id"), 80) or None
-        evidence = _text(finding.get("evidence") or finding.get("explanation")
-                         or finding.get("detail"), 220)
+        evidence = _safe_excerpt(finding.get("evidence") or finding.get("explanation")
+                                 or finding.get("detail"), 220)
     else:
         return None
     if not title:
@@ -194,7 +208,7 @@ def _finding_record(source_id: str, index: int, finding: Any,
         "severity": severity,
         "severity_score": _severity_score(severity),
         "rule_id": rule_id,
-        "evidence_summary": evidence or None,
+        "evidence_summary": ("Detalhe mantido na fonte original; não copiado por privacidade." if evidence else None),
     }
 
 
@@ -208,8 +222,15 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
 
     source_rows: list[dict[str, Any]] = []
     parsed_sources: list[tuple[str, dict[str, Any] | list[dict[str, Any]]]] = []
+    total_source_bytes = 0
     for index, raw_path in enumerate(inputs):
         path = Path(raw_path).expanduser()
+        try:
+            total_source_bytes += path.lstat().st_size
+        except OSError as exc:
+            raise CorrelationError(f"Não foi possível consultar {path.name}: {type(exc).__name__}") from exc
+        if total_source_bytes > MAX_TOTAL_SOURCE_BYTES:
+            raise CorrelationError("Volume total de relatórios excede 256 MiB.")
         parsed, digest, count = _read_source(path)
         if isinstance(parsed, dict):
             schema = _text(parsed.get("schema"), 100)
