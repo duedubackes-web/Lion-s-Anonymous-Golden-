@@ -489,7 +489,7 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
                 "finding_count": len(artifact["finding_ids"]),
                 "basis": (
                     f"Score máximo da origem {artifact['max_source_score']}; "
-                    f"bônus por relatórios distintos {artifact['independent_source_bonus']}."
+                    f"bônus por relatórios com conteúdo distinto {artifact['additional_report_bonus']}."
                 ),
             })
     for process in process_rows:
