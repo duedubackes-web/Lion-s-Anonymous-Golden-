@@ -415,3 +415,20 @@ Abra web/aurion-evidence-constellation.html e importe o JSON gerado.
 A ferramenta é local, determinística e somente leitura. O score é prioridade
 de revisão, não probabilidade ou veredito; veja
 docs/AURION-EVIDENCE-CONSTELLATION.md.
+
+
+## AURION Cloud Security Console
+
+Abra web/aurion-cloud-console.html depois da publicação. Para gerar um único
+relatório integrado no Linux:
+
+    python3 aurion_cloud_bundle.py --output aurion-security-report.json
+
+Para incluir uma pasta escolhida explicitamente:
+
+    python3 aurion_cloud_bundle.py --root "$HOME/Downloads" --max-files 500 --output aurion-security-report.json
+
+Opcionalmente, acrescente --android para consultar bateria de um Android
+autorizado via ADB e --smart para consulta SMART em modo leitura. Importe o
+JSON no painel. O relatório não é enviado automaticamente: o navegador o
+processa localmente. Veja docs/AURION-CLOUD-CONSOLE.md.
