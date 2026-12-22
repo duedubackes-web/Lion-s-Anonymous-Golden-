@@ -113,7 +113,8 @@ class EvidenceConstellationTests(unittest.TestCase):
         serialized = json.dumps(report)
         self.assertNotIn("/home/private", serialized)
         self.assertIn("caminho omitido", serialized)
-        self.assertIn("não copiado por privacidade", serialized)
+        decoded = json.loads(serialized)
+        self.assertIn("não copiado por privacidade", decoded["findings"][0]["evidence_summary"])
 
     def test_unsupported_schema_is_rejected(self):
         unknown = self.write_json("unknown.json", {"schema": "unknown.v9"})
