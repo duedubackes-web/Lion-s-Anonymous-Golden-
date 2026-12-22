@@ -380,3 +380,16 @@ python3 -m unittest discover -s tests -p 'test_aurion_device_health.py' -v
 ```
 
 No Linux, coleta capacidade cheia/de projeto, ciclos, temperatura, tensão, consumo e autonomia aproximada quando disponíveis em sysfs. No Android, lê somente `adb shell dumpsys battery`; não inventa ciclos nem saúde química quando o sistema não os fornece. Não executa reparos ou testes SMART. Consulte [docs/AURION-DEVICE-HEALTH.md](docs/AURION-DEVICE-HEALTH.md).
+
+
+## AURION Hardware Health — RAM, temperatura, discos e SMART
+
+Triagem Linux local, somente leitura:
+
+```sh
+python3 aurion_hardware_health.py --output hardware-health.json
+python3 aurion_hardware_health.py --smart --output hardware-smart.json
+python3 -m unittest discover -s tests -p 'test_aurion_hardware_health.py' -v
+```
+
+A consulta SMART é opcional, usa smartctl -a -j e não executa autotestes. Consulte [docs/AURION-HARDWARE-HEALTH.md](docs/AURION-HARDWARE-HEALTH.md) e o painel [web/aurion-hardware-health.html](web/aurion-hardware-health.html).
