@@ -407,26 +407,31 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
                         if isinstance(listener, dict):
                             add_listener(source_id, listener)
 
-        if source_schema == "aurion.anomaly-report.v1":
-            anomaly_rows = parsed.get("findings", [])
-            candidate_buses = [key for key in event_indexes]
-            bus_id = candidate_buses[0] if len(candidate_buses) == 1 else None
-            for index, finding in enumerate(anomaly_rows[:MAX_EVENTS] if isinstance(anomaly_rows, list) else []):
-                if not isinstance(finding, dict):
-                    continue
-                event_index = finding.get("event_index")
-                linked_event = None
-                if bus_id and isinstance(event_index, int) and 0 <= event_index < len(event_indexes[bus_id]):
-                    linked_event = event_indexes[bus_id][event_index]
-                related_id = linked_event["id"] if linked_event else None
-                add_finding(source_id, index, {
-                    "title": "Anomalia estatística: " + (_text(finding.get("event_type"), 80) or "evento"),
-                    "severity": finding.get("severity"),
-                    "explanation": "; ".join(_text(x, 140) for x in finding.get("reasons", []) if isinstance(x, str)),
-                }, None, related_id)
-                if linked_event:
-                    edge(source_id, linked_event["id"], "annotates_event",
-                         "Vínculo por event_index; válido somente para um único barramento incluído.")
+
+    # Process anomaly reports only after all event buses have been indexed.
+    # This keeps event_index links independent of input file order.
+    for source_id, parsed in parsed_sources:
+        if not isinstance(parsed, dict) or parsed.get("schema") != "aurion.anomaly-report.v1":
+            continue
+        anomaly_rows = parsed.get("findings", [])
+        candidate_buses = list(event_indexes)
+        bus_id = candidate_buses[0] if len(candidate_buses) == 1 else None
+        for index, finding in enumerate(anomaly_rows[:MAX_EVENTS] if isinstance(anomaly_rows, list) else []):
+            if not isinstance(finding, dict):
+                continue
+            event_index = finding.get("event_index")
+            linked_event = None
+            if bus_id and isinstance(event_index, int) and 0 <= event_index < len(event_indexes[bus_id]):
+                linked_event = event_indexes[bus_id][event_index]
+            related_id = linked_event["id"] if linked_event else None
+            add_finding(source_id, index, {
+                "title": "Anomalia estatística: " + (_text(finding.get("event_type"), 80) or "evento"),
+                "severity": finding.get("severity"),
+                "explanation": "; ".join(_text(x, 140) for x in finding.get("reasons", []) if isinstance(x, str)),
+            }, None, related_id)
+            if linked_event:
+                edge(source_id, linked_event["id"], "annotates_event",
+                     "Vínculo por event_index; válido somente para um único barramento incluído.")
 
     for artifact in artifacts.values():
         for process in processes.values():
