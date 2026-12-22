@@ -439,11 +439,11 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
     for item in artifacts.values():
         source_scores = item["source_scores"]
         base_score = max(source_scores.values(), default=0)
-        corroborating = len({
+        distinct_scored_reports = len({
             source_digest[sid] for sid, value in source_scores.items()
             if value >= 30
         })
-        bonus = min(20, max(0, corroborating - 1) * 10)
+        bonus = min(20, max(0, distinct_scored_reports - 1) * 10)
         priority = min(100, base_score + bonus)
         artifact_rows.append({
             "id": item["id"], "sha256": item["sha256"],
@@ -452,7 +452,7 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
             "source_ids": sorted(item["source_ids"]),
             "observation_count": item["observations"],
             "max_source_score": base_score,
-            "independent_source_bonus": bonus,
+            "additional_report_bonus": bonus,
             "priority_score": priority,
             "priority_label": "high" if priority >= 70 else "review" if priority >= 30 else "context",
             "finding_ids": sorted(set(item["finding_ids"])),
@@ -489,7 +489,7 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
                 "finding_count": len(artifact["finding_ids"]),
                 "basis": (
                     f"Score máximo da origem {artifact['max_source_score']}; "
-                    f"bônus por fontes independentes {artifact['independent_source_bonus']}."
+                    f"bônus por relatórios distintos {artifact['independent_source_bonus']}."
                 ),
             })
     for process in process_rows:
@@ -534,7 +534,7 @@ def correlate_reports(inputs: list[str | Path], case_id: str = "CASE-UNASSIGNED"
         "graph": {"nodes": graph_nodes, "edges": graph_edges},
         "scoring": {
             "meaning": "Prioridade de revisão, não probabilidade de malware.",
-            "formula": "máximo score reportado ou severidade; +10 por fonte independente adicional com score >=30; bônus limitado a 20; teto 100.",
+            "formula": "máximo score reportado ou severidade; +10 por relatório adicional de conteúdo distinto com score >=30; bônus limitado a 20; teto 100.",
             "identity_rule": "SHA-256 idêntico indica conteúdo idêntico na amostra examinada, não intenção ou malícia.",
         },
         "limitations": [
