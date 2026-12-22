@@ -194,6 +194,73 @@ def parse_android_battery(output: str) -> dict[str, Any]:
     }
 
 
+def parse_android_security_metadata(properties_output: str, selinux_output: str = "") -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Extract a small allowlist of Android OS security properties; discard all others."""
+    allowed = {
+        "ro.product.manufacturer", "ro.product.model", "ro.build.version.release",
+        "ro.build.version.sdk", "ro.build.version.security_patch", "ro.boot.verifiedbootstate",
+        "ro.boot.flash.locked", "ro.crypto.state",
+    }
+    values: dict[str, str] = {}
+    for line in properties_output.splitlines():
+        match = re.match(r"^\\[([^]]+)\\]:\\s*\\[(.*)\\]$", line.strip())
+        if match and match.group(1) in allowed:
+            values[match.group(1)] = match.group(2).strip()[:160]
+
+    def get(key: str) -> str | None:
+        value = values.get(key)
+        return value or None
+
+    locked_value = get("ro.boot.flash.locked")
+    verified = get("ro.boot.verifiedbootstate")
+    patch = get("ro.build.version.security_patch")
+    selinux = selinux_output.strip().splitlines()[0][:40] if selinux_output.strip() else "unknown"
+    patch_age_days = None
+    if patch:
+        try:
+            patch_date = datetime.strptime(patch, "%Y-%m-%d").date()
+            patch_age_days = max(0, (datetime.now(timezone.utc).date() - patch_date).days)
+        except ValueError:
+            patch = "unrecognized"
+
+    metadata = {
+        "manufacturer": get("ro.product.manufacturer"),
+        "model": get("ro.product.model"),
+        "android_version": get("ro.build.version.release"),
+        "sdk_level": get("ro.build.version.sdk"),
+        "security_patch": patch,
+        "security_patch_age_days": patch_age_days,
+        "verified_boot_state": verified,
+        "bootloader_locked": True if locked_value == "1" else False if locked_value == "0" else None,
+        "encryption_state": get("ro.crypto.state"),
+        "selinux_mode": selinux,
+        "serial_number_collected": False,
+        "raw_properties_retained": False,
+    }
+    signals: list[dict[str, Any]] = []
+    if verified and verified.lower() not in {"green", "unknown"}:
+        signals.append({"id": "android_verified_boot_review", "severity": "medium",
+                        "detail": {"verified_boot_state": verified},
+                        "recommendation": "Revise o estado de Verified Boot nas configurações e na documentação do fabricante; estados diferentes de green precisam de contexto."})
+    if metadata["bootloader_locked"] is False:
+        signals.append({"id": "android_bootloader_unlocked", "severity": "medium",
+                        "detail": {"bootloader_locked": False},
+                        "recommendation": "Confirme se o desbloqueio foi intencional; não bloqueie novamente sem orientação específica do fabricante."})
+    if selinux.lower() in {"permissive", "disabled"}:
+        signals.append({"id": "android_selinux_not_enforcing", "severity": "high",
+                        "detail": {"selinux_mode": selinux},
+                        "recommendation": "Verifique a integridade do sistema e as configurações de segurança com o fabricante; não altere políticas às cegas."})
+    if get("ro.crypto.state") == "unencrypted":
+        signals.append({"id": "android_storage_unencrypted", "severity": "medium",
+                        "detail": {"encryption_state": "unencrypted"},
+                        "recommendation": "Verifique as opções de criptografia e proteção do dispositivo conforme o suporte do fabricante."})
+    if patch_age_days is not None and patch_age_days >= 180:
+        signals.append({"id": "android_security_patch_old", "severity": "medium",
+                        "detail": {"security_patch": patch, "age_days": patch_age_days},
+                        "recommendation": "Procure atualizações oficiais do fabricante; a disponibilidade depende do modelo e da operadora."})
+    return metadata, signals
+
+
 def inspect_android(adb_path: str = "adb", timeout: int = 12) -> dict[str, Any]:
     executable = shutil.which(adb_path)
     if not executable:
@@ -212,7 +279,21 @@ def inspect_android(adb_path: str = "adb", timeout: int = 12) -> dict[str, Any]:
                             capture_output=True, text=True, timeout=timeout, check=False)
     if result.returncode != 0:
         raise RuntimeError("Falha ao ler dumpsys battery: " + (result.stderr.strip()[:300] or "verifique a autorização USB."))
-    return parse_android_battery(result.stdout)
+    report = parse_android_battery(result.stdout)
+    properties = subprocess.run([executable, "-s", connected[0], "shell", "getprop"],
+                                 capture_output=True, text=True, timeout=timeout, check=False)
+    selinux = subprocess.run([executable, "-s", connected[0], "shell", "getenforce"],
+                             capture_output=True, text=True, timeout=timeout, check=False)
+    metadata, security_signals = parse_android_security_metadata(
+        properties.stdout if properties.returncode == 0 else "",
+        selinux.stdout if selinux.returncode == 0 else "",
+    )
+    report["device"] = metadata
+    report["signals"].extend(security_signals)
+    report["limitations"].append(
+        "A triagem do Android lê somente propriedades públicas selecionadas do sistema e o modo SELinux; não lista apps, não lê arquivos pessoais e não executa testes de penetração."
+    )
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
