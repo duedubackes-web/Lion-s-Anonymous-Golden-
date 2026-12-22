@@ -52,8 +52,9 @@ não executa arquivos, não examina payloads de rede, não lê memória privada,
 não mata processos, não bloqueia conexões, não remove nem coloca arquivos em
 quarentena. Não faz requisições externas.
 
-Caminhos completos não são incluídos na saída. Para permitir comparação,
-o relatório registra apenas o nome-base e um fingerprint SHA-256 do caminho.
+Caminhos completos extraídos de campos próprios não são incluídos na saída.
+Para permitir comparação, o relatório registra apenas o nome-base e um
+fingerprint SHA-256 do caminho; trechos livres de evidência são redigidos.
 O SHA-256 da fonte identifica os bytes importados, mas não autentica o produtor
 do relatório.
 
