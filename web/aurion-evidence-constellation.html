@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AURION | Evidence Constellation</title>
+<style>
+:root{color-scheme:dark;--bg:#080e14;--line:#294352;--text:#e8f2f6;--muted:#91a9b5;--cyan:#5ce1e6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#17394a,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:28px clamp(16px,3vw,42px) 60px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}.eyebrow{color:var(--cyan);letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0}.muted{color:var(--muted)}a{color:var(--cyan)}.panel,.metric{background:linear-gradient(145deg,#142431,#0d1720);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:15px}.hero .panel{margin:18px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}button,.file{font:inherit;border:1px solid #3b6979;border-radius:9px;padding:10px 13px;background:#12313e;color:var(--cyan);font-weight:750;cursor:pointer}.file input{display:none}.status{border:1px solid var(--line);padding:12px;border-radius:10px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{margin:0}.metric small{display:block;color:var(--muted)}.metric strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid .panel{margin:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:800}.high{background:#542932;color:#ffb2ba}.review{background:#4e4025;color:#ffdf9f}.context{background:#1d3b35;color:#9cf0c6}.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#0b151d}.item strong{display:block}.item small{display:block;color:var(--muted);overflow-wrap:anywhere}.hidden{display:none!important}.foot{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;color:var(--muted);font-size:12px}@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:430px){.metrics{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric strong{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION</div><h1>Evidence Constellation</h1><div class="muted">Correlação de evidências entre módulos — visão de investigação</div></div><a href="index.html">← Central de operações</a></header>
+<section class="hero">
+ <div class="panel"><div class="eyebrow">CROSS-SOURCE INTELLIGENCE</div><h2>Conecte sinais. Preserve contexto.</h2><p class="muted">Importe relatórios locais para agrupar hashes idênticos, relacionar processos e eventos, e explicar quais fontes sustentam cada indicação. A ferramenta não acessa o computador a partir do navegador.</p><div class="actions"><label class="file">＋ Importar Evidence Constellation JSON<input id="file" type="file" accept=".json,application/json"></label></div><p id="status" class="status" role="status">Aguardando evidence-constellation.json.</p></div>
+ <div class="panel"><div class="eyebrow">MOTOR DE CORRELAÇÃO</div><h2>Determinístico e local</h2><p class="muted">SHA-256 exato · PID + fingerprint de caminho · event_index · ligações de evidência.</p><p class="muted">Prioridade de revisão não é probabilidade nem veredito de malware.</p></div>
+</section>
+<section id="report" class="hidden">
+ <div class="metrics">
+  <div class="metric"><small>FONTES</small><strong id="mSources">—</strong></div>
+  <div class="metric"><small>ARTEFATOS</small><strong id="mArtifacts">—</strong></div>
+  <div class="metric"><small>PROCESSOS</small><strong id="mProcesses">—</strong></div>
+  <div class="metric"><small>LIGAÇÕES</small><strong id="mEdges">—</strong></div>
+ </div>
+ <div class="grid" style="margin-top:16px">
+  <section class="panel"><h2>Clusters para revisão</h2><div id="clusters"></div></section>
+  <section class="panel"><h2>Fontes importadas</h2><div id="sources"></div></section>
+  <section class="panel"><h2>Processos e eventos</h2><div class="table-wrap" id="processes"></div></section>
+  <section class="panel"><h2>Listeners observados</h2><div class="table-wrap" id="listeners"></div></section>
+ </div>
+ <section class="panel"><h2>Ligações do grafo de evidências</h2><p class="muted">Cada ligação mostra a base objetiva usada pelo motor. Não representa causalidade.</p><div class="table-wrap" id="edges"></div></section>
+ <section class="panel"><h2>Limitações e método</h2><p id="scoring" class="muted"></p><div id="limitations"></div></section>
+</section>
+<footer class="foot">AURION CYBER DEFENSE · Processamento local no navegador. Nenhum dado é enviado para servidores. Correlacionar evidências não comprova invasão, autoria ou malware. Não há execução, bloqueio ou quarentena automática.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
+function table(headers,rows){const t=el('table'),h=el('thead'),hr=el('tr');headers.forEach(x=>hr.append(el('th',x)));h.append(hr);t.append(h);const b=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(v=>r.append(el('td',v??'—')));b.append(r)});t.append(b);return t}
+function render(data){
+ if(data.schema!=='aurion.evidence-constellation.v1'||data.read_only!==true)throw new Error('Schema incompatível ou relatório não está marcado como somente leitura.');
+ const s=data.summary||{};$('mSources').textContent=s.sources??0;$('mArtifacts').textContent=s.artifacts??0;$('mProcesses').textContent=s.process_entities??0;$('mEdges').textContent=s.evidence_links??0;
+ const clusters=$('clusters');clusters.replaceChildren();
+ if(!(data.clusters||[]).length)clusters.append(el('p','Nenhum cluster formado. Isso não é prova de ausência de ameaças.','muted'));
+ (data.clusters||[]).slice(0,200).forEach(c=>{const box=el('div',undefined,'item');box.append(el('strong',c.title||c.kind));box.append(el('small','Prioridade '+c.priority_score+'/100 · '+(c.kind||'')+' · '+(c.finding_count||0)+' achado(s)'));box.append(el('small','Fontes: '+(c.source_names||[]).join(', ')));if(c.sha256)box.append(el('small','SHA-256: '+c.sha256));box.append(el('small',c.basis||''));box.append(el('span',c.priority_label||'context','pill '+(c.priority_label==='high'?'high':c.priority_label==='review'?'review':'context')));clusters.append(box)});
+ const sources=$('sources');sources.replaceChildren();(data.sources||[]).forEach(s=>{const box=el('div',undefined,'item');box.append(el('strong',s.name));box.append(el('small',s.schema+' · '+s.record_count+' registro(s)'));box.append(el('small','SHA-256 '+s.sha256));sources.append(box)});
+ const processes=$('processes');processes.replaceChildren();processes.append(table(['PID','Processo','Executável','Fontes','Risco'],(data.processes||[]).slice(0,500).map(p=>[p.pid,p.name,p.executable_name,(p.source_ids||[]).join(', '),p.priority_score])));
+ const listeners=$('listeners');listeners.replaceChildren();listeners.append(table(['Família','Porta','Estado','Fontes'],(data.listeners||[]).slice(0,500).map(p=>[p.family,p.port,p.state,(p.source_ids||[]).join(', ')])));
+ const edges=$('edges');edges.replaceChildren();edges.append(table(['Origem','Destino','Relação','Base'],(data.graph?.edges||[]).slice(0,1000).map(e=>[e.from,e.to,e.relation,e.basis])));
+ $('scoring').textContent=(data.scoring?.meaning||'')+' Fórmula: '+(data.scoring?.formula||'')+' Regra de identidade: '+(data.scoring?.identity_rule||'');
+ const limits=$('limitations');limits.replaceChildren();(data.limitations||[]).forEach(x=>limits.append(el('div',x,'item')));
+ $('report').classList.remove('hidden');
+}
+$('file').addEventListener('change',async()=>{const file=$('file').files?.[0];if(!file)return;if(file.size>64*1024*1024){$('status').textContent='Arquivo excede 64 MiB.';return}try{const data=JSON.parse(await file.text());render(data);$('status').textContent='Relatório validado e carregado localmente. Nenhum dado foi enviado.'}catch(err){$('report').classList.add('hidden');$('status').textContent='Falha ao importar: '+err.message}});
+</script>
+</body>
+</html>
