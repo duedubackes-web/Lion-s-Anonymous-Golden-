@@ -44,6 +44,23 @@ class CloudBundleTests(unittest.TestCase):
         self.assertIsNone(result["reports"]["full_scan"])
         self.assertEqual(result["reports"]["android"]["status"], "not_requested")
 
+    def test_host_inventory_reports_linux_os_and_cpu_without_hostname(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            proc = root / "proc"
+            proc.mkdir()
+            (proc / "cpuinfo").write_text("processor : 0\nmodel name : Test CPU 9000\n", encoding="utf-8")
+            (proc / "uptime").write_text("12345.67 900.0\n", encoding="ascii")
+            release = root / "os-release"
+            release.write_text('ID=endless\nPRETTY_NAME="Endless OS Test"\nVERSION_ID="6.0"\n', encoding="utf-8")
+            host = bundle.inspect_host(proc_root=proc, os_release_path=release)
+        self.assertEqual(host["name"], "Endless OS Test")
+        self.assertEqual(host["distribution_id"], "endless")
+        self.assertEqual(host["cpu_model"], "Test CPU 9000")
+        self.assertEqual(host["uptime_seconds"], 12346)
+        self.assertFalse(host["hostname_included"])
+        self.assertFalse(host["device_serial_included"])
+
     def test_file_scan_runs_only_for_explicit_roots(self):
         fake_scan = {
             "schema": "aurion.full_scan.v1",
