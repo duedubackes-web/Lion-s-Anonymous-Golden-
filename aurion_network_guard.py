@@ -18,7 +18,6 @@ from typing import Any
 
 SCHEMA = "aurion.network.guard.v1"
 VPN_HINTS = ("tun", "tap", "wg", "tailscale", "zt", "zerotier", "utun", "ppp", "nordlynx")
-PROXY_HINTS = ("openvpn", "wireguard", "wg-quick", "tailscaled", "zerotier", "ssh", "tor", " redsocks")
 
 
 def _read(path: Path, limit: int = 1_000_000) -> str:
@@ -28,7 +27,7 @@ def _read(path: Path, limit: int = 1_000_000) -> str:
         return ""
 
 
-def _decode_address(raw: str, ipv6: bool = False) -> str:
+def _decode_address(raw: str, ipv6: bool = False) -> tuple[str, int]:
     """Decode procfs hex socket addresses using Linux native little-endian words."""
     try:
         address_hex, port_hex = raw.rsplit(":", 1)
