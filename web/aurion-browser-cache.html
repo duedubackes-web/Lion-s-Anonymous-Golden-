@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AURION | Browser Cache Care</title>
+<style>
+:root{color-scheme:dark;--bg:#081018;--panel:#111e2a;--line:#294252;--text:#eaf2f5;--muted:#9bb0bc;--cyan:#6be4e6;--gold:#f3c77d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#173a49,transparent 40%),var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(18px,4vw,44px)}a{color:var(--cyan)}.eyebrow{color:var(--cyan);letter-spacing:.18em;font-size:11px;font-weight:800}h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:8px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}.muted{color:var(--muted)}pre{background:#071018;border:1px solid var(--line);border-radius:9px;padding:14px;overflow:auto;white-space:pre-wrap;color:#f3cd8d}.warning{border-left:3px solid var(--gold);padding-left:14px;color:#ffdda4}.tag{display:inline-block;border:1px solid #477180;border-radius:99px;padding:4px 9px;color:var(--cyan);font-size:12px}
+</style></head><body><main>
+<p><a href="index.html">← Central AURION</a></p><p class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION</p>
+<h1>Browser Cache Care</h1><p class="muted">Manutenção seletiva de caches do Chrome, Chromium, Brave e Edge no Linux.</p>
+<p class="tag">Plano primeiro · Quarentena reversível · Sem exclusão permanente</p>
+<section class="panel"><h2>O que pode ser limpo</h2><p>Somente arquivos em pastas de cache permitidas: Cache, Code Cache, GPUCache, DawnCache, ShaderCache e CacheStorage. O motor nunca abre nem move cookies, senhas, histórico, extensões, favoritos, sessões ou bancos de dados do perfil.</p></section>
+<section class="panel"><h2>1 · Gerar o plano</h2><pre>python3 aurion_browser_cache.py plan --output browser-cache-plan.json</pre><p>O plano apenas lista candidatos e estima o espaço recuperável. Ele não altera nada.</p></section>
+<section class="panel"><h2>2 · Revisar e aplicar</h2><p class="warning">Feche completamente todos os navegadores antes de aplicar. O motor recusa a operação se detectar Chrome, Chromium, Brave ou Edge em execução.</p><pre>python3 aurion_browser_cache.py apply browser-cache-plan.json --confirm QUARANTINE_BROWSER_CACHE --output browser-cache-result.json</pre><p>Os itens são movidos para <code>~/.local/share/aurion-quarantine/browser-cache</code>, preservando o caminho relativo para recuperação manual. Se houver dúvida, não aplique o plano.</p></section>
+<section class="panel"><h2>3 · Otimização do processador</h2><pre>python3 aurion_performance.py --interval 0.5</pre><p>O Performance Advisor mede uso de CPU, carga, memória e frequências disponíveis, identifica processos por amostra e sugere ações. Não faz overclock, não mata processos e não altera o kernel.</p></section>
+<section class="panel"><h2>Limpeza de servidores</h2><p>O AURION não apaga caches de servidores de forma genérica. Redis, bancos de dados, caches de aplicações e CDN exigem identificação do serviço, política de retenção, backup e janela de manutenção. A próxima etapa é criar um plano específico por serviço, sem comandos destrutivos genéricos.</p></section>
+<p class="muted">Esta página documenta os motores locais; não executa varreduras no navegador nem acessa o disco do computador por conta própria.</p>
+</main></body></html>
