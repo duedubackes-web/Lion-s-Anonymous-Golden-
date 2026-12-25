@@ -12,6 +12,9 @@ class BrowserCacheTests(unittest.TestCase):
             cache = home / ".cache/google-chrome/Default/Cache"
             cache.mkdir(parents=True)
             (cache / "entry").write_text("cache-data")
+            crash = home / ".cache/google-chrome/Default/Crashpad"
+            crash.mkdir(parents=True)
+            (crash / "report").write_text("not a browser cache target")
             profile = home / ".config/google-chrome/Default"
             profile.mkdir(parents=True)
             (profile / "Cookies").write_text("must-not-be-read")
