@@ -456,6 +456,7 @@ ataque ou identidade:
 python3 aurion_network_guard.py
 python3 aurion_network_guard.py --output network-report.json
 python3 -m unittest discover -s tests -p 'test_aurion_network_guard.py' -v
+python3 aurion_orchestrator.py network --bus aurion-events.jsonl
 ```
 
 Não captura pacotes, não inspeciona tráfego criptografado, não bloqueia conexões
