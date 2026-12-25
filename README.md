@@ -462,3 +462,10 @@ python3 aurion_orchestrator.py network --bus aurion-events.jsonl
 Não captura pacotes, não inspeciona tráfego criptografado, não bloqueia conexões
 e não tenta identificar pessoas por trás de VPN/proxy. Consulte
 [docs/AURION-NETWORK-GUARD.md](docs/AURION-NETWORK-GUARD.md).
+
+
+## Portal web na nuvem
+
+Portal público de investigação: https://lions-anonymous.vercel.app
+
+A interface estática importa relatórios JSON/JSONL no navegador, sem upload automático. Ela não representa monitoramento em tempo real nem substitui o agente de endpoint. Estado e limites da publicação: [docs/CLOUD-PORTAL-DEPLOYMENT.md](docs/CLOUD-PORTAL-DEPLOYMENT.md).
