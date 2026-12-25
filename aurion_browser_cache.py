@@ -43,12 +43,12 @@ def approved_cache_roots(home: Path | None = None) -> list[tuple[str, Path]]:
     home = (home or Path.home()).expanduser()
     found: list[tuple[str, Path]] = []
     for browser, relatives in BROWSER_DIRS.items():
-        cache_base, config_base = (home / relatives[0], home / relatives[1])
-        if cache_base.is_dir() and not cache_base.is_symlink():
-            found.append((browser, cache_base.resolve()))
-        if config_base.is_dir() and not config_base.is_symlink():
+        for relative in relatives:
+            profile_base = home / relative
+            if not profile_base.is_dir() or profile_base.is_symlink():
+                continue
             try:
-                profiles = sorted(config_base.iterdir(), key=lambda p: p.name)
+                profiles = sorted(profile_base.iterdir(), key=lambda p: p.name)
             except OSError:
                 profiles = []
             for profile in profiles:
