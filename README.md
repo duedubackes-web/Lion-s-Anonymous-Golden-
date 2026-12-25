@@ -443,3 +443,29 @@ inclui bateria e triagem restrita de propriedades de segurança de um Android
 autorizado via ADB; --smart consulta SMART em modo leitura. O Android não tem
 varredura de aplicativos nesta etapa. Importe o JSON no painel: ele é processado
 localmente e não é enviado automaticamente. Veja docs/AURION-CLOUD-CONSOLE.md.
+
+
+## AURION Network Guard — inventário de rede e contexto VPN
+
+Coleta somente leitura de interfaces, rotas IPv4 e metadados de sockets TCP/UDP
+no Linux. Interfaces com nomes compatíveis com túneis (por exemplo, `wg0`,
+`tun0`, `tailscale0`) são registradas como contexto, nunca como prova de
+ataque ou identidade:
+
+```sh
+python3 aurion_network_guard.py
+python3 aurion_network_guard.py --output network-report.json
+python3 -m unittest discover -s tests -p 'test_aurion_network_guard.py' -v
+python3 aurion_orchestrator.py network --bus aurion-events.jsonl
+```
+
+Não captura pacotes, não inspeciona tráfego criptografado, não bloqueia conexões
+e não tenta identificar pessoas por trás de VPN/proxy. Consulte
+[docs/AURION-NETWORK-GUARD.md](docs/AURION-NETWORK-GUARD.md).
+
+
+## Portal web na nuvem
+
+Portal público de investigação: https://lions-anonymous.vercel.app
+
+A interface estática importa relatórios JSON/JSONL no navegador, sem upload automático. Ela não representa monitoramento em tempo real nem substitui o agente de endpoint. Estado e limites da publicação: [docs/CLOUD-PORTAL-DEPLOYMENT.md](docs/CLOUD-PORTAL-DEPLOYMENT.md).
