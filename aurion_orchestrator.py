@@ -10,6 +10,7 @@ from typing import Iterable
 
 from aurion_intelligence import BehaviorEngine, scan_paths
 from aurion_watcher import watch as watch_processes
+from aurion_network_guard import collect_network
 
 MAX_DISCOVERED_FILES = 10000
 
@@ -89,6 +90,23 @@ def run_watch(bus: str | Path, interval: float = 5.0,
     return count
 
 
+def run_network_snapshot(bus: str | Path) -> dict:
+    """Collect a point-in-time, read-only network snapshot and append it locally."""
+    report = collect_network()
+    publish(bus, {
+        "schema": "aurion.event.v1",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "type": "network_snapshot",
+        "asset": os.uname().nodename,
+        "source": "aurion_network_guard",
+        "summary": report.get("summary", {}),
+        "signals": report.get("signals", []),
+        "data": report,
+        "action": "observe_and_alert",
+    })
+    return report
+
+
 def schedule_scans(paths: Iterable[str | Path], bus: str | Path,
                    interval: float, duration: float,
                    rules: str | None = None, workers: int = 4) -> int:
@@ -114,6 +132,8 @@ def main(argv=None) -> int:
     scan.add_argument("--bus", type=Path, default=Path("aurion-events.jsonl"))
     scan.add_argument("--rules")
     scan.add_argument("--workers", type=int, default=4)
+    network = sub.add_parser("network", help="Registra inventário de rede somente leitura no barramento local.")
+    network.add_argument("--bus", type=Path, default=Path("aurion-events.jsonl"))
     watcher = sub.add_parser("watch", help="Observa novos processos e correlaciona sinais.")
     watcher.add_argument("--bus", type=Path, default=Path("aurion-events.jsonl"))
     watcher.add_argument("--interval", type=float, default=5.0)
@@ -130,6 +150,11 @@ def main(argv=None) -> int:
         if args.command == "scan":
             report = run_scan(args.paths, args.bus, args.rules, args.workers)
             print(json.dumps({"scanned": report["scanned"], "skipped": report["skipped"],
+                              "bus": str(args.bus)}, ensure_ascii=False))
+        elif args.command == "network":
+            report = run_network_snapshot(args.bus)
+            print(json.dumps({"network": report.get("summary", {}),
+                              "signals": len(report.get("signals", [])),
                               "bus": str(args.bus)}, ensure_ascii=False))
         elif args.command == "watch":
             if args.interval < 0.5 or args.duration <= 0:
