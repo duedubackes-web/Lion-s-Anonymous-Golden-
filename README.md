@@ -462,3 +462,27 @@ inclui bateria e triagem restrita de propriedades de segurança de um Android
 autorizado via ADB; --smart consulta SMART em modo leitura. O Android não tem
 varredura de aplicativos nesta etapa. Importe o JSON no painel: ele é processado
 localmente e não é enviado automaticamente. Veja docs/AURION-CLOUD-CONSOLE.md.
+
+
+## AURION Browser Cache Care e Performance Advisor
+
+No Linux, o Browser Cache Care inventaria somente diretórios allowlist de cache
+do Chrome, Chromium, Brave e Edge. Não acessa cookies, senhas, histórico,
+extensões, favoritos, sessões ou bancos de dados do perfil. Primeiro gere e
+revise o plano; feche os navegadores antes de aplicar. Os arquivos são movidos
+para quarentena recuperável, nunca apagados permanentemente:
+
+    python3 aurion_browser_cache.py plan --output browser-cache-plan.json
+    python3 aurion_browser_cache.py apply browser-cache-plan.json --confirm QUARANTINE_BROWSER_CACHE --output browser-cache-result.json
+
+O Performance Advisor coleta amostras de CPU, carga, memória, frequências
+disponíveis e processos, sugerindo ações sem alterar o sistema:
+
+    python3 aurion_performance.py --interval 0.5
+    python3 -m unittest discover -s tests -p 'test_aurion_browser_cache.py' -v
+    python3 -m unittest discover -s tests -p 'test_aurion_performance.py' -v
+
+Não executa overclock, undervolt, encerramento de processos, troca de governor
+ou limpeza artificial de RAM. Veja [web/aurion-browser-cache.html](web/aurion-browser-cache.html)
+e [docs/CROSS-PLATFORM-DEFENSE.md](docs/CROSS-PLATFORM-DEFENSE.md).
+
