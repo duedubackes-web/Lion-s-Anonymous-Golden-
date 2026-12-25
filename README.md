@@ -302,6 +302,25 @@ motor. Não use quarentena para arquivos do sistema, arquivos em uso crítico ou
 evidências que precisem permanecer intactas; preserve uma cópia forense antes
 de qualquer movimentação.
 
+## Defense Hub — central de varredura integrada
+
+O Defense Hub conecta o Full Scan existente a um relatório executivo único:
+triagem estática de arquivos, inventário de endpoint, contagem de achados por
+severidade/categoria e inventário honesto das ferramentas disponíveis. Ele não
+confunde ferramenta instalada com ferramenta executada.
+
+```sh
+python3 aurion_defense_hub.py ~/Downloads ~/Documents --output aurion-defense-report.json
+python3 aurion_defense_hub.py ./pasta --rules rules/aurion-heuristics.yar --max-files 10000
+python3 -m unittest discover -s tests -v
+```
+
+A saída é somente leitura e local. O Hub não executa amostras, não apaga nem
+coloca arquivos em quarentena, não encerra processos e não transmite telemetria.
+ClamAV, ADB e smartctl são identificados como capacidades opcionais, mas não
+são acionados automaticamente. Um relatório sem achados não garante ausência
+de comprometimento; revise alertas e limitações antes de qualquer resposta.
+
 ## Command Dashboard
 
 Abra `web/index.html` localmente e importe os relatórios JSON gerados pelos
