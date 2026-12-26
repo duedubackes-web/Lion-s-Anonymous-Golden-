@@ -2,7 +2,7 @@
 
 ## O que foi implementado
 
-\`aurion_agent_gateway.py\` é um serviço HTTP local, executável e autenticado que
+`aurion_agent_gateway.py` é um serviço HTTP local, executável e autenticado que
 faz a admissão de pedidos de agentes contra o Policy Evaluator v2. Não é apenas
 um mock de interface: inicia um servidor, autentica credenciais, valida pedidos,
 aplica limites, bloqueia replay de IDs e registra decisões numa cadeia de auditoria
@@ -17,15 +17,15 @@ endpoint é operado por este serviço.
 
 - Identidade do agente derivada de token Bearer; o servidor guarda apenas SHA-256
   dos tokens, nunca o segredo em texto puro.
-- Mapeamento explícito \`agent_id -> token_sha256\`; identidade não é aceita de
+- Mapeamento explícito `agent_id -> token_sha256`; identidade não é aceita de
   cabeçalho arbitrário enviado pelo cliente.
 - Política fail-closed do Policy Evaluator existente; ferramentas desconhecidas
   ou fora da allowlist são negadas.
 - Limite de corpo de 64 KiB, JSON estrito, rejeição de chaves duplicadas e campos
   inesperados.
-- Rate limit em memória por agente e bloqueio de replay de \`request_id\` por janela.
+- Rate limit em memória por agente e bloqueio de replay de `request_id` por janela.
 - Auditoria sem argumentos ou segredos, com hash encadeado, escrita append-only,
-  permissões locais restritas e \`fsync\`. Se a auditoria falhar, a resposta é negada.
+  permissões locais restritas e `fsync`. Se a auditoria falhar, a resposta é negada.
 - Health endpoint público sem dados sensíveis; rota de autorização exige autenticação.
 - Bind padrão em loopback. Bind remoto exige opt-in e confirmação de proxy TLS
   confiável por variável de ambiente.
@@ -37,46 +37,46 @@ em Git, no navegador, no prompt de um agente ou no arquivo de política.
 
 Exemplo de geração local:
 
-\`\`\`sh
+```sh
 python3 -c 'import secrets; print(secrets.token_urlsafe(48))'
-\`\`\`
+```
 
 Calcule o hash do token gerado sem publicá-lo:
 
-\`\`\`sh
+```sh
 python3 -c 'import getpass,hashlib; t=getpass.getpass("Token: "); print(hashlib.sha256(t.encode()).hexdigest())'
-\`\`\`
+```
 
-Configure a variável \`AURION_GATEWAY_TOKEN_HASHES\` como um objeto JSON com o
+Configure a variável `AURION_GATEWAY_TOKEN_HASHES` como um objeto JSON com o
 identificador do agente e o hash hexadecimal. Exemplo fictício:
 
-\`\`\`sh
+```sh
 export AURION_GATEWAY_TOKEN_HASHES='{"agent-lab":"<64-hex-sha256>"}'
-\`\`\`
+```
 
 O token em texto puro deve ser entregue ao agente por um gestor de segredos seguro
 fora deste repositório. O exemplo acima não é uma credencial real.
 
 ## Executar localmente
 
-\`\`\`sh
-python3 aurion_agent_gateway.py --host 127.0.0.1 --port 8765 --policy policies/agent-baseline.json --audit ./case/gateway-audit.jsonl
-\`\`\`
+```sh
+python3 aurion_agent_gateway.py --host 127.0.0.1 --port 8765 --policy policies/agent-gateway-lab.json --audit ./case/gateway-audit.jsonl
+```
 
 Health check:
 
-\`\`\`sh
+```sh
 curl http://127.0.0.1:8765/health
-\`\`\`
+```
 
 Pedido de autorização (substitua o token localmente; não o cole em logs):
 
-\`\`\`sh
+```sh
 curl -X POST http://127.0.0.1:8765/v1/authorize \\
   -H 'Content-Type: application/json' \\
   -H 'Authorization: Bearer TOKEN_DO_AGENTE' \\
   -d '{"request_id":"lab-0001","tool":"read_inventory","args":{}}'
-\`\`\`
+```
 
 ## Isolamento: o que existe e o que ainda falta
 
@@ -102,10 +102,10 @@ protegidas da auditoria e controle o acesso ao host.
 
 ## Testes
 
-\`\`\`sh
+```sh
 python3 -m unittest discover -s tests -p 'test_aurion_agent_gateway.py' -v
 python3 -m unittest discover -s tests -v
-\`\`\`
+```
 
 A suíte cobre autenticação, identidade, JSON ambíguo, replay, rate limit,
 ferramenta desconhecida, ausência de execução, health check, integridade da
