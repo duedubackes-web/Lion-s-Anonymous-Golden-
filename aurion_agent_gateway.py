@@ -319,7 +319,15 @@ def main(argv=None) -> int:
         if not args.allow_remote or os.environ.get("AURION_GATEWAY_TRUSTED_TLS_PROXY") != "1":
             parser.error("remote bind requires --allow-remote and AURION_GATEWAY_TRUSTED_TLS_PROXY=1")
     try:
-        gateway = Gateway(token_hashes, args.audit)
+        active_policy = None
+        if args.policy:
+            policy_text = Path(args.policy).read_text(encoding="utf-8")
+            if len(policy_text.encode("utf-8")) > MAX_POLICY:
+                raise ValueError("policy exceeds 64 KiB")
+            active_policy = json.loads(policy_text, object_pairs_hook=_unique_object)
+            if not isinstance(active_policy, dict):
+                raise ValueError("policy must be a JSON object")
+        gateway = Gateway(token_hashes, args.audit, policy=active_policy)
         server = ThreadingHTTPServer((args.host, args.port), make_handler(gateway))
     except (OSError, ValueError) as exc:
         parser.error(f"gateway startup refused: {exc}")
