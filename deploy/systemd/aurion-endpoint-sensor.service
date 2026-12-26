@@ -1,0 +1,30 @@
+[Unit]
+Description=AURION local read-only endpoint sensor
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I %h/.local/share/aurion/aurion_live_sensor.py --output-dir %h/.local/share/aurion/reports --interval 60
+WorkingDirectory=%h/.local/share/aurion
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/aurion/reports
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=default.target
