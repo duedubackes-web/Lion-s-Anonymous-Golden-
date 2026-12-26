@@ -86,8 +86,10 @@ class GatewayUnitTests(unittest.TestCase):
 
     def test_budget_is_reserved_across_requests(self):
         with tempfile.TemporaryDirectory() as tmp:
+            limited_policy = policy()
+            limited_policy["autonomy_budget"] = 1
             service = gateway.Gateway({"agent-a": TOKEN_HASH}, Path(tmp) / "audit.jsonl",
-                                      policy(), rate_limit=10)
+                                      limited_policy, rate_limit=10)
             first = service.authorize("agent-a", {
                 "request_id": "budget-1", "tool": "analyze_local_file"
             })
