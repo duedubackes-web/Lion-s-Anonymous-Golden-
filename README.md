@@ -486,3 +486,15 @@ Não executa overclock, undervolt, encerramento de processos, troca de governor
 ou limpeza artificial de RAM. Veja [web/aurion-browser-cache.html](web/aurion-browser-cache.html)
 e [docs/CROSS-PLATFORM-DEFENSE.md](docs/CROSS-PLATFORM-DEFENSE.md).
 
+
+
+## AURION Agent Trust Boundary — arquitetura de defesa para agentes de IA
+
+Política conservadora de referência em `policies/agent-baseline.json` e
+arquitetura de fronteira de confiança em
+[docs/AI-AGENT-TRUST-BOUNDARY.md](docs/AI-AGENT-TRUST-BOUNDARY.md).
+O desenho define negação por padrão, identidade por agente, mediação de
+ferramentas, sandbox, aprovação humana vinculada à ação, auditoria e revogação.
+Nesta etapa, o JSON é uma referência para o avaliador existente: não intercepta
+nem impõe controles a agentes em execução. O gateway e a sandbox permanecem
+como trabalho futuro.
