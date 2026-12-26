@@ -90,8 +90,10 @@ Para exposição remota, coloque-o atrás de um proxy TLS mantido e endurecido,
 com autenticação de transporte, firewall e limites de rede. O modo remoto é
 bloqueado por padrão. Não exponha a porta diretamente à Internet.
 
-Rate limit, replay cache e orçamento ainda são locais/em memória; reiniciar o
-serviço reinicia esses estados. A cadeia de auditoria detecta alteração, remoção,
+Rate limit, replay cache e orçamento por agente são locais/em memória; o orçamento
+é reservado de forma serializada dentro do processo para evitar gasto duplicado por
+requisições concorrentes, mas reiniciar o serviço reinicia esses estados. A cadeia
+de auditoria detecta alteração, remoção,
 reordenação ou corrupção, mas SHA-256 sem chave não é assinatura e não protege
 contra um administrador hostil que reescreva todo o arquivo. Faça cópias
 protegidas da auditoria e controle o acesso ao host.
