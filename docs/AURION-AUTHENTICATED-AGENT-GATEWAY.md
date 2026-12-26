@@ -60,7 +60,7 @@ fora deste repositório. O exemplo acima não é uma credencial real.
 ## Executar localmente
 
 \`\`\`sh
-python3 aurion_agent_gateway.py --host 127.0.0.1 --port 8765 --audit ./case/gateway-audit.jsonl
+python3 aurion_agent_gateway.py --host 127.0.0.1 --port 8765 --policy policies/agent-baseline.json --audit ./case/gateway-audit.jsonl
 \`\`\`
 
 Health check:
@@ -88,7 +88,9 @@ cgroups ou isolamento de rede por si só.
 
 Para exposição remota, coloque-o atrás de um proxy TLS mantido e endurecido,
 com autenticação de transporte, firewall e limites de rede. O modo remoto é
-bloqueado por padrão. Não exponha a porta diretamente à Internet.
+bloqueado por padrão. Não exponha a porta diretamente à Internet. A política é
+recommend-only por padrão; só forneça um arquivo de política explicitamente
+revisado se quiser habilitar decisões elegíveis para um executor futuro.
 
 Rate limit, replay cache e orçamento por agente são locais/em memória; o orçamento
 é reservado de forma serializada dentro do processo para evitar gasto duplicado por
