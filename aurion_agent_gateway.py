@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from aurion_gateway_state import PersistentSecurityLedger
+
 from aurion_agent_control_plane import DEFAULT_POLICY, evaluate_request
 
 MAX_BODY = 64 * 1024
@@ -162,6 +164,7 @@ class Gateway:
         rate_limit: int = 30,
         rate_window: int = 60,
         replay_ttl: int = 600,
+        state_path: str | Path | None = None,
     ):
         self.token_hashes = token_hashes
         self.policy = DEFAULT_POLICY if policy is None else policy
@@ -169,25 +172,11 @@ class Gateway:
         self.rate_limit = rate_limit
         self.rate_window = rate_window
         self.replay_ttl = replay_ttl
-        self.lock = threading.Lock()
-        self.requests: dict[str, deque[float]] = defaultdict(deque)
-        self.replays: dict[str, dict[str, float]] = defaultdict(dict)
-        self.budgets: dict[str, int] = defaultdict(int)
-
-    def _rate_limited(self, agent: str, now: float) -> bool:
-        with self.lock:
-            events = self.requests[agent]
-            while events and events[0] <= now - self.rate_window:
-                events.popleft()
-            if len(events) >= self.rate_limit:
-                return True
-            events.append(now)
-            return False
+        selected_state = Path(state_path) if state_path else Path(str(audit_path) + ".state.sqlite3")
+        self.ledger = PersistentSecurityLedger(selected_state)
 
     def authorize(self, agent: str, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-        now = time.monotonic()
-        if self._rate_limited(agent, now):
-            return 429, {"decision": "deny_or_recommend_only", "reason": "rate_limit_exceeded"}
+        now = time.time()
         request_id = payload.get("request_id")
         if not isinstance(request_id, str) or not REQUEST_ID.fullmatch(request_id):
             return 400, {"decision": "deny_or_recommend_only", "reason": "invalid_request_id"}
@@ -206,27 +195,20 @@ class Gateway:
         if len(request_bytes) > MAX_BODY:
             return 413, {"decision": "deny_or_recommend_only", "reason": "request_too_large"}
 
-        replay_key = f"{agent}:{request_id}"
-        with self.lock:
-            for key, expires in list(self.replays[agent].items()):
-                if expires <= now:
-                    del self.replays[agent][key]
-            if request_id in self.replays[agent]:
-                return 409, {"decision": "deny_or_recommend_only", "reason": "replay_detected"}
-            self.replays[agent][request_id] = now + self.replay_ttl
-            # Bound memory even if an authenticated client floods unique IDs.
-            if len(self.replays[agent]) > 10000:
-                oldest = min(self.replays[agent], key=self.replays[agent].get)
-                del self.replays[agent][oldest]
-
         request = {"request_id": request_id, "tool": tool, "args": args}
-        # Serialize budget evaluation and reservation so concurrent requests cannot
-        # each spend the same remaining autonomy budget.
-        with self.lock:
-            used = self.budgets[agent]
-            decision = evaluate_request(request, self.policy, budget_used=used)
-            if decision["decision"] == "eligible_for_separate_executor":
-                self.budgets[agent] = used + decision["risk_cost"]
+        def evaluate(used: int) -> dict[str, Any]:
+            return evaluate_request(request, self.policy, budget_used=used)
+        try:
+            ledger_status, decision = self.ledger.admit(
+                agent, request_id, now, self.replay_ttl, self.rate_limit,
+                self.rate_window, evaluate)
+        except Exception:
+            return 503, {"decision": "deny_or_recommend_only", "reason": "security_state_unavailable"}
+        if ledger_status == "rate_limit":
+            return 429, {"decision": "deny_or_recommend_only", "reason": "rate_limit_exceeded"}
+        if ledger_status == "replay":
+            return 409, {"decision": "deny_or_recommend_only", "reason": "replay_detected"}
+        assert decision is not None
         event = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "agent_id": agent,
@@ -319,6 +301,7 @@ def main(argv=None) -> int:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--audit", default="aurion-gateway-audit.jsonl")
+    parser.add_argument("--state-db", help="Persistent SQLite replay/rate/budget ledger")
     parser.add_argument("--policy", help="Optional JSON policy; default remains recommend-only")
     parser.add_argument("--allow-remote", action="store_true",
                         help="permit non-loopback bind only behind a trusted TLS proxy")
@@ -336,7 +319,7 @@ def main(argv=None) -> int:
             parser.error("remote bind requires --allow-remote and AURION_GATEWAY_TRUSTED_TLS_PROXY=1")
     try:
         active_policy = load_policy(args.policy)
-        gateway = Gateway(token_hashes, args.audit, policy=active_policy)
+        gateway = Gateway(token_hashes, args.audit, policy=active_policy, state_path=args.state_db)
         server = ThreadingHTTPServer((args.host, args.port), make_handler(gateway))
     except (OSError, ValueError) as exc:
         parser.error(f"gateway startup refused: {exc}")
