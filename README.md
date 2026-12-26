@@ -530,3 +530,18 @@ arquivos de auditoria no Git. Não exponha a porta diretamente à Internet.
 
 
 Perfil opcional de isolamento do serviço Linux via systemd: [deploy/systemd/README.md](deploy/systemd/README.md). O perfil está versionado, mas não está instalado/ativo em nenhum computador por este commit.
+
+
+## AURION Agent Behavior Watchtower
+
+O Watchtower analisa offline a trilha de auditoria autenticada do gateway, verifica
+o encadeamento SHA-256 e sinaliza negações repetidas, tentativas de ferramentas de
+alto impacto, expansão de escopo e rajadas de pedidos. Não executa nem bloqueia
+agentes. Gere o relatório com:
+
+```sh
+python3 aurion_agent_behavior_watch.py ./case/gateway-audit.jsonl --output ./case/agent-behavior-report.json
+```
+
+Painel local: `web/aurion-agent-behavior-watchtower.html`.
+Documentação: [docs/AURION-AGENT-BEHAVIOR-WATCHTOWER.md](docs/AURION-AGENT-BEHAVIOR-WATCHTOWER.md).
