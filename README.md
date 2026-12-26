@@ -513,3 +513,17 @@ de execução autenticada ainda não implementada.
 python3 -m unittest discover -s tests -p 'test_aurion_agent_control_plane.py' -v
 python3 aurion_agent_control_plane.py request.json --policy policies/agent-baseline.json --output decision.json
 ```
+
+
+## Gateway autenticado para agentes de IA (experimental)
+
+A camada local de admissão de agentes agora inclui autenticação Bearer por
+identidade, política fail-closed, limites de requisição, rate limit, proteção
+contra replay e auditoria encadeada. O gateway **não executa ferramentas**; ele
+apenas autentica e decide se um pedido é elegível para um executor separado.
+
+Documentação, preparação de credenciais e limites operacionais:
+[docs/AURION-AUTHENTICATED-AGENT-GATEWAY.md](docs/AURION-AUTHENTICATED-AGENT-GATEWAY.md).
+
+O serviço escuta em loopback por padrão. Não publique tokens, hashes de tokens ou
+arquivos de auditoria no Git. Não exponha a porta diretamente à Internet.
