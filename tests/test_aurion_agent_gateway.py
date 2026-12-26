@@ -141,6 +141,49 @@ class GatewayUnitTests(unittest.TestCase):
             self.assertEqual(status, 503)
             self.assertEqual(result["reason"], "audit_unavailable")
 
+    def test_replay_and_budget_survive_gateway_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            audit = root / "audit.jsonl"
+            state = root / "state.sqlite3"
+            limited = policy()
+            limited["autonomy_budget"] = 1
+            first_service = gateway.Gateway({"agent-a": TOKEN_HASH}, audit, limited,
+                                            rate_limit=20, state_path=state)
+            first = first_service.authorize("agent-a", {
+                "request_id": "persistent-1", "tool": "analyze_local_file"
+            })
+            self.assertEqual(first[1]["decision"], "eligible_for_separate_executor")
+            restarted = gateway.Gateway({"agent-a": TOKEN_HASH}, audit, limited,
+                                        rate_limit=20, state_path=state)
+            replay = restarted.authorize("agent-a", {
+                "request_id": "persistent-1", "tool": "analyze_local_file"
+            })
+            self.assertEqual(replay[0], 409)
+            exhausted = restarted.authorize("agent-a", {
+                "request_id": "persistent-2", "tool": "analyze_local_file"
+            })
+            self.assertEqual(exhausted[1]["reason"], "autonomy_budget_exhausted")
+
+    def test_state_database_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            real = root / "real.sqlite3"
+            gateway.PersistentSecurityLedger(real)
+            link = root / "link.sqlite3"
+            link.symlink_to(real)
+            with self.assertRaises(ValueError):
+                gateway.PersistentSecurityLedger(link)
+
+    def test_corrupt_state_database_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "broken.sqlite3"
+            state.write_bytes(b"not a sqlite database")
+            with self.assertRaises(Exception):
+                gateway.Gateway({"agent-a": TOKEN_HASH}, root / "audit.jsonl",
+                                policy(), state_path=state)
+
 
 class GatewayHTTPTests(unittest.TestCase):
     def setUp(self):
