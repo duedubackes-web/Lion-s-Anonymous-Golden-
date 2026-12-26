@@ -84,6 +84,19 @@ class GatewayUnitTests(unittest.TestCase):
             self.assertEqual(result["decision"], "deny_or_recommend_only")
             self.assertEqual(result["reason"], "unknown_tool")
 
+    def test_budget_is_reserved_across_requests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            service = gateway.Gateway({"agent-a": TOKEN_HASH}, Path(tmp) / "audit.jsonl",
+                                      policy(), rate_limit=10)
+            first = service.authorize("agent-a", {
+                "request_id": "budget-1", "tool": "analyze_local_file"
+            })
+            second = service.authorize("agent-a", {
+                "request_id": "budget-2", "tool": "analyze_local_file"
+            })
+            self.assertEqual(first[1]["decision"], "eligible_for_separate_executor")
+            self.assertEqual(second[1]["reason"], "autonomy_budget_exhausted")
+
     def test_rate_limit_applies_per_agent(self):
         with tempfile.TemporaryDirectory() as tmp:
             service = gateway.Gateway({"agent-a": TOKEN_HASH}, Path(tmp) / "audit.jsonl",
@@ -102,9 +115,11 @@ class GatewayUnitTests(unittest.TestCase):
 
     def test_audit_failure_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp) / "audit-dir"
-            directory.mkdir()
-            service = gateway.Gateway({"agent-a": TOKEN_HASH}, directory, policy())
+            path = Path(tmp) / "audit.jsonl"
+            service = gateway.Gateway({"agent-a": TOKEN_HASH}, path, policy())
+            def fail_audit(_event):
+                raise OSError("disk unavailable")
+            service.audit.append = fail_audit
             status, result = service.authorize("agent-a", {
                 "request_id": "req-3", "tool": "read_inventory"
             })
