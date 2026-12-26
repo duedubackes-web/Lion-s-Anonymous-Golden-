@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AURION · Instalação do sensor Endless OS</title>
+<style>
+:root{color-scheme:dark;--bg:#080e14;--panel:#101c27;--line:#284352;--text:#e7f1f5;--muted:#9bb0bb;--cyan:#5ce1e6;--gold:#f4c779;--green:#6fe0ae}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#183849 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:900px;margin:40px auto;padding:0 20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0}.eyebrow{color:var(--cyan);letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(26px,4vw,38px);line-height:1.1}h2{font-size:18px}.muted{color:var(--muted)}.status{display:inline-block;border:1px solid #6b5733;border-radius:99px;color:var(--gold);padding:5px 10px;font-size:12px}.good{color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071018;border:1px solid var(--line);padding:16px;border-radius:10px;color:#c7edf0}button,a{font:inherit}button{background:#12313e;color:var(--cyan);border:1px solid #3d697a;border-radius:8px;padding:9px 12px;cursor:pointer}.actions{display:flex;gap:10px;flex-wrap:wrap}.link{color:var(--cyan)}li{margin:7px 0}
+</style></head>
+<body><main>
+<div class="eyebrow">LION'S ANONYMOUS GOLDEN · AURION</div>
+<h1>Sensor local contínuo · Endless OS</h1>
+<p class="muted">Instalação no seu computador, sem sudo, com coleta somente leitura a cada 60 segundos.</p>
+<p class="status">ESTADO: AINDA NÃO INSTALADO NESTE COMPUTADOR</p>
+<section class="panel">
+<h2>O que o sensor realmente coleta</h2>
+<ul><li>Metadados de processos (nome, PID, processo pai e executável quando permitido).</li><li>Memória disponível e pressão de memória.</li><li>Partições locais e espaço disponível.</li><li>Portas TCP em estado LISTEN — sem capturar tráfego ou conteúdo.</li></ul>
+<p>Os dados ficam em <code>~/.local/share/aurion/reports/latest.json</code>. Não são enviados à nuvem. O sensor não encerra processos, não remove arquivos e não altera configurações.</p>
+</section>
+<section class="panel">
+<h2>Instalar</h2>
+<p>1. Baixe o instalador para a pasta Downloads. 2. Revise o arquivo. 3. Execute no Terminal como usuário normal, sem sudo.</p>
+<pre id="cmd">curl -fsSLo ~/Downloads/install-aurion-endpoint.sh https://raw.githubusercontent.com/duedubackes-web/Lion-s-Anonymous-Golden-/main/install-aurion-endpoint.sh
+less ~/Downloads/install-aurion-endpoint.sh
+bash ~/Downloads/install-aurion-endpoint.sh</pre>
+<div class="actions"><button id="copy">Copiar comandos</button><a class="link" href="https://github.com/duedubackes-web/Lion-s-Anonymous-Golden-/blob/main/docs/ENDLESS-OS-LIVE-SENSOR.md">Documentação e verificações</a></div>
+<p class="muted">Requisitos: Python 3.10+, curl e systemd de usuário. O serviço é iniciado na sessão do usuário. Se a sessão não estiver aberta, não haverá coleta em segundo plano.</p>
+</section>
+<section class="panel">
+<h2>Verificar se está ativo</h2>
+<pre>systemctl --user status aurion-endpoint-sensor.service
+journalctl --user -u aurion-endpoint-sensor.service -n 30 --no-pager
+cat ~/.local/share/aurion/reports/latest.json</pre>
+<p>Para parar: <code>systemctl --user disable --now aurion-endpoint-sensor.service</code>.</p>
+</section>
+<section class="panel">
+<h2>Sobre a conexão com a nuvem</h2>
+<p>Esta versão prepara e instala o sensor local. A central hospedada continua sendo uma aplicação estática: ainda não há uma API de ingestão autenticada para receber telemetria. Por isso, nenhum dado do seu computador será enviado automaticamente. Não abra portas do roteador nem exponha o gateway à Internet.</p>
+</section>
+<p><a class="link" href="index.html">← Voltar à central AURION</a></p>
+</main>
+<script>
+document.getElementById("copy").addEventListener("click",async()=>{await navigator.clipboard.writeText(document.getElementById("cmd").textContent);document.getElementById("copy").textContent="Comandos copiados";});
+</script></body></html>
