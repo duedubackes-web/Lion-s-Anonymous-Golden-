@@ -301,6 +301,7 @@ def main(argv=None) -> int:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--audit", default="aurion-gateway-audit.jsonl")
+    parser.add_argument("--policy", help="Optional JSON policy; default remains recommend-only")
     parser.add_argument("--allow-remote", action="store_true",
                         help="permit non-loopback bind only behind a trusted TLS proxy")
     args = parser.parse_args(argv)
