@@ -87,7 +87,7 @@ implementados e auditados antes de uso operacional.
 
 ## Incremento v3 — Gateway autenticado local
 
-O \`aurion_agent_gateway.py\` fornece uma barreira HTTP local executável para
+O `aurion_agent_gateway.py` fornece uma barreira HTTP local executável para
 autenticar agentes por token Bearer (o servidor mantém somente hashes SHA-256),
 validar JSON estrito, aplicar allowlist, limite de tamanho, rate limit, bloqueio
 de replay e orçamento por agente serializado no processo. Cada decisão é gravada
