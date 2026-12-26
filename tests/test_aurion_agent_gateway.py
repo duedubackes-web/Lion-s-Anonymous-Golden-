@@ -29,6 +29,17 @@ def policy():
 
 
 class GatewayUnitTests(unittest.TestCase):
+    def test_policy_loader_honors_explicit_file_and_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            policy_path = root / "policy.json"
+            policy_path.write_text(json.dumps(policy()), encoding="utf-8")
+            self.assertEqual(gateway.load_policy(policy_path), policy())
+            link = root / "link.json"
+            link.symlink_to(policy_path)
+            with self.assertRaises(ValueError):
+                gateway.load_policy(link)
+
     def test_token_hash_configuration_is_strict(self):
         self.assertEqual(gateway.load_agent_hashes(json.dumps({"agent-a": TOKEN_HASH})),
                          {"agent-a": TOKEN_HASH})

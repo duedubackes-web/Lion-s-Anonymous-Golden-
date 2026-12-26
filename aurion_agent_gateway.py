@@ -82,6 +82,22 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def load_policy(path: str | Path | None = None) -> dict[str, Any] | None:
+    """Load an explicitly selected bounded JSON policy; default remains safe."""
+    if path is None:
+        return None
+    policy_path = Path(path)
+    if policy_path.is_symlink() or not policy_path.is_file():
+        raise ValueError("policy_file_required_without_symlink")
+    raw = policy_path.read_text(encoding="utf-8")
+    if len(raw.encode("utf-8")) > MAX_POLICY:
+        raise ValueError("policy exceeds 64 KiB")
+    policy = json.loads(raw, object_pairs_hook=_unique_object)
+    if not isinstance(policy, dict):
+        raise ValueError("policy must be a JSON object")
+    return policy
+
+
 class AuditChain:
     """Append-only, hash-chained metadata log; never records tokens or arguments."""
     def __init__(self, path: str | Path):
@@ -319,7 +335,8 @@ def main(argv=None) -> int:
         if not args.allow_remote or os.environ.get("AURION_GATEWAY_TRUSTED_TLS_PROXY") != "1":
             parser.error("remote bind requires --allow-remote and AURION_GATEWAY_TRUSTED_TLS_PROXY=1")
     try:
-        gateway = Gateway(token_hashes, args.audit)
+        active_policy = load_policy(args.policy)
+        gateway = Gateway(token_hashes, args.audit, policy=active_policy)
         server = ThreadingHTTPServer((args.host, args.port), make_handler(gateway))
     except (OSError, ValueError) as exc:
         parser.error(f"gateway startup refused: {exc}")
