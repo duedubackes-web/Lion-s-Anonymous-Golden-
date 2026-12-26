@@ -498,3 +498,18 @@ ferramentas, sandbox, aprovação humana vinculada à ação, auditoria e revoga
 Nesta etapa, o JSON é uma referência para o avaliador existente: não intercepta
 nem impõe controles a agentes em execução. O gateway e a sandbox permanecem
 como trabalho futuro.
+
+
+### Agent Policy Evaluator v2 — fail-closed
+
+O avaliador de políticas de agentes valida schema, allowlist, orçamento e
+checkpoints humanos obrigatórios. Cada recibo inclui fingerprints SHA-256 da
+requisição e da política. Ele não executa ferramentas: mesmo uma decisão
+elegível apenas indica que uma futura camada executor pode avaliar a solicitação.
+Ações de alto impacto continuam bloqueadas até aprovação humana em uma camada
+de execução autenticada ainda não implementada.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_aurion_agent_control_plane.py' -v
+python3 aurion_agent_control_plane.py request.json --policy policies/agent-baseline.json --output decision.json
+```
