@@ -128,3 +128,31 @@ controles serem implementados e validados em cada plataforma.
 Foi adicionado um perfil systemd endurecido em `deploy/systemd/aurion-agent-gateway.service`, com identidade dinâmica sem privilégios, sistema de arquivos somente leitura, diretório de estado restrito, dispositivos e temporários privados, limites de recursos e filtro de rede limitado a loopback. Consulte `deploy/systemd/README.md`.
 
 **O arquivo de serviço não está ativo só por existir no Git.** Ele precisa ser instalado e validado no host Linux. O filtro IP do systemd depende de suporte cgroup/eBPF; se indisponível, não deve ser tratado como barreira efetiva. A aplicação continua sem executor e escuta em 127.0.0.1.
+
+
+## Ledger de segurança persistente (incremento)
+
+O gateway agora usa SQLite local para persistir, em transações `BEGIN IMMEDIATE`,
+a proteção contra replay, a janela de limitação por agente e o orçamento de
+autonomia. Esses estados sobrevivem a reinicializações do processo. O banco
+recusa caminho que seja link simbólico, habilita WAL + sincronização FULL e
+aplica permissões restritas ao arquivo. Corrupção ou falha de gravação do estado
+faz a admissão falhar fechada (HTTP 503), sem liberar execução.
+
+Execução manual:
+
+```sh
+python3 aurion_agent_gateway.py --state-db /var/lib/aurion-gateway/state.sqlite3
+```
+
+A unidade systemd usa `StateDirectory=aurion-gateway` e aponta para
+`/var/lib/aurion-gateway/state.sqlite3`. O usuário do serviço precisa manter
+acesso de escrita apenas a esse diretório e ao arquivo de auditoria. Faça backup
+consistente com o serviço parado; não copie apenas o arquivo principal enquanto
+o SQLite estiver em WAL.
+
+O ledger não armazena tokens, argumentos das ferramentas ou conteúdo de arquivos.
+Ele não transforma o gateway em executor: `executor_invoked` continua falso e
+nenhuma ação é executada no endpoint. O banco local não sincroniza entre várias
+instâncias; use uma única instância do gateway até existir um armazenamento
+transacional compartilhado e validado.
