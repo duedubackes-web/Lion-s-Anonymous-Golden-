@@ -1,0 +1,27 @@
+{
+  "schema": "aurion.agent-control-policy.v1",
+  "name": "AURION Conservative Agent Baseline",
+  "mode": "recommend_only",
+  "autonomy_budget": 5,
+  "allowed_tools": [
+    "read_inventory",
+    "analyze_local_file",
+    "lookup_public_hash",
+    "write_case_report"
+  ],
+  "hitl_required_for": [
+    "modify_endpoint",
+    "isolate_network",
+    "quarantine_file",
+    "suspend_process"
+  ],
+  "max_single_action_cost": 2,
+  "principles": {
+    "default": "deny",
+    "untrusted_content_is_data": true,
+    "external_network_requires_allowlist": true,
+    "credentials_must_not_enter_model_context": true,
+    "high_impact_actions_require_human_approval": true
+  },
+  "note": "Example policy for the current evaluator. It does not execute tools or enforce controls at runtime."
+}
