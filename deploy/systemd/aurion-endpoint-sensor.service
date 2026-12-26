@@ -4,7 +4,7 @@ After=default.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I %h/.local/share/aurion/aurion_live_sensor.py --output-dir %h/.local/share/aurion/reports --interval 60
+ExecStart=/usr/bin/python3 %h/.local/share/aurion/aurion_live_sensor.py --output-dir %h/.local/share/aurion/reports --interval 60
 WorkingDirectory=%h/.local/share/aurion
 Restart=on-failure
 RestartSec=10
