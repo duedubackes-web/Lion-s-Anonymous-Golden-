@@ -34,6 +34,8 @@ class GatewayUnitTests(unittest.TestCase):
                          {"agent-a": TOKEN_HASH})
         with self.assertRaises(ValueError):
             gateway.load_agent_hashes('{"bad id":"abc"}')
+        with self.assertRaises(ValueError):
+            gateway.load_agent_hashes('{"agent-a":"' + TOKEN_HASH + '","agent-a":"' + TOKEN_HASH + '"}')
 
     def test_authentication_maps_secret_to_server_side_identity(self):
         tokens = {"agent-a": TOKEN_HASH}
