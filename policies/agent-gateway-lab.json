@@ -1,0 +1,20 @@
+{
+  "schema": "aurion.agent-control-policy.v1",
+  "name": "AURION Gateway Local Lab",
+  "mode": "supervised",
+  "autonomy_budget": 5,
+  "allowed_tools": [
+    "read_inventory",
+    "analyze_local_file",
+    "lookup_public_hash",
+    "write_case_report"
+  ],
+  "hitl_required_for": [
+    "isolate_network",
+    "modify_endpoint",
+    "quarantine_file",
+    "suspend_process"
+  ],
+  "max_single_action_cost": 2,
+  "note": "Policy de laboratório para testar decisões de admissão. Não habilita executor nem altera endpoints."
+}
