@@ -56,3 +56,30 @@ manifesto limpo não demonstra que a implementação em execução respeita a po
 O passo seguinte é um gateway de ferramentas com autenticação, autorização por
 capacidade, trilha de auditoria e checkpoints humanos. A integração deve ser
 opt-in e local-first, sem telemetria ou cobrança externa por padrão.
+
+
+## Incremento v2 — Policy Evaluator fail-closed
+
+O `aurion_agent_control_plane.py` agora valida explicitamente o schema da
+política, o modo, os orçamentos, a allowlist e os checkpoints obrigatórios.
+Entradas inválidas, ferramentas desconhecidas, orçamento excedido e política
+incompleta resultam em `deny_or_recommend_only`.
+
+Cada decisão inclui SHA-256 canônico da requisição e da política para permitir
+correlação e futura vinculação de uma aprovação à ação exata. Esses hashes não
+são assinaturas e não impedem replay por si só. As quatro ações de alto impacto
+(`modify_endpoint`, `isolate_network`, `quarantine_file` e
+`suspend_process`) sempre exigem checkpoint humano; uma política não pode
+remover essa exigência.
+
+Validação:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_aurion_agent_control_plane.py' -v
+python3 aurion_agent_control_plane.py request.json --policy policies/agent-baseline.json --output decision.json
+```
+
+Mesmo quando a decisão é `eligible_for_separate_executor`, nenhum executor é
+chamado. Autenticação real do operador, aprovação assinada, proteção contra
+replay, persistência transacional, gateway de rede e sandbox ainda precisam ser
+implementados e auditados antes de uso operacional.
