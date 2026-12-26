@@ -43,7 +43,7 @@ def load_agent_hashes(raw: str | None = None) -> dict[str, str]:
     if not source:
         return {}
     try:
-        data = json.loads(source)
+        data = json.loads(source, object_pairs_hook=_unique_object)
     except json.JSONDecodeError as exc:
         raise ValueError("AURION_GATEWAY_TOKEN_HASHES must be valid JSON") from exc
     if not isinstance(data, dict) or not data:
@@ -99,6 +99,8 @@ class AuditChain:
                     if len(line) > 16 * 1024:
                         raise ValueError(f"audit_line_too_large:{line_number}")
                     record = json.loads(line, object_pairs_hook=_unique_object)
+                    if not isinstance(record, dict):
+                        raise ValueError(f"audit_record_not_object:{line_number}")
                     supplied = record.pop("event_sha256", None)
                     if record.get("previous_sha256") != previous:
                         raise ValueError(f"audit_chain_broken:{line_number}")
@@ -106,7 +108,7 @@ class AuditChain:
                     if not isinstance(supplied, str) or not hmac.compare_digest(supplied, expected):
                         raise ValueError(f"audit_hash_invalid:{line_number}")
                     previous = supplied
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
+        except (OSError, json.JSONDecodeError, ValueError, TypeError, AttributeError, RecursionError) as exc:
             raise ValueError(f"audit_log_untrusted:{exc}") from exc
         return previous
 
