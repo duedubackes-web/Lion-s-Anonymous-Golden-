@@ -83,3 +83,24 @@ Mesmo quando a decisão é `eligible_for_separate_executor`, nenhum executor é
 chamado. Autenticação real do operador, aprovação assinada, proteção contra
 replay, persistência transacional, gateway de rede e sandbox ainda precisam ser
 implementados e auditados antes de uso operacional.
+
+
+## Incremento v3 — Gateway autenticado local
+
+O \`aurion_agent_gateway.py\` fornece uma barreira HTTP local executável para
+autenticar agentes por token Bearer (o servidor mantém somente hashes SHA-256),
+validar JSON estrito, aplicar allowlist, limite de tamanho, rate limit, bloqueio
+de replay e orçamento por agente serializado no processo. Cada decisão é gravada
+em uma trilha append-only com encadeamento SHA-256; falha de auditoria resulta em
+negação. Os registros não incluem tokens nem argumentos.
+
+Validação e uso: consulte
+[Gateway autenticado de agentes](AURION-AUTHENTICATED-AGENT-GATEWAY.md).
+
+**Limite explícito:** o gateway autentica e aplica a política de admissão, mas não
+executa ferramentas. O orçamento, rate limit e replay cache ainda são voláteis
+entre reinícios. O serviço escuta em loopback por padrão; não exponha a porta
+diretamente à Internet. O modo remoto exige proxy TLS confiável, configuração
+explícita e controles de rede adicionais. Ainda não existe sandbox de sistema
+operacional nem executor isolado. Portanto, esta versão não deve ser descrita
+como firewall universal, EDR ou proteção operacional em tempo real.
