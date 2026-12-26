@@ -527,3 +527,6 @@ Documentação, preparação de credenciais e limites operacionais:
 
 O serviço escuta em loopback por padrão. Não publique tokens, hashes de tokens ou
 arquivos de auditoria no Git. Não exponha a porta diretamente à Internet.
+
+
+Perfil opcional de isolamento do serviço Linux via systemd: [deploy/systemd/README.md](deploy/systemd/README.md). O perfil está versionado, mas não está instalado/ativo em nenhum computador por este commit.

@@ -121,3 +121,10 @@ de orçamento e replay entre reinícios, isolamento OS/container por tarefa,
 gestão/rotação/revogação de credenciais, TLS operacional, testes de concorrência,
 fuzzing e auditoria independente. Não declarar proteção em tempo real até esses
 controles serem implementados e validados em cada plataforma.
+
+
+## Perfil de isolamento Linux
+
+Foi adicionado um perfil systemd endurecido em `deploy/systemd/aurion-agent-gateway.service`, com identidade dinâmica sem privilégios, sistema de arquivos somente leitura, diretório de estado restrito, dispositivos e temporários privados, limites de recursos e filtro de rede limitado a loopback. Consulte `deploy/systemd/README.md`.
+
+**O arquivo de serviço não está ativo só por existir no Git.** Ele precisa ser instalado e validado no host Linux. O filtro IP do systemd depende de suporte cgroup/eBPF; se indisponível, não deve ser tratado como barreira efetiva. A aplicação continua sem executor e escuta em 127.0.0.1.
