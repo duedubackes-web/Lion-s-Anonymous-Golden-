@@ -26,7 +26,8 @@ class BehaviorBaselineTests(unittest.TestCase):
         self.assertEqual(model["schema"], SCHEMA)
         self.assertNotIn("/home/private", serialized)
         self.assertNotIn("secret-token", serialized)
-        self.assertNotIn("999", serialized)
+        self.assertNotIn("pid", model)
+        self.assertEqual(model["processes"], {"systemd": 6, "worker": 1})
 
     def test_detects_new_process_and_parent_child_pair(self):
         model = train_baseline(self.reference)
