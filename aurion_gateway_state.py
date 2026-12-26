@@ -32,7 +32,8 @@ class PersistentSecurityLedger:
         return connection
 
     def _initialize(self):
-        with self._connect() as db:
+        db = self._connect()
+        try:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS replay (
                 agent_id TEXT NOT NULL, request_id TEXT NOT NULL, expires REAL NOT NULL,
@@ -43,6 +44,8 @@ class PersistentSecurityLedger:
                 id INTEGER PRIMARY KEY AUTOINCREMENT, agent_id TEXT NOT NULL,
                 occurred REAL NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS rate_events_agent_time ON rate_events(agent_id, occurred)")
+        finally:
+            db.close()
         try:
             os.chmod(self.path, stat.S_IRUSR | stat.S_IWUSR, follow_symlinks=False)
         except (NotImplementedError, OSError):
