@@ -154,6 +154,7 @@ class Gateway:
         self.lock = threading.Lock()
         self.requests: dict[str, deque[float]] = defaultdict(deque)
         self.replays: dict[str, dict[str, float]] = defaultdict(dict)
+        self.budgets: dict[str, int] = defaultdict(int)
 
     def _rate_limited(self, agent: str, now: float) -> bool:
         with self.lock:
@@ -201,7 +202,13 @@ class Gateway:
                 del self.replays[agent][oldest]
 
         request = {"request_id": request_id, "tool": tool, "args": args}
-        decision = evaluate_request(request, self.policy)
+        # Serialize budget evaluation and reservation so concurrent requests cannot
+        # each spend the same remaining autonomy budget.
+        with self.lock:
+            used = self.budgets[agent]
+            decision = evaluate_request(request, self.policy, budget_used=used)
+            if decision["decision"] == "eligible_for_separate_executor":
+                self.budgets[agent] = used + decision["risk_cost"]
         event = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "agent_id": agent,
@@ -276,7 +283,7 @@ def make_handler(gateway: Gateway):
                 payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
                 if not isinstance(payload, dict):
                     raise ValueError("json_object_required")
-            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError):
                 self._send(400, {"decision": "deny_or_recommend_only", "reason": "invalid_json"})
                 return
             status, response = gateway.authorize(agent, payload)
