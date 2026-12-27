@@ -73,7 +73,7 @@ class IntelligenceTests(unittest.TestCase):
             root = Path(directory)
             engine_source = root / "sample_engine.py"
             engine_source.write_text(
-                "\\n".join([
+                "\n".join([
                     "import re",
                     "REVERSE_SHELL = re.compile(",
                     "    rb'(?i)(?:/dev/tcp/|nc\\\\s+-e)'",
@@ -81,7 +81,7 @@ class IntelligenceTests(unittest.TestCase):
                     "RANSOM_TERMS = re.compile(",
                     "    rb'(?i)(your files are encrypted|pay the ransom)'",
                     ")",
-                ]) + "\\n",
+                ]) + "\n",
                 encoding="utf-8",
             )
             ordinary_note = root / "note.txt"
