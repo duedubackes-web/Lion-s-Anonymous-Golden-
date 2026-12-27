@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>Lions Sentinel | Painel local</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#111827;--line:#263244;--muted:#91a0b5;--text:#edf3fb;--blue:#70a7ff;--green:#4bd5a0;--amber:#f6c66b;--red:#ff727e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172743 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border:1px solid #45658e;border-radius:14px;display:grid;place-items:center;color:var(--blue);font-weight:900;font-size:22px;box-shadow:0 0 28px #3678d333}
+h1{font-size:clamp(25px,4vw,36px);margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:5px 0 0}.local{border:1px solid #285e4b;color:var(--green);padding:7px 11px;border-radius:99px;font-size:12px}
+.panel{background:linear-gradient(145deg,#131e30ee,#0d1420f2);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:22px;box-shadow:0 18px 55px #0003}
+.upload{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.upload p{color:var(--muted);margin:5px 0 0}
+button,.filelabel{background:#1c3557;border:1px solid #42699a;color:#f2f7ff;padding:11px 16px;border-radius:11px;font-weight:650;cursor:pointer;display:inline-block}
+button:hover,.filelabel:hover{background:#264873}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:18px}.metric{background:#0c1420;border:1px solid var(--line);border-radius:14px;padding:17px}.metric small{color:var(--muted);display:block}.metric strong{font-size:28px;display:block;margin-top:7px;letter-spacing:-.03em}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.sectionhead h2{font-size:18px;margin:0}.hint{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #202c3d;vertical-align:top}th{color:var(--muted);font-weight:600}td{overflow-wrap:anywhere}
+.scroll{overflow:auto}.empty{color:var(--muted);padding:18px 0}.alert{border:1px solid #704d31;background:#2a2118;border-radius:12px;padding:13px;margin:9px 0}.alert strong{color:var(--amber)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#101b2a;color:#c4d4e8;border-radius:7px;margin-top:16px;font-size:13px}
+footer{color:var(--muted);font-size:12px;margin-top:24px}.hidden{display:none}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:22px 13px 45px}.panel{padding:15px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.metric strong{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand"><div class="mark">L</div><div><h1>Lions Sentinel</h1><p class="sub">Painel de análise do endpoint · Linux</p></div></div>
+ <span class="local">● PROCESSAMENTO 100% LOCAL</span>
+</header>
+<section class="panel">
+ <div class="upload">
+  <div><strong>Carregar relatório do Sentinel</strong><p>Selecione o arquivo JSON gerado no seu computador. Nada será enviado à internet.</p></div>
+  <div><label class="filelabel" for="reportFile">Selecionar relatório</label><input id="reportFile" type="file" accept=".json,application/json"></div>
+ </div>
+ <div id="status" class="notice" role="status">Aguardando arquivo. Gere um relatório com aurion_sentinel.py e selecione-o aqui.</div>
+</section>
+<section id="dashboard" class="hidden">
+ <div class="grid">
+  <div class="metric"><small>Amostras coletadas</small><strong id="samples">—</strong></div>
+  <div class="metric"><small>Processos (última amostra)</small><strong id="processes">—</strong></div>
+  <div class="metric"><small>Conexões TCP visíveis</small><strong id="connections">—</strong></div>
+  <div class="metric"><small>Alertas heurísticos</small><strong id="alertsCount">—</strong></div>
+ </div>
+ <section class="panel">
+  <div class="sectionhead"><h2>Visão da coleta</h2><span id="mode" class="hint"></span></div>
+  <p id="captured" class="hint"></p><div id="warnings"></div>
+  <div class="notice">Interpretação: alertas são sinais para revisão, não confirmação de malware. Uma coleta sem alertas não garante que o dispositivo esteja limpo.</div>
+ </section>
+ <section class="panel">
+  <div class="sectionhead"><h2>Conexões observadas</h2><span class="hint">Última amostra · TCP/TCP6</span></div>
+  <div class="scroll"><table><thead><tr><th>Processo</th><th>PID</th><th>Destino</th><th>Estado</th><th>UID</th></tr></thead><tbody id="connectionRows"></tbody></table></div>
+  <p id="noConnections" class="empty hidden">Nenhuma conexão TCP visível no relatório.</p>
+ </section>
+ <section class="panel">
+  <div class="sectionhead"><h2>Alertas para revisão</h2><span class="hint">Sem ações automáticas</span></div>
+  <div id="alertList"></div>
+  <p id="noAlerts" class="empty hidden">Nenhum alerta heurístico foi emitido nesta coleta.</p>
+ </section>
+ <section class="panel">
+  <div class="sectionhead"><h2>Linha do tempo da coleta</h2><span class="hint">Contagens por amostra</span></div>
+  <div class="scroll"><table><thead><tr><th>Horário UTC</th><th>Processos</th><th>Conexões TCP</th></tr></thead><tbody id="sampleRows"></tbody></table></div>
+ </section>
+</section>
+<footer>O painel abre somente relatórios locais. Não faz consultas de reputação, não transmite IPs e não executa bloqueios, encerramentos ou quarentena.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+const byId = id => document.getElementById(id);
+const setText = (id,value) => { byId(id).textContent = value; };
+function cell(row,value){const td=document.createElement("td");td.textContent=value===null||value===undefined?"—":String(value);row.appendChild(td);}
+function showStatus(message){setText("status",message);}
+function validReport(data){
+ return data && typeof data==="object" && data.schema==="lions.sentinel.report.v1" &&
+ Array.isArray(data.samples) && data.samples.length>0 && Array.isArray(data.alerts) &&
+ data.summary && typeof data.summary==="object";
+}
+function render(data){
+ const last=data.samples[data.samples.length-1];
+ setText("samples",data.summary.samples ?? data.samples.length);
+ setText("processes",data.summary.processes_last_sample ?? last.process_count ?? "—");
+ setText("connections",data.summary.tcp_connections_last_sample ?? last.tcp_connection_count ?? "—");
+ setText("alertsCount",data.summary.alerts ?? data.alerts.length);
+ setText("mode",data.mode==="bounded_read_only_watch"?"Observação temporizada":"Captura única");
+ setText("captured","Última amostra: "+(last.captured_at_utc||"horário não informado")+" · Duração solicitada: "+(data.watch_seconds_requested??0)+" s");
+ const warnings=byId("warnings");warnings.replaceChildren();
+ const allWarnings=[...new Set(data.samples.flatMap(s=>Array.isArray(s.warnings)?s.warnings:[]))];
+ allWarnings.forEach(w=>{const p=document.createElement("p");p.className="hint";p.textContent="Aviso de coleta: "+w;warnings.appendChild(p);});
+ const connections=Array.isArray(last.connections)?last.connections:[];
+ const connRows=byId("connectionRows");connRows.replaceChildren();
+ connections.forEach(c=>{const tr=document.createElement("tr");cell(tr,c.process);cell(tr,c.pid);cell(tr,(c.remote_address||"?")+":"+(c.remote_port??"?"));cell(tr,c.state);cell(tr,c.uid);connRows.appendChild(tr);});
+ byId("noConnections").classList.toggle("hidden",connections.length!==0);
+ const alerts=byId("alertList");alerts.replaceChildren();
+ data.alerts.forEach(a=>{const div=document.createElement("div");div.className="alert";const title=document.createElement("strong");title.textContent="Sinal heurístico · PID "+(a.pid??"não identificado");div.appendChild(title);const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";pre.textContent=JSON.stringify(a,null,2);div.appendChild(pre);alerts.appendChild(div);});
+ byId("noAlerts").classList.toggle("hidden",data.alerts.length!==0);
+ const sampleRows=byId("sampleRows");sampleRows.replaceChildren();
+ data.samples.forEach(s=>{const tr=document.createElement("tr");cell(tr,s.captured_at_utc);cell(tr,s.process_count);cell(tr,s.tcp_connection_count);sampleRows.appendChild(tr);});
+ byId("dashboard").classList.remove("hidden");
+ showStatus("Relatório validado e aberto localmente. Nenhum dado foi enviado.");
+}
+byId("reportFile").addEventListener("change",async function(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(file.size>20*1024*1024){showStatus("Arquivo excede o limite de 20 MB.");return;}
+ try{const raw=await file.text();const data=JSON.parse(raw);if(!validReport(data))throw new Error("Formato ou versão de relatório não reconhecido.");render(data);}
+ catch(error){byId("dashboard").classList.add("hidden");showStatus("Não foi possível abrir o relatório: "+error.message);}
+});
+})();
+</script>
+</body>
+</html>
