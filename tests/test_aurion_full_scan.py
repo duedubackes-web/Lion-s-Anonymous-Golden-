@@ -19,6 +19,28 @@ class FullScanTests(unittest.TestCase):
             self.assertTrue(warnings)
             self.assertTrue(all(not p.is_symlink() for p in files))
 
+    def test_discovery_excludes_shell_history_and_secret_material(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ordinary.txt").write_text("safe")
+            (root / ".bash_history").write_text("private command history")
+            (root / ".env").write_text("API_KEY=do-not-read")
+            (root / "id_ed25519").write_text("private key")
+            (root / ".ssh").mkdir()
+            (root / ".ssh" / "config").write_text("private config")
+            files, warnings = aurion_full_scan.discover_files([root])
+            names = {path.name for path in files}
+            self.assertEqual(names, {"ordinary.txt"})
+            self.assertTrue(any("excluídos" in warning for warning in warnings))
+
+    def test_explicit_sensitive_file_root_is_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / ".bash_history"
+            history.write_text("must not be scanned")
+            files, warnings = aurion_full_scan.discover_files([history])
+            self.assertEqual(files, [])
+            self.assertTrue(warnings)
+
     def test_full_scan_reports_read_only_and_limits(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
