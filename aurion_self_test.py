@@ -22,7 +22,7 @@ def run_self_test() -> dict[str, Any]:
     checks = []
     with tempfile.TemporaryDirectory(prefix="aurion-self-test-") as temporary:
         sample = Path(temporary) / "synthetic-document.pdf"
-        sample.write_bytes(b"\\x7fELF" + b"AURION-SYNTHETIC-TEST" * 8)
+        sample.write_bytes(b"\x7fELF" + b"AURION-SYNTHETIC-TEST" * 8)
         result = scan_file(sample)
         rule_ids = {item.get("rule_id") for item in result.get("findings", [])}
         checks.append({
@@ -71,13 +71,13 @@ def main(argv=None) -> int:
     parser.add_argument("--output", type=Path, help="Novo arquivo JSON; nunca sobrescreve.")
     args = parser.parse_args(argv)
     report = run_self_test()
-    payload = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         try:
             with args.output.open("x", encoding="utf-8") as stream:
                 stream.write(payload)
         except OSError as error:
-            parser.exit(1, f"Não foi possível criar o relatório: {error}\\n")
+            parser.exit(1, f"Não foi possível criar o relatório: {error}\n")
     else:
         print(payload, end="")
     return 0 if report["status"] == "passed" else 2
