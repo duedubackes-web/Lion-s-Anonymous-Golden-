@@ -178,9 +178,11 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                 })
                 if event["signals"]:
                     alerts.append({"pid": pid, **event})
+        current_connections = set()
         for connection in snapshot["connections"]:
             key = (connection["protocol"], connection["local_address"], connection["local_port"],
                    connection["remote_address"], connection["remote_port"], connection["pid"])
+            current_connections.add(key)
             if key in previous_connections:
                 continue
             if connection["pid"] is not None:
@@ -191,7 +193,8 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                 })
                 if event["signals"]:
                     alerts.append({"pid": connection["pid"], **event})
-            previous_connections.add(key)
+        previous_connections.clear()
+        previous_connections.update(current_connections)
         previous_processes.clear()
         previous_processes.update(current)
 
