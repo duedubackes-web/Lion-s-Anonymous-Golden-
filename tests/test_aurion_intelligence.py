@@ -68,6 +68,30 @@ class IntelligenceTests(unittest.TestCase):
             ledger.write_text("\n".join(records) + "\n")
             self.assertFalse(verify_ledger(ledger)["valid"])
 
+    def test_detector_does_not_flag_its_own_rule_literals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            engine_source = root / "sample_engine.py"
+            engine_source.write_text(
+                "import re\\n"
+                "REVERSE_SHELL = re.compile(\\n"
+                "    rb'(?i)(?:/dev/tcp/|nc\\\\s+-e)'\\n"
+                ")\\n"
+                "RANSOM_TERMS = re.compile(\\n"
+                "    rb'(?i)(your files are encrypted|pay the ransom)'\\n"
+                ")\\n",
+                encoding="utf-8",
+            )
+            ordinary_note = root / "note.txt"
+            ordinary_note.write_text("Your files are encrypted. Pay the ransom.")
+            engine_result = scan_file(engine_source)
+            note_result = scan_file(ordinary_note)
+            self.assertEqual(engine_result["findings"], [])
+            self.assertTrue(any(
+                item["category"] == "ransom_note_content"
+                for item in note_result["findings"]
+            ))
+
     def test_symlink_is_not_scanned(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
