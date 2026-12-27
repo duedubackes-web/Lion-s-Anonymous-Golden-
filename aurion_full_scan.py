@@ -20,14 +20,40 @@ from aurion_endpoint_scan import scan_endpoint
 
 SCHEMA = "aurion.full_scan.v1"
 MAX_FILES = 10000
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".cache"}
+SKIP_DIRS = {
+    ".git", "__pycache__", "node_modules", ".cache",
+    ".ssh", ".gnupg", ".aws", ".azure", ".config",
+    ".mozilla", ".thunderbird", ".pki", ".password-store",
+    "keyrings", "credentials", "Login Data",
+}
 SKIP_MOUNTS = ("/proc", "/sys", "/dev", "/run")
+SENSITIVE_NAMES = {
+    ".bash_history", ".zsh_history", ".python_history", ".lesshst",
+    ".netrc", ".npmrc", ".pypirc", ".git-credentials",
+    "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa",
+    "credentials", "credentials.json", "token", "tokens.json",
+    "secrets.json", "Login Data", "Cookies", "Web Data",
+}
+SENSITIVE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".kdbx"}
 
 
 def discover_files(roots: list[Path], max_files: int = MAX_FILES) -> tuple[list[Path], list[str]]:
     """Walk only operator-selected roots; do not follow symlinks or pseudo filesystems."""
     found: list[Path] = []
     warnings: list[str] = []
+    sensitive_skipped = 0
+
+    def is_sensitive(path: Path) -> bool:
+        nonlocal sensitive_skipped
+        name = path.name
+        lower = name.lower()
+        if name in SENSITIVE_NAMES or path.suffix.lower() in SENSITIVE_SUFFIXES:
+            sensitive_skipped += 1
+            return True
+        if lower == ".env" or lower.startswith(".env.") or lower.endswith(".env"):
+            sensitive_skipped += 1
+            return True
+        return False
     for root in roots:
         try:
             info = root.lstat()
@@ -35,7 +61,8 @@ def discover_files(roots: list[Path], max_files: int = MAX_FILES) -> tuple[list[
                 warnings.append("Raiz simbólica ignorada: " + str(root))
                 continue
             if root.is_file():
-                found.append(root)
+                if not is_sensitive(root):
+                    found.append(root)
                 continue
             if not root.is_dir():
                 warnings.append("Raiz não é arquivo/pasta regular: " + str(root))
@@ -45,6 +72,7 @@ def discover_files(roots: list[Path], max_files: int = MAX_FILES) -> tuple[list[
                 dirs[:] = sorted(
                     d for d in dirs
                     if d not in SKIP_DIRS
+                    and not d.startswith(".")  # hidden app/config stores are excluded by default
                     and not (current_path / d).is_symlink()
                     and not str(current_path / d).startswith(SKIP_MOUNTS)
                 )
@@ -55,6 +83,8 @@ def discover_files(roots: list[Path], max_files: int = MAX_FILES) -> tuple[list[
                     except OSError:
                         continue
                     if stat.S_ISREG(mode) and not stat.S_ISLNK(mode):
+                        if is_sensitive(path):
+                            continue
                         found.append(path)
                         if len(found) >= max_files:
                             warnings.append("Limite de arquivos atingido; varredura parcial.")
@@ -63,6 +93,10 @@ def discover_files(roots: list[Path], max_files: int = MAX_FILES) -> tuple[list[
             warnings.append(f"Raiz inacessível ({type(error).__name__}): {root}")
     # Deduplicate overlapping roots without resolving symlinks.
     unique = {str(path): path for path in found}
+    if sensitive_skipped:
+        warnings.append(
+            f"{sensitive_skipped} arquivo(s) com nome/extensão sensível foram excluídos da análise."
+        )
     return [unique[key] for key in sorted(unique)], warnings
 
 
@@ -79,6 +113,7 @@ def run_full_scan(roots: list[Path], rules_path: str | None = None,
     findings = [
         {"path": item.get("path"), "sha256": item.get("hashes", {}).get("sha256"),
          "risk_score": item.get("risk_score", 0), "risk_label": item.get("risk_label"),
+         "finding_count": len(item.get("findings", [])),
          "findings": item.get("findings", [])}
         for item in results if item.get("findings")
     ]
@@ -109,6 +144,7 @@ def run_full_scan(roots: list[Path], rules_path: str | None = None,
             "A varredura de arquivos é estática, limitada a arquivos de até 32 MiB e no máximo 10.000 arquivos.",
             "Não é proteção em tempo real, não remove malware e não substitui antivírus/EDR com assinaturas atualizadas.",
             "Heurísticas e regras YARA podem gerar falsos positivos; resultados exigem revisão humana.",
+            "Históricos de shell, diretórios ocultos de configuração, cofres de credenciais, perfis de navegador e chaves privadas são excluídos por padrão.",
             "Nenhum arquivo é executado, removido, colocado em quarentena ou modificado."
         ],
         "recommended_action": "review_findings_and_preserve_originals"
