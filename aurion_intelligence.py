@@ -186,7 +186,7 @@ def _is_python_detector_rule_literal(data: bytes, match, filename: str) -> bool:
         tree = ast.parse(source)
     except (UnicodeDecodeError, SyntaxError, ValueError):
         return False
-    line_number = data[:match.start()].count(b"\\n") + 1
+    line_number = data[:match.start()].count(b"\n") + 1
     rule_names = {"PROMPT_INJECTION", "DOWNLOAD_EXEC", "REVERSE_SHELL", "RANSOM_TERMS"}
     for node in ast.walk(tree):
         targets = []
