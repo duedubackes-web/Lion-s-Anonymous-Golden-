@@ -73,13 +73,15 @@ class IntelligenceTests(unittest.TestCase):
             root = Path(directory)
             engine_source = root / "sample_engine.py"
             engine_source.write_text(
-                "import re\\n"
-                "REVERSE_SHELL = re.compile(\\n"
-                "    rb'(?i)(?:/dev/tcp/|nc\\\\s+-e)'\\n"
-                ")\\n"
-                "RANSOM_TERMS = re.compile(\\n"
-                "    rb'(?i)(your files are encrypted|pay the ransom)'\\n"
-                ")\\n",
+                "\\n".join([
+                    "import re",
+                    "REVERSE_SHELL = re.compile(",
+                    "    rb'(?i)(?:/dev/tcp/|nc\\\\s+-e)'",
+                    ")",
+                    "RANSOM_TERMS = re.compile(",
+                    "    rb'(?i)(your files are encrypted|pay the ransom)'",
+                    ")",
+                ]) + "\\n",
                 encoding="utf-8",
             )
             ordinary_note = root / "note.txt"
