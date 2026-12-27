@@ -1,0 +1,250 @@
+"""Lions Sentinel: opt-in, read-only Linux endpoint observation.
+
+This module reads public /proc metadata only. It does not inspect command lines,
+read process memory, execute samples, block traffic, kill processes, or persist
+as a background service. Monitoring is bounded and started only by the operator.
+"""
+from __future__ import annotations
+
+import argparse
+import ipaddress
+import json
+import os
+import socket
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from aurion_intelligence import BehaviorEngine
+
+MAX_PROCESSES = 20000
+MAX_FDS_PER_PROCESS = 4096
+MAX_CONNECTIONS = 50000
+
+
+def _read_text(path: Path, limit: int = 4096) -> str:
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as stream:
+            return stream.read(limit).strip()
+    except (OSError, PermissionError):
+        return ""
+
+
+def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]:
+    processes: dict[int, dict[str, Any]] = {}
+    inaccessible = 0
+    try:
+        entries = list(proc_root.iterdir())
+    except OSError:
+        return processes, 1
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        if len(processes) >= MAX_PROCESSES:
+            break
+        pid = int(entry.name)
+        comm = _read_text(entry / "comm", 256)
+        if not comm:
+            inaccessible += 1
+            continue
+        uid = None
+        for line in _read_text(entry / "status", 8192).splitlines():
+            if line.startswith("Uid:"):
+                try:
+                    uid = int(line.split()[1])
+                except (IndexError, ValueError):
+                    pass
+                break
+        try:
+            executable = os.readlink(entry / "exe")
+            executable_path = executable.removesuffix(" (deleted)")
+        except OSError:
+            executable_path = ""
+        processes[pid] = {
+            "pid": pid,
+            "name": comm[:128],
+            "uid": uid,
+            "executable": Path(executable_path).name if executable_path else None,
+            "_executable_path": executable_path,
+        }
+    return processes, inaccessible
+
+
+def _decode_address(raw: str, ipv6: bool) -> str:
+    packed = bytes.fromhex(raw)
+    if ipv6:
+        packed = b"".join(packed[index:index + 4][::-1] for index in range(0, 16, 4))
+        return str(ipaddress.IPv6Address(packed))
+    return socket.inet_ntop(socket.AF_INET, packed[::-1])
+
+
+def _read_tcp_table(path: Path, ipv6: bool = False) -> list[dict[str, Any]]:
+    try:
+        lines = path.read_text(encoding="ascii", errors="replace").splitlines()[1:]
+    except OSError:
+        return []
+    rows = []
+    for line in lines[:MAX_CONNECTIONS]:
+        fields = line.split()
+        if len(fields) < 10:
+            continue
+        try:
+            local_ip, local_port = fields[1].split(":")
+            remote_ip, remote_port = fields[2].split(":")
+            rows.append({
+                "protocol": "tcp6" if ipv6 else "tcp",
+                "local_address": _decode_address(local_ip, ipv6),
+                "local_port": int(local_port, 16),
+                "remote_address": _decode_address(remote_ip, ipv6),
+                "remote_port": int(remote_port, 16),
+                "state": fields[3],
+                "inode": fields[9],
+            })
+        except (ValueError, OSError):
+            continue
+    return rows
+
+
+def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tuple[dict[str, int], int]:
+    owners: dict[str, int] = {}
+    inaccessible = 0
+    for pid in processes:
+        fd_dir = proc_root / str(pid) / "fd"
+        try:
+            descriptors = list(fd_dir.iterdir())[:MAX_FDS_PER_PROCESS]
+        except OSError:
+            inaccessible += 1
+            continue
+        for descriptor in descriptors:
+            try:
+                target = os.readlink(descriptor)
+            except OSError:
+                continue
+            if target.startswith("socket:[") and target.endswith("]"):
+                owners.setdefault(target[8:-1], pid)
+    return owners, inaccessible
+
+
+def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
+    root = Path(proc_root)
+    processes, process_denied = _process_inventory(root)
+    owners, fd_denied = _socket_owners(root, processes)
+    connections = _read_tcp_table(root / "net" / "tcp")
+    connections += _read_tcp_table(root / "net" / "tcp6", ipv6=True)
+    for item in connections:
+        pid = owners.get(item["inode"])
+        process = processes.get(pid) if pid is not None else None
+        item["pid"] = pid
+        item["process"] = process["name"] if process else None
+        item["uid"] = process["uid"] if process else None
+        item.pop("inode", None)
+    return {
+        "captured_at_utc": datetime.now(timezone.utc).isoformat(),
+        "process_count": len(processes),
+        "tcp_connection_count": len(connections),
+        "connections": connections,
+        "warnings": [
+            warning for warning, condition in (
+                ("Parte dos processos não pôde ser lida por permissões ou encerramento durante a coleta.", process_denied),
+                ("Parte dos descritores de arquivo não pôde ser lida; alguns sockets podem não ter proprietário identificado.", fd_denied),
+            ) if condition
+        ],
+        "_processes": processes,
+    }
+
+
+def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
+                 interval_seconds: float = 2.0) -> dict[str, Any]:
+    if not isinstance(watch_seconds, int) or isinstance(watch_seconds, bool) or not 0 <= watch_seconds <= 3600:
+        raise ValueError("watch_seconds deve estar entre 0 e 3600")
+    if not isinstance(interval_seconds, (int, float)) or not 0.5 <= interval_seconds <= 60:
+        raise ValueError("interval_seconds deve estar entre 0.5 e 60")
+    engine = BehaviorEngine(window_seconds=max(60, watch_seconds + 5))
+    first = collect_snapshot(proc_root)
+    previous_processes = first.pop("_processes")
+    previous_connections = set()
+    alerts = []
+    samples = [first]
+
+    def observe(snapshot: dict[str, Any], baseline: bool = False) -> None:
+        current = snapshot.pop("_processes")
+        for pid, process in current.items():
+            if not baseline and pid not in previous_processes:
+                event = engine.ingest({
+                    "type": "process_start",
+                    "process_name": process["name"],
+                    "path": process["_executable_path"],
+                })
+                if event["signals"]:
+                    alerts.append({"pid": pid, **event})
+        for connection in snapshot["connections"]:
+            key = (connection["protocol"], connection["local_address"], connection["local_port"],
+                   connection["remote_address"], connection["remote_port"], connection["pid"])
+            if key in previous_connections:
+                continue
+            if connection["pid"] is not None:
+                event = engine.ingest({
+                    "type": "network_connect",
+                    "process_name": connection["process"] or "",
+                    "destination": f'{connection["remote_address"]}:{connection["remote_port"]}',
+                })
+                if event["signals"]:
+                    alerts.append({"pid": connection["pid"], **event})
+            previous_connections.add(key)
+        previous_processes.clear()
+        previous_processes.update(current)
+
+    observe(first, baseline=True)
+    started = time.monotonic()
+    while watch_seconds and time.monotonic() - started < watch_seconds:
+        remaining = watch_seconds - (time.monotonic() - started)
+        time.sleep(min(interval_seconds, max(0, remaining)))
+        sample = collect_snapshot(proc_root)
+        observe(sample)
+        sample.pop("_processes", None)
+        samples.append(sample)
+    return {
+        "schema": "lions.sentinel.report.v1",
+        "mode": "bounded_read_only_watch" if watch_seconds else "read_only_snapshot",
+        "watch_seconds_requested": watch_seconds,
+        "samples": samples,
+        "alerts": alerts,
+        "summary": {
+            "samples": len(samples),
+            "processes_last_sample": samples[-1]["process_count"],
+            "tcp_connections_last_sample": samples[-1]["tcp_connection_count"],
+            "alerts": len(alerts),
+        },
+        "limitations": [
+            "Somente metadados expostos pelo /proc; permissões podem ocultar processos e sockets.",
+            "Amostragem pode não observar conexões muito breves entre intervalos.",
+            "Conexão de shell é um sinal para revisão, não prova de invasão.",
+            "Nenhum bloqueio, encerramento, quarentena ou alteração do sistema é executado.",
+            "Não é serviço persistente: encerra ao concluir o período ou ao interromper o comando.",
+        ],
+    }
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Lions Sentinel - observação defensiva Linux, somente leitura")
+    parser.add_argument("--watch-seconds", type=int, default=0,
+                        help="Duração opcional da observação (0 a 3600; padrão: captura única).")
+    parser.add_argument("--interval", type=float, default=2.0,
+                        help="Intervalo entre amostras em segundos (0.5 a 60).")
+    parser.add_argument("--output", type=Path, default=Path.home() / "lions-sentinel-report.json")
+    args = parser.parse_args(argv)
+    try:
+        report = run_sentinel(watch_seconds=args.watch_seconds, interval_seconds=args.interval)
+        with args.output.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+    except (OSError, ValueError) as error:
+        parser.exit(2, f"Falha no Sentinel: {type(error).__name__}: {error}\n")
+    print(json.dumps(report["summary"], ensure_ascii=False))
+    print(f"Relatório local: {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
