@@ -162,7 +162,7 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
         raise ValueError("interval_seconds deve estar entre 0.5 e 60")
     engine = BehaviorEngine(window_seconds=max(60, watch_seconds + 5))
     first = collect_snapshot(proc_root)
-    previous_processes = first.pop("_processes")
+    previous_processes: dict[int, dict[str, Any]] = {}
     previous_connections = set()
     alerts = []
     samples = [first]
