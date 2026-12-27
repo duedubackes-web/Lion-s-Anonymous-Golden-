@@ -1,0 +1,44 @@
+# Lions Sentinel — Linux endpoint observer
+
+Lions Sentinel is an opt-in, local, read-only observer for Linux systems that expose `/proc` (including Endless OS).
+
+## What it does
+
+- Takes a one-time snapshot of process metadata (`pid`, process name, UID and executable basename).
+- Reads TCP and TCP6 socket tables and attempts to associate socket inodes with process IDs through `/proc/<pid>/fd`.
+- Optionally samples the endpoint for a bounded period and reports newly seen processes and TCP connections.
+- Uses the existing `BehaviorEngine` only to correlate normalized metadata and emit review alerts such as a shell-associated network connection.
+
+## What it does not do
+
+- Does not read process command lines or raw process memory.
+- Does not inspect packet payloads, decrypt traffic, or intercept communications.
+- Does not kill processes, block connections, modify firewall rules, delete or quarantine files, install packages, request root access, or create a daemon.
+- Does not prove that a process or connection is malicious. Alerts are heuristic and require human review.
+
+## Run on Endless OS
+
+From the cloned repository:
+
+```bash
+python3 aurion_sentinel.py --output "$HOME/lions-sentinel-report.json"
+```
+
+For a bounded observation lasting two minutes, sampling every two seconds:
+
+```bash
+python3 aurion_sentinel.py --watch-seconds 120 --interval 2 \
+  --output "$HOME/lions-sentinel-watch.json"
+```
+
+The output file is created only if it does not already exist. Choose a different output name for each run. No `sudo` is required; restricted `/proc` entries may be omitted and reported as collection limitations.
+
+## Reading the report
+
+- `summary.tcp_connections_last_sample`: TCP sockets visible in the last sample.
+- `summary.alerts`: heuristic signals that need review.
+- `samples`: timestamped process and connection counts plus visible TCP metadata.
+- `warnings`: partial collection caused by process exit races or permissions.
+- `limitations`: sampling gaps and the read-only scope.
+
+An empty alert list means only that no configured heuristic fired during the observation window. It is not a guarantee that the endpoint is clean.
