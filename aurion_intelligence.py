@@ -6,6 +6,7 @@ trusted rules file is explicitly supplied. No scanned file is executed.
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures
 import getpass
 import hashlib
@@ -171,6 +172,34 @@ def _load_yara(rules_path: str | None):
         return None, f"Não foi possível carregar o conjunto YARA: {type(error).__name__}"
 
 
+def _is_python_detector_rule_literal(data: bytes, match, filename: str) -> bool:
+    """Avoid flagging a detector's own regex literal as a threat sample.
+
+    This suppression applies only when the matched bytes fall inside an AST
+    assignment to one of this engine's named detector-rule constants. It does
+    not suppress matching text in ordinary documents, scripts, or binaries.
+    """
+    if not filename.lower().endswith(".py"):
+        return False
+    try:
+        source = data.decode("utf-8")
+        tree = ast.parse(source)
+    except (UnicodeDecodeError, SyntaxError, ValueError):
+        return False
+    line_number = data[:match.start()].count(b"\\n") + 1
+    rule_names = {"PROMPT_INJECTION", "DOWNLOAD_EXEC", "REVERSE_SHELL", "RANSOM_TERMS"}
+    for node in ast.walk(tree):
+        targets = []
+        if isinstance(node, ast.Assign):
+            targets = [target.id for target in node.targets if isinstance(target, ast.Name)]
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [node.target.id]
+        if rule_names.intersection(targets):
+            if getattr(node, "lineno", 0) <= line_number <= getattr(node, "end_lineno", 0):
+                return True
+    return False
+
+
 def _heuristics(data: bytes, filename: str) -> list[dict[str, Any]]:
     findings = []
     checks = [
@@ -184,7 +213,7 @@ def _heuristics(data: bytes, filename: str) -> list[dict[str, Any]]:
          "Texto compatível com tentativa de manipular instruções de agente de IA", 12),
     ]
     for category, match, explanation, score in checks:
-        if match:
+        if match and not _is_python_detector_rule_literal(data, match, filename):
             findings.append({"category": category, "severity": "medium",
                              "score": score, "explanation": explanation,
                              "confidence": "heuristic"})
