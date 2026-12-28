@@ -151,6 +151,7 @@ def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tup
 
 
 def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
+                          process_name: str, path: str = "",
                           process_start_ticks: int | None = None,
                           remote_address: str = "", remote_port: int | None = None) -> dict[str, Any]:
     """Convert one BehaviorEngine observation into a local QIC event."""
