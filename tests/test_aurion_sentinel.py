@@ -2,12 +2,30 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aurion_sentinel import _decode_address, _normalized_qic_event, _read_tcp_table, run_sentinel
+from aurion_sentinel import (_decode_address, _is_new_process_instance,
+                             _normalized_qic_event, _read_process_start_ticks,
+                             _read_tcp_table, run_sentinel)
 
 
 class SentinelTests(unittest.TestCase):
     def test_decode_ipv4_proc_address(self):
         self.assertEqual(_decode_address("0100007F", False), "127.0.0.1")
+
+    def test_process_start_ticks_handle_parentheses_in_comm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            entry = Path(directory) / "123"
+            entry.mkdir()
+            fields = ["S"] + ["0"] * 18 + ["9876"]
+            (entry / "stat").write_text("123 (name ) with parens) " + " ".join(fields))
+            self.assertEqual(_read_process_start_ticks(entry), 9876)
+
+    def test_pid_reuse_is_detected_when_start_ticks_change(self):
+        old = {"start_time_ticks": 100, "name": "python"}
+        same = {"start_time_ticks": 100, "name": "python"}
+        reused = {"start_time_ticks": 200, "name": "python"}
+        self.assertFalse(_is_new_process_instance(old, same))
+        self.assertTrue(_is_new_process_instance(old, reused))
+        self.assertTrue(_is_new_process_instance(None, same))
 
     def test_tcp_table_parser(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -44,10 +62,11 @@ class SentinelTests(unittest.TestCase):
         }
         normalized = _normalized_qic_event(
             event, asset="host-test", pid=321, process_name="bash",
-            remote_address="203.0.113.10", remote_port=443,
+            process_start_ticks=123456, remote_address="203.0.113.10", remote_port=443,
         )
         self.assertEqual(normalized["asset"], "host-test")
         self.assertEqual(normalized["pid"], 321)
+        self.assertEqual(normalized["process_start_ticks"], 123456)
         self.assertEqual(normalized["findings"][0]["category"], "shell_network_connection")
         self.assertEqual(normalized["remote_ip"], "203.0.113.10")
         self.assertEqual(normalized["source"], "lions_sentinel")
