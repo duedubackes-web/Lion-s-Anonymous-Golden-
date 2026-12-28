@@ -35,6 +35,10 @@ WEIGHTS = {
     "unexpected_network_listener": 1.2,
     "process_parent_anomaly": 0.8,
     "upstream_high_risk": 1.2,
+    "execution_from_temporary_path": 1.3,
+    "shell_network_connection": 1.8,
+    "web_service_spawned_shell": 2.6,
+    "correlated_temp_execution_and_network": 2.8,
 }
 LINK_FIELDS = ("sha256", "pid", "ppid", "path", "process_name", "remote_ip", "domain")
 
