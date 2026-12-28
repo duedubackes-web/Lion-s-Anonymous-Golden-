@@ -51,6 +51,28 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_jsonl(path)
 
+    def test_entropy_alone_is_weak_and_not_a_malware_verdict(self):
+        events = [{
+            "asset": "host-b",
+            "timestamp": 1800,
+            "findings": [{"category": "high_entropy_section",
+                          "description": "Packed or compressed section"}],
+        }]
+        cluster = correlate(events)["clusters"][0]
+        self.assertEqual(cluster["risk_label"], "informational")
+        self.assertIn("high_entropy_section", cluster["signal_classes"])
+        self.assertIn("não é confirmação", cluster["interpretation"])
+
+    def test_yara_signature_is_preserved_as_evidence(self):
+        events = [{
+            "asset": "host-c",
+            "timestamp": 1900,
+            "findings": [{"category": "yara_match", "description": "Test signature"}],
+        }]
+        cluster = correlate(events)["clusters"][0]
+        self.assertIn("yara_match", cluster["signal_classes"])
+        self.assertEqual(cluster["confidence"], "limited")
+
 
 if __name__ == "__main__":
     unittest.main()
