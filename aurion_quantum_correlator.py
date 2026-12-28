@@ -30,9 +30,11 @@ WEIGHTS = {
     "ransom_note_content": 2.7,
     "prompt_injection_text": 1.0,
     "yara_match": 2.0,
+    "high_entropy_section": 0.35,
     "suspicious_autostart": 1.8,
     "unexpected_network_listener": 1.2,
     "process_parent_anomaly": 0.8,
+    "upstream_high_risk": 1.2,
 }
 LINK_FIELDS = ("sha256", "pid", "ppid", "path", "process_name", "remote_ip", "domain")
 
