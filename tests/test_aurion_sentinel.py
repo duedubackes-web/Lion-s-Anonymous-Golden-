@@ -56,8 +56,8 @@ class SentinelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "net").mkdir()
-            (root / "net" / "tcp").write_text("header\\n")
-            (root / "net" / "tcp6").write_text("header\\n")
+            (root / "net" / "tcp").write_text("header\n")
+            (root / "net" / "tcp6").write_text("header\n")
             (root / "self").mkdir()
             report = run_sentinel(proc_root=root)
             self.assertEqual(report["qic_correlation"]["schema"], "aurion.qic.report.v1")
