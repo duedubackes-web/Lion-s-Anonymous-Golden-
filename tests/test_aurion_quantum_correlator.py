@@ -38,6 +38,16 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
         report = correlate(events, window_seconds=60)
         self.assertEqual(len(report["clusters"]), 2)
 
+    def test_events_without_timestamps_are_not_temporally_correlated(self):
+        events = [
+            {"asset": "host-a", "findings": [{"category": "reverse_shell_pattern"}]},
+            {"asset": "host-a", "findings": [{"category": "download_then_execute"}]},
+        ]
+        report = correlate(events)
+        self.assertEqual(len(report["clusters"]), 2)
+        self.assertTrue(all(cluster["event_count"] == 1 for cluster in report["clusters"]))
+        self.assertTrue(all(cluster["confidence"] == "limited" for cluster in report["clusters"]))
+
     def test_rejects_invalid_window(self):
         with self.assertRaises(ValueError):
             correlate([], 0)
