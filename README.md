@@ -545,3 +545,15 @@ python3 aurion_agent_behavior_watch.py ./case/gateway-audit.jsonl --output ./cas
 
 Painel local: `web/aurion-agent-behavior-watchtower.html`.
 Documentação: [docs/AURION-AGENT-BEHAVIOR-WATCHTOWER.md](docs/AURION-AGENT-BEHAVIOR-WATCHTOWER.md).
+
+## AURION Quantum-Inspired Correlator (QIC)
+
+O QIC correlaciona eventos JSONL do AURION por ativo e janela temporal, combina classes independentes de evidência e gera um relatório explicável. A inspiração é probabilística/relacional; não utiliza hardware quântico e suas pontuações são prioridades heurísticas, não probabilidades de infecção.
+
+```sh
+python3 aurion_quantum_correlator.py aurion-events.jsonl
+python3 aurion_quantum_correlator.py aurion-events.jsonl --window 600 --output qic-report.json
+python3 -m unittest discover -s tests -p 'test_aurion_quantum_correlator.py' -v
+```
+
+O módulo é somente leitura. Entropia elevada é tratada como sinal fraco, pois compressão e criptografia também produzem alta entropia. O QIC não encerra processos nem bloqueia conexões. Consulte [docs/AURION-QUANTUM-INSPIRED-CORRELATOR.md](docs/AURION-QUANTUM-INSPIRED-CORRELATOR.md).
