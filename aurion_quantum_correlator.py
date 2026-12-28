@@ -125,7 +125,7 @@ def correlate(events: Iterable[dict[str, Any]], window_seconds: int = 300) -> di
     rows = []
     for index, event in enumerate(events):
         if index >= MAX_EVENTS:
-            break
+            raise ValueError(f"Entrada excede o limite de {MAX_EVENTS} eventos.")
         if not isinstance(event, dict):
             continue
         rows.append((event, _timestamp(event), _signals(event), _entity_tokens(event)))
@@ -208,7 +208,7 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     with path.open("r", encoding="utf-8") as stream:
         for line_number, line in enumerate(stream, 1):
             if len(result) >= MAX_EVENTS:
-                break
+                raise ValueError(f"Arquivo excede o limite de {MAX_EVENTS} eventos.")
             if not line.strip():
                 continue
             try:
