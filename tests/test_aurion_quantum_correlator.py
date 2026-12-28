@@ -65,7 +65,7 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
             path = Path(directory) / "events.jsonl"
             path.write_text(
                 json.dumps({"type": "one"}) + "\n" +
-                json.dumps({"type": "two"}) + "\\n",
+                json.dumps({"type": "two"}) + "\n",
                 encoding="utf-8",
             )
             with patch("aurion_quantum_correlator.MAX_EVENTS", 1):
