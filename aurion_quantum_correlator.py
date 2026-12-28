@@ -147,9 +147,11 @@ def correlate(events: Iterable[dict[str, Any]], window_seconds: int = 300) -> di
                 groups.append([idx])
                 continue
             first_ts = rows[groups[-1][0]][1]
-            if ts is not None and first_ts is not None and ts - first_ts <= window_seconds:
-                groups[-1].append(idx)
-            elif ts is None and first_ts is None:
+            # Missing or invalid timestamps cannot establish temporal proximity.
+            # Keep each such event isolated instead of falsely correlating it.
+            if ts is None or first_ts is None:
+                groups.append([idx])
+            elif ts - first_ts <= window_seconds:
                 groups[-1].append(idx)
             else:
                 groups.append([idx])
