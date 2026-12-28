@@ -64,7 +64,7 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "events.jsonl"
             path.write_text(
-                json.dumps({"type": "one"}) + "\\n" +
+                json.dumps({"type": "one"}) + "\n" +
                 json.dumps({"type": "two"}) + "\\n",
                 encoding="utf-8",
             )
