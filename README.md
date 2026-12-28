@@ -557,3 +557,13 @@ python3 -m unittest discover -s tests -p 'test_aurion_quantum_correlator.py' -v
 ```
 
 O módulo é somente leitura. Entropia elevada é tratada como sinal fraco, pois compressão e criptografia também produzem alta entropia. O QIC não encerra processos nem bloqueia conexões. Consulte [docs/AURION-QUANTUM-INSPIRED-CORRELATOR.md](docs/AURION-QUANTUM-INSPIRED-CORRELATOR.md).
+
+
+## Lions Sentinel + QIC — correlação integrada no endpoint
+
+O Sentinel converte observações locais de novos processos e conexões TCP em eventos estruturados e executa o QIC localmente. O relatório inclui `events` e `qic_correlation`; nada é transmitido para a nuvem. Consulte [docs/LIONS-SENTINEL.md](docs/LIONS-SENTINEL.md).
+
+```sh
+python3 aurion_sentinel.py --watch-seconds 120 --interval 2 --output "$HOME/lions-sentinel-watch.json"
+python3 -m unittest discover -s tests -p 'test_aurion_sentinel.py' -v
+```
