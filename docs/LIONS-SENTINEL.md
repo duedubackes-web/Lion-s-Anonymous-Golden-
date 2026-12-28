@@ -42,3 +42,15 @@ The output file is created only if it does not already exist. Choose a different
 - `limitations`: sampling gaps and the read-only scope.
 
 An empty alert list means only that no configured heuristic fired during the observation window. It is not a guarantee that the endpoint is clean.
+
+
+## QIC bridge (integrated)
+
+Cada novo processo/conexão observado após a amostra-base é normalizado como evento local e incluído em `events`. O Sentinel executa o correlacionador QIC em memória e incorpora o resultado em `qic_correlation`; as classes comportamentais do `BehaviorEngine` são preservadas como `findings` explicáveis. Nenhum evento é enviado para fora do computador. O relatório pode conter nomes de processos, caminhos e endereços IP locais/remotos; proteja o arquivo e compartilhe-o somente após revisão.
+
+Para executar os testes de integração:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_aurion_sentinel.py' -v
+python3 -m unittest discover -s tests -p 'test_aurion_quantum_correlator.py' -v
+```
