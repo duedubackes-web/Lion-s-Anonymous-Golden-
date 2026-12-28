@@ -85,6 +85,21 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_jsonl(path)
 
+    def test_sentinel_behavior_signals_are_scored(self):
+        events = [{
+            "asset": "host-sentinel",
+            "timestamp_utc": "2026-12-28T12:00:00Z",
+            "type": "network_connect",
+            "pid": 123,
+            "process_name": "bash",
+            "findings": [{"category": "shell_network_connection",
+                          "description": "Shell associado a conexão TCP"}],
+        }]
+        cluster = correlate(events)["clusters"][0]
+        self.assertIn("shell_network_connection", cluster["signal_classes"])
+        self.assertGreater(cluster["risk_score"], 0)
+        self.assertEqual(cluster["confidence"], "limited")
+
     def test_entropy_alone_is_weak_and_not_a_malware_verdict(self):
         events = [{
             "asset": "host-b",
