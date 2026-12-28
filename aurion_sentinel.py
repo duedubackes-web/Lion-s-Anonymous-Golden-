@@ -10,6 +10,7 @@ import argparse
 import ipaddress
 import json
 import os
+import platform
 import socket
 import time
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from aurion_intelligence import BehaviorEngine
+from aurion_quantum_correlator import correlate
 
 MAX_PROCESSES = 20000
 MAX_FDS_PER_PROCESS = 4096
@@ -126,6 +128,35 @@ def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tup
     return owners, inaccessible
 
 
+def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
+                          process_name: str, path: str = "",
+                          remote_address: str = "", remote_port: int | None = None) -> dict[str, Any]:
+    """Convert one BehaviorEngine observation into a local QIC event."""
+    timestamp = event.get("timestamp")
+    findings = [
+        {"category": item.get("category", ""),
+         "description": item.get("explanation", "")}
+        for item in event.get("signals", [])
+        if isinstance(item, dict) and item.get("category")
+    ]
+    record = {
+        "asset": asset or "unknown",
+        "hostname": asset or "unknown",
+        "timestamp_utc": timestamp,
+        "type": event.get("event_type", "endpoint_observation"),
+        "pid": pid,
+        "process_name": process_name[:128],
+        "path": path[:512],
+        "findings": findings,
+        "source": "lions_sentinel",
+    }
+    if remote_address:
+        record["remote_ip"] = remote_address
+    if isinstance(remote_port, int):
+        record["remote_port"] = remote_port
+    return record
+
+
 def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
     root = Path(proc_root)
     processes, process_denied = _process_inventory(root)
@@ -165,6 +196,8 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
     previous_processes: dict[int, dict[str, Any]] = {}
     previous_connections = set()
     alerts = []
+    events: list[dict[str, Any]] = []
+    asset = platform.node() or "unknown"
     samples = [first]
 
     def observe(snapshot: dict[str, Any], baseline: bool = False) -> None:
@@ -176,6 +209,10 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                     "process_name": process["name"],
                     "path": process["_executable_path"],
                 })
+                events.append(_normalized_qic_event(
+                    event, asset=asset, pid=pid, process_name=process["name"],
+                    path=process["_executable_path"],
+                ))
                 if event["signals"]:
                     alerts.append({"pid": pid, **event})
         current_connections = set()
@@ -191,6 +228,12 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                     "process_name": connection["process"] or "",
                     "destination": f'{connection["remote_address"]}:{connection["remote_port"]}',
                 })
+                events.append(_normalized_qic_event(
+                    event, asset=asset, pid=connection["pid"],
+                    process_name=connection["process"] or "",
+                    remote_address=connection["remote_address"],
+                    remote_port=connection["remote_port"],
+                ))
                 if event["signals"]:
                     alerts.append({"pid": connection["pid"], **event})
         previous_connections.clear()
@@ -207,12 +250,15 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
         observe(sample)
         sample.pop("_processes", None)
         samples.append(sample)
+    qic_report = correlate(events)
     return {
         "schema": "lions.sentinel.report.v1",
         "mode": "bounded_read_only_watch" if watch_seconds else "read_only_snapshot",
         "watch_seconds_requested": watch_seconds,
         "samples": samples,
         "alerts": alerts,
+        "events": events,
+        "qic_correlation": qic_report,
         "summary": {
             "samples": len(samples),
             "processes_last_sample": samples[-1]["process_count"],
