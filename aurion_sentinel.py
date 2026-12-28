@@ -33,6 +33,27 @@ def _read_text(path: Path, limit: int = 4096) -> str:
         return ""
 
 
+def _read_process_start_ticks(proc_entry: Path) -> int | None:
+    """Read Linux /proc/<pid>/stat field 22 without splitting comm incorrectly."""
+    raw = _read_text(proc_entry / "stat", 8192)
+    closing = raw.rfind(")")
+    if closing < 0:
+        return None
+    fields = raw[closing + 1:].split()
+    try:
+        return int(fields[19])  # fields start at proc stat field 3 (state)
+    except (IndexError, ValueError):
+        return None
+
+
+def _is_new_process_instance(previous: dict[str, Any] | None,
+                             current: dict[str, Any]) -> bool:
+    if previous is None:
+        return True
+    old_ticks, new_ticks = previous.get("start_time_ticks"), current.get("start_time_ticks")
+    return old_ticks is not None and new_ticks is not None and old_ticks != new_ticks
+
+
 def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]:
     processes: dict[int, dict[str, Any]] = {}
     inaccessible = 0
@@ -67,6 +88,7 @@ def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]
             "pid": pid,
             "name": comm[:128],
             "uid": uid,
+            "start_time_ticks": _read_process_start_ticks(entry),
             "executable": Path(executable_path).name if executable_path else None,
             "_executable_path": executable_path,
         }
@@ -129,7 +151,7 @@ def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tup
 
 
 def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
-                          process_name: str, path: str = "",
+                          process_start_ticks: int | None = None,
                           remote_address: str = "", remote_port: int | None = None) -> dict[str, Any]:
     """Convert one BehaviorEngine observation into a local QIC event."""
     timestamp = event.get("timestamp")
@@ -145,6 +167,7 @@ def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
         "timestamp_utc": timestamp,
         "type": event.get("event_type", "endpoint_observation"),
         "pid": pid,
+        "process_start_ticks": process_start_ticks,
         "process_name": process_name[:128],
         "path": path[:512],
         "findings": findings,
@@ -203,7 +226,7 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
     def observe(snapshot: dict[str, Any], baseline: bool = False) -> None:
         current = snapshot.pop("_processes")
         for pid, process in current.items():
-            if not baseline and pid not in previous_processes:
+            if not baseline and _is_new_process_instance(previous_processes.get(pid), process):
                 event = engine.ingest({
                     "type": "process_start",
                     "process_name": process["name"],
@@ -212,6 +235,7 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                 events.append(_normalized_qic_event(
                     event, asset=asset, pid=pid, process_name=process["name"],
                     path=process["_executable_path"],
+                    process_start_ticks=process["start_time_ticks"],
                 ))
                 if event["signals"]:
                     alerts.append({"pid": pid, **event})
@@ -231,6 +255,7 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                 events.append(_normalized_qic_event(
                     event, asset=asset, pid=connection["pid"],
                     process_name=connection["process"] or "",
+                    process_start_ticks=(processes.get(connection["pid"]) or {}).get("start_time_ticks"),
                     remote_address=connection["remote_address"],
                     remote_port=connection["remote_port"],
                 ))
