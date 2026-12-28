@@ -255,7 +255,7 @@ def run_sentinel(*, proc_root: str | Path = "/proc", watch_seconds: int = 0,
                 events.append(_normalized_qic_event(
                     event, asset=asset, pid=connection["pid"],
                     process_name=connection["process"] or "",
-                    process_start_ticks=(processes.get(connection["pid"]) or {}).get("start_time_ticks"),
+                    process_start_ticks=(current.get(connection["pid"]) or {}).get("start_time_ticks"),
                     remote_address=connection["remote_address"],
                     remote_port=connection["remote_port"],
                 ))
