@@ -567,3 +567,8 @@ O Sentinel converte observações locais de novos processos e conexões TCP em e
 python3 aurion_sentinel.py --watch-seconds 120 --interval 2 --output "$HOME/lions-sentinel-watch.json"
 python3 -m unittest discover -s tests -p 'test_aurion_sentinel.py' -v
 ```
+
+
+### Sentinel: identidade de processo
+
+A observação local agora registra também o tempo de início do processo obtido de `/proc/<pid>/stat`, permitindo distinguir reutilização de PID durante uma janela de monitoramento.

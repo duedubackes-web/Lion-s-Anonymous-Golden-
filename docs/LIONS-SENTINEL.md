@@ -54,3 +54,8 @@ Para executar os testes de integração:
 python3 -m unittest discover -s tests -p 'test_aurion_sentinel.py' -v
 python3 -m unittest discover -s tests -p 'test_aurion_quantum_correlator.py' -v
 ```
+
+
+## Identidade de processo e reutilização de PID
+
+O inventário agora lê o campo `starttime` de `/proc/<pid>/stat` (campo 22) e o inclui nos eventos estruturados. Se o kernel reutilizar um PID durante a janela de observação, o Sentinel reconhece a nova instância quando ambos os valores de início estão disponíveis. Isso reduz confusões entre processos diferentes com o mesmo PID; quando o dado não está acessível, o Sentinel evita afirmar que houve reutilização.
