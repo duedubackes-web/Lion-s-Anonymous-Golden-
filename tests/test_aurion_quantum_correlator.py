@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from aurion_quantum_correlator import correlate, load_jsonl
@@ -47,6 +48,29 @@ class QuantumInspiredCorrelatorTests(unittest.TestCase):
         self.assertEqual(len(report["clusters"]), 2)
         self.assertTrue(all(cluster["event_count"] == 1 for cluster in report["clusters"]))
         self.assertTrue(all(cluster["confidence"] == "limited" for cluster in report["clusters"]))
+
+    def test_refuses_to_silently_truncate_event_iterables(self):
+        events = [
+            {"asset": "host-a", "timestamp": 1,
+             "findings": [{"category": "reverse_shell_pattern"}]},
+            {"asset": "host-a", "timestamp": 2,
+             "findings": [{"category": "download_then_execute"}]},
+        ]
+        with patch("aurion_quantum_correlator.MAX_EVENTS", 1):
+            with self.assertRaisesRegex(ValueError, "limite de 1 eventos"):
+                correlate(events)
+
+    def test_jsonl_loader_refuses_to_silently_truncate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.jsonl"
+            path.write_text(
+                json.dumps({"type": "one"}) + "\\n" +
+                json.dumps({"type": "two"}) + "\\n",
+                encoding="utf-8",
+            )
+            with patch("aurion_quantum_correlator.MAX_EVENTS", 1):
+                with self.assertRaisesRegex(ValueError, "limite de 1 eventos"):
+                    load_jsonl(path)
 
     def test_rejects_invalid_window(self):
         with self.assertRaises(ValueError):
