@@ -105,7 +105,7 @@ def _score(signals: list[dict[str, Any]], linked_events: int) -> tuple[int, str,
     correlation_bonus = min(1.5, max(0, linked_events - 1) * 0.35)
     raw = evidence + correlation_bonus + max(0, diversity - 1) * 0.25
     score = min(100, round(100 * (1 - math.exp(-raw / 5.0))))
-    if score >= 70:
+    if score >= 65:
         label = "high"
     elif score >= 40:
         label = "medium"
