@@ -65,3 +65,7 @@ O inventário agora lê o campo `starttime` de `/proc/<pid>/stat` (campo 22) e o
 Cada amostra inclui `collection_metrics`, com a quantidade de entradas de processo examinadas e processos coletados, falhas de leitura por permissões/encerramento e indicação explícita quando o limite de processos ou de descritores por processo foi atingido. Quando um limite é atingido, a amostra recebe um aviso de cobertura parcial. Isso evita interpretar uma coleta limitada como inventário completo.
 
 A enumeração de processos e descritores é limitada durante a iteração, evitando materializar listas potencialmente grandes antes de aplicar os limites. Os limites atuais são controles de segurança e previsibilidade, não metas de cobertura total.
+
+## Limite global de leitura das tabelas TCP
+
+A leitura de `/proc/net/tcp` e `/proc/net/tcp6` é feita em fluxo, com orçamento global de até `MAX_CONNECTIONS` registros examinados por amostra. O relatório informa `tcp_entries_examined`, `tcp_table_files_inaccessible` e `tcp_limit_reached` em `collection_metrics`. Quando o orçamento é alcançado, a amostra recebe um aviso de cobertura parcial. Linhas inválidas também consomem o orçamento, evitando que entradas malformadas provoquem leitura ilimitada.
