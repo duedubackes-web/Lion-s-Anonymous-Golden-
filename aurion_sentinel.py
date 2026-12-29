@@ -213,7 +213,7 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
     tcp_rows, tcp_limit, tcp_denied, tcp_examined = _read_tcp_table_result(
         root / "net" / "tcp", max_rows=MAX_CONNECTIONS
     )
-    remaining = max(0, MAX_CONNECTIONS - len(tcp_rows))
+    remaining = max(0, MAX_CONNECTIONS - tcp_examined)
     tcp6_rows, tcp6_limit, tcp6_denied, tcp6_examined = _read_tcp_table_result(
         root / "net" / "tcp6", ipv6=True, max_rows=remaining
     )
