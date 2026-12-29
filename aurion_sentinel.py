@@ -108,30 +108,46 @@ def _decode_address(raw: str, ipv6: bool) -> str:
     return socket.inet_ntop(socket.AF_INET, packed[::-1])
 
 
-def _read_tcp_table(path: Path, ipv6: bool = False) -> list[dict[str, Any]]:
+def _read_tcp_table_result(path: Path, ipv6: bool = False,
+                          max_rows: int = MAX_CONNECTIONS) -> tuple[list[dict[str, Any]], bool, bool, int]:
+    """Read at most max_rows TCP records and report truncation/read failures."""
+    rows: list[dict[str, Any]] = []
+    limit_reached = False
+    inaccessible = False
+    examined = 0
     try:
-        lines = path.read_text(encoding="ascii", errors="replace").splitlines()[1:]
+        with path.open("r", encoding="ascii", errors="replace") as stream:
+            next(stream, None)  # header
+            for line in stream:
+                if examined >= max_rows:
+                    limit_reached = True
+                    break
+                examined += 1
+                fields = line.split()
+                if len(fields) < 10:
+                    continue
+                try:
+                    local_ip, local_port = fields[1].split(":")
+                    remote_ip, remote_port = fields[2].split(":")
+                    rows.append({
+                        "protocol": "tcp6" if ipv6 else "tcp",
+                        "local_address": _decode_address(local_ip, ipv6),
+                        "local_port": int(local_port, 16),
+                        "remote_address": _decode_address(remote_ip, ipv6),
+                        "remote_port": int(remote_port, 16),
+                        "state": fields[3],
+                        "inode": fields[9],
+                    })
+                except (ValueError, OSError):
+                    continue
     except OSError:
-        return []
-    rows = []
-    for line in lines[:MAX_CONNECTIONS]:
-        fields = line.split()
-        if len(fields) < 10:
-            continue
-        try:
-            local_ip, local_port = fields[1].split(":")
-            remote_ip, remote_port = fields[2].split(":")
-            rows.append({
-                "protocol": "tcp6" if ipv6 else "tcp",
-                "local_address": _decode_address(local_ip, ipv6),
-                "local_port": int(local_port, 16),
-                "remote_address": _decode_address(remote_ip, ipv6),
-                "remote_port": int(remote_port, 16),
-                "state": fields[3],
-                "inode": fields[9],
-            })
-        except (ValueError, OSError):
-            continue
+        inaccessible = True
+    return rows, limit_reached, inaccessible, examined
+
+
+def _read_tcp_table(path: Path, ipv6: bool = False) -> list[dict[str, Any]]:
+    """Compatibility wrapper returning parsed rows only."""
+    rows, _, _, _ = _read_tcp_table_result(path, ipv6)
     return rows
 
 
@@ -194,8 +210,17 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
     root = Path(proc_root)
     processes, process_denied, process_limit_reached, process_entries_examined = _process_inventory(root)
     owners, fd_denied, fd_limit_reached = _socket_owners(root, processes)
-    connections = _read_tcp_table(root / "net" / "tcp")
-    connections += _read_tcp_table(root / "net" / "tcp6", ipv6=True)
+    tcp_rows, tcp_limit, tcp_denied, tcp_examined = _read_tcp_table_result(
+        root / "net" / "tcp", max_rows=MAX_CONNECTIONS
+    )
+    remaining = max(0, MAX_CONNECTIONS - len(tcp_rows))
+    tcp6_rows, tcp6_limit, tcp6_denied, tcp6_examined = _read_tcp_table_result(
+        root / "net" / "tcp6", ipv6=True, max_rows=remaining
+    )
+    connections = tcp_rows + tcp6_rows
+    tcp_limit_reached = tcp_limit or tcp6_limit
+    tcp_denied_count = int(tcp_denied) + int(tcp6_denied)
+    tcp_entries_examined = tcp_examined + tcp6_examined
     for item in connections:
         pid = owners.get(item["inode"])
         process = processes.get(pid) if pid is not None else None
@@ -215,6 +240,9 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
             "process_fd_directories_inaccessible": fd_denied,
             "fd_limit_reached": fd_limit_reached,
             "process_fd_directories_examined": len(processes),
+            "tcp_entries_examined": tcp_entries_examined,
+            "tcp_table_files_inaccessible": tcp_denied_count,
+            "tcp_limit_reached": tcp_limit_reached,
         },
         "connections": connections,
         "warnings": [
@@ -223,6 +251,8 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
                 ("Parte dos descritores de arquivo não pôde ser lida; alguns sockets podem não ter proprietário identificado.", fd_denied),
                 ("O limite de processos foi atingido; a cobertura desta amostra é parcial.", process_limit_reached),
                 ("O limite de descritores por processo foi atingido; alguns sockets podem não ter proprietário identificado.", fd_limit_reached),
+                ("O limite global de conexões TCP foi atingido; a lista de conexões é parcial.", tcp_limit_reached),
+                ("Uma ou mais tabelas TCP não puderam ser lidas.", tcp_denied_count),
             ) if condition
         ],
         "_processes": processes,
