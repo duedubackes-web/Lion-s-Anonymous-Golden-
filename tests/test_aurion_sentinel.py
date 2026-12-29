@@ -70,9 +70,9 @@ class SentinelTests(unittest.TestCase):
             second = root / "102"
             second.mkdir()
             (second / "comm").write_text("worker-two\\n")
-            with patch("aurion_sentinel.MAX_PROCESSES", 1), \\
-                 patch("aurion_sentinel.MAX_FDS_PER_PROCESS", 1):
-                snapshot = collect_snapshot(root)
+            with patch("aurion_sentinel.MAX_PROCESSES", 1):
+                with patch("aurion_sentinel.MAX_FDS_PER_PROCESS", 1):
+                    snapshot = collect_snapshot(root)
             metrics = snapshot["collection_metrics"]
             self.assertTrue(metrics["process_limit_reached"])
             self.assertTrue(metrics["fd_limit_reached"])
