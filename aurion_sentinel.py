@@ -55,48 +55,50 @@ def _is_new_process_instance(previous: dict[str, Any] | None,
     return old_ticks is not None and new_ticks is not None and old_ticks != new_ticks
 
 
-def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int, bool]:
+def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int, bool, int]:
     processes: dict[int, dict[str, Any]] = {}
     inaccessible = 0
+    entries_examined = 0
     limit_reached = False
     try:
-        entries = iter(proc_root.iterdir())
-    except OSError:
-        return processes, 1, False
-    for entry in entries:
-        if not entry.name.isdigit():
-            continue
-        if len(processes) >= MAX_PROCESSES:
-            limit_reached = True
-            break
-        pid = int(entry.name)
-        comm = _read_text(entry / "comm", 256)
-        if not comm:
-            inaccessible += 1
-            continue
-        uid = None
-        for line in _read_text(entry / "status", 8192).splitlines():
-            if line.startswith("Uid:"):
+        with os.scandir(proc_root) as entries:
+            for item in entries:
+                if not item.name.isdigit():
+                    continue
+                if entries_examined >= MAX_PROCESSES:
+                    limit_reached = True
+                    break
+                entries_examined += 1
+                pid = int(item.name)
+                entry = Path(item.path)
+                comm = _read_text(entry / "comm", 256)
+                if not comm:
+                    inaccessible += 1
+                    continue
+                uid = None
+                for line in _read_text(entry / "status", 8192).splitlines():
+                    if line.startswith("Uid:"):
+                        try:
+                            uid = int(line.split()[1])
+                        except (IndexError, ValueError):
+                            pass
+                        break
                 try:
-                    uid = int(line.split()[1])
-                except (IndexError, ValueError):
-                    pass
-                break
-        try:
-            executable = os.readlink(entry / "exe")
-            executable_path = executable.removesuffix(" (deleted)")
-        except OSError:
-            executable_path = ""
-        processes[pid] = {
-            "pid": pid,
-            "name": comm[:128],
-            "uid": uid,
-            "start_time_ticks": _read_process_start_ticks(entry),
-            "executable": Path(executable_path).name if executable_path else None,
-            "_executable_path": executable_path,
-        }
-    return processes, inaccessible, limit_reached
-
+                    executable = os.readlink(entry / "exe")
+                    executable_path = executable.removesuffix(" (deleted)")
+                except OSError:
+                    executable_path = ""
+                processes[pid] = {
+                    "pid": pid,
+                    "name": comm[:128],
+                    "uid": uid,
+                    "start_time_ticks": _read_process_start_ticks(entry),
+                    "executable": Path(executable_path).name if executable_path else None,
+                    "_executable_path": executable_path,
+                }
+    except OSError:
+        inaccessible += 1
+    return processes, inaccessible, limit_reached, entries_examined
 
 def _decode_address(raw: str, ipv6: bool) -> str:
     packed = bytes.fromhex(raw)
@@ -190,7 +192,7 @@ def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
 
 def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
     root = Path(proc_root)
-    processes, process_denied, process_limit_reached = _process_inventory(root)
+    processes, process_denied, process_limit_reached, process_entries_examined = _process_inventory(root)
     owners, fd_denied, fd_limit_reached = _socket_owners(root, processes)
     connections = _read_tcp_table(root / "net" / "tcp")
     connections += _read_tcp_table(root / "net" / "tcp6", ipv6=True)
@@ -207,6 +209,7 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
         "tcp_connection_count": len(connections),
         "collection_metrics": {
             "processes_collected": len(processes),
+            "process_entries_examined": process_entries_examined,
             "process_entries_inaccessible": process_denied,
             "process_limit_reached": process_limit_reached,
             "process_fd_directories_inaccessible": fd_denied,
