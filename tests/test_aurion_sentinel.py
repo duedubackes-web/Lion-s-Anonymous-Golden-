@@ -1,10 +1,11 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from aurion_sentinel import (_decode_address, _is_new_process_instance,
                              _normalized_qic_event, _read_process_start_ticks,
-                             _read_tcp_table, run_sentinel)
+                             _read_tcp_table, collect_snapshot, run_sentinel)
 
 
 class SentinelTests(unittest.TestCase):
@@ -52,6 +53,32 @@ class SentinelTests(unittest.TestCase):
             self.assertEqual(report["mode"], "read_only_snapshot")
             self.assertEqual(report["summary"]["samples"], 1)
             self.assertEqual(report["summary"]["alerts"], 0)
+
+    def test_collection_reports_process_and_fd_limit_reached(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "net").mkdir()
+            (root / "net" / "tcp").write_text("header\\n")
+            (root / "net" / "tcp6").write_text("header\\n")
+            first = root / "101"
+            first.mkdir()
+            (first / "comm").write_text("worker\\n")
+            fd = first / "fd"
+            fd.mkdir()
+            (fd / "0").write_text("")
+            (fd / "1").write_text("")
+            second = root / "102"
+            second.mkdir()
+            (second / "comm").write_text("worker-two\\n")
+            with patch("aurion_sentinel.MAX_PROCESSES", 1):
+                with patch("aurion_sentinel.MAX_FDS_PER_PROCESS", 1):
+                    snapshot = collect_snapshot(root)
+            metrics = snapshot["collection_metrics"]
+            self.assertTrue(metrics["process_limit_reached"])
+            self.assertTrue(metrics["fd_limit_reached"])
+            self.assertEqual(metrics["processes_collected"], 1)
+            self.assertTrue(any("limite de processos" in warning for warning in snapshot["warnings"]))
+            self.assertTrue(any("limite de descritores" in warning for warning in snapshot["warnings"]))
 
     def test_behavior_signal_is_normalized_for_qic(self):
         event = {
