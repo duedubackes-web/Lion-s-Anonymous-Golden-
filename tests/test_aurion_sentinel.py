@@ -46,9 +46,9 @@ class SentinelTests(unittest.TestCase):
             root = Path(directory)
             (root / "net").mkdir()
             row = ("0: 0100007F:1F90 0200007F:0050 01 "
-                   "00000000:00000000 00:00000000 00000000 1000 0 12345\\n")
-            (root / "net" / "tcp").write_text("header\\n" + row + row)
-            (root / "net" / "tcp6").write_text("header\\n" + row)
+                   "00000000:00000000 00:00000000 00000000 1000 0 12345\n")
+            (root / "net" / "tcp").write_text("header\n" + row + row)
+            (root / "net" / "tcp6").write_text("header\n" + row)
             with patch("aurion_sentinel.MAX_CONNECTIONS", 1):
                 snapshot = collect_snapshot(root)
             metrics = snapshot["collection_metrics"]
@@ -75,18 +75,18 @@ class SentinelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "net").mkdir()
-            (root / "net" / "tcp").write_text("header\\n")
-            (root / "net" / "tcp6").write_text("header\\n")
+            (root / "net" / "tcp").write_text("header\n")
+            (root / "net" / "tcp6").write_text("header\n")
             first = root / "101"
             first.mkdir()
-            (first / "comm").write_text("worker\\n")
+            (first / "comm").write_text("worker\n")
             fd = first / "fd"
             fd.mkdir()
             (fd / "0").write_text("")
             (fd / "1").write_text("")
             second = root / "102"
             second.mkdir()
-            (second / "comm").write_text("worker-two\\n")
+            (second / "comm").write_text("worker-two\n")
             with patch("aurion_sentinel.MAX_PROCESSES", 1):
                 with patch("aurion_sentinel.MAX_FDS_PER_PROCESS", 1):
                     snapshot = collect_snapshot(root)
