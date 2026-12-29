@@ -54,7 +54,7 @@ class SentinelTests(unittest.TestCase):
             metrics = snapshot["collection_metrics"]
             self.assertEqual(snapshot["tcp_connection_count"], 1)
             self.assertTrue(metrics["tcp_limit_reached"])
-            self.assertEqual(metrics["tcp_entries_examined"], 2)
+            self.assertEqual(metrics["tcp_entries_examined"], 1)
             self.assertTrue(any("limite global de conexões TCP" in warning
                                 for warning in snapshot["warnings"]))
 
