@@ -55,7 +55,7 @@ def _is_new_process_instance(previous: dict[str, Any] | None,
     return old_ticks is not None and new_ticks is not None and old_ticks != new_ticks
 
 
-def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]:
+def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int, bool]:
     processes: dict[int, dict[str, Any]] = {}
     inaccessible = 0
     limit_reached = False
@@ -133,7 +133,7 @@ def _read_tcp_table(path: Path, ipv6: bool = False) -> list[dict[str, Any]]:
     return rows
 
 
-def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tuple[dict[str, int], int]:
+def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tuple[dict[str, int], int, bool]:
     owners: dict[str, int] = {}
     inaccessible = 0
     limit_reached = False
