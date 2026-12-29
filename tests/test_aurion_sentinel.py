@@ -5,7 +5,7 @@ from pathlib import Path
 
 from aurion_sentinel import (_decode_address, _is_new_process_instance,
                              _normalized_qic_event, _read_process_start_ticks,
-                             _read_tcp_table, collect_snapshot, run_sentinel)
+                             _read_tcp_table, _read_tcp_table_result, collect_snapshot, run_sentinel)
 
 
 class SentinelTests(unittest.TestCase):
@@ -41,6 +41,23 @@ class SentinelTests(unittest.TestCase):
             self.assertEqual(rows[0]["local_port"], 8080)
             self.assertEqual(rows[0]["remote_port"], 80)
 
+    def test_tcp_table_read_is_bounded_and_reports_truncation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "net").mkdir()
+            row = ("0: 0100007F:1F90 0200007F:0050 01 "
+                   "00000000:00000000 00:00000000 00000000 1000 0 12345\n")
+            (root / "net" / "tcp").write_text("header\n" + row + row)
+            (root / "net" / "tcp6").write_text("header\n" + row)
+            with patch("aurion_sentinel.MAX_CONNECTIONS", 1):
+                snapshot = collect_snapshot(root)
+            metrics = snapshot["collection_metrics"]
+            self.assertEqual(snapshot["tcp_connection_count"], 1)
+            self.assertTrue(metrics["tcp_limit_reached"])
+            self.assertEqual(metrics["tcp_entries_examined"], 1)
+            self.assertTrue(any("limite global de conexões TCP" in warning
+                                for warning in snapshot["warnings"]))
+
     def test_snapshot_is_read_only_and_bounded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -58,18 +75,18 @@ class SentinelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "net").mkdir()
-            (root / "net" / "tcp").write_text("header\\n")
-            (root / "net" / "tcp6").write_text("header\\n")
+            (root / "net" / "tcp").write_text("header\n")
+            (root / "net" / "tcp6").write_text("header\n")
             first = root / "101"
             first.mkdir()
-            (first / "comm").write_text("worker\\n")
+            (first / "comm").write_text("worker\n")
             fd = first / "fd"
             fd.mkdir()
             (fd / "0").write_text("")
             (fd / "1").write_text("")
             second = root / "102"
             second.mkdir()
-            (second / "comm").write_text("worker-two\\n")
+            (second / "comm").write_text("worker-two\n")
             with patch("aurion_sentinel.MAX_PROCESSES", 1):
                 with patch("aurion_sentinel.MAX_FDS_PER_PROCESS", 1):
                     snapshot = collect_snapshot(root)
