@@ -62,6 +62,6 @@ O inventário agora lê o campo `starttime` de `/proc/<pid>/stat` (campo 22) e o
 
 ## Métricas de cobertura da coleta
 
-Cada amostra inclui `collection_metrics`, com a quantidade de processos coletados, falhas de leitura por permissões/encerramento e indicação explícita quando o limite de processos ou de descritores por processo foi atingido. Quando um limite é atingido, a amostra recebe um aviso de cobertura parcial. Isso evita interpretar uma coleta limitada como inventário completo.
+Cada amostra inclui `collection_metrics`, com a quantidade de entradas de processo examinadas e processos coletados, falhas de leitura por permissões/encerramento e indicação explícita quando o limite de processos ou de descritores por processo foi atingido. Quando um limite é atingido, a amostra recebe um aviso de cobertura parcial. Isso evita interpretar uma coleta limitada como inventário completo.
 
 A enumeração de processos e descritores é limitada durante a iteração, evitando materializar listas potencialmente grandes antes de aplicar os limites. Os limites atuais são controles de segurança e previsibilidade, não metas de cobertura total.
