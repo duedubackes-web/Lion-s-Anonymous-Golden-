@@ -15,6 +15,7 @@ import socket
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from itertools import islice
 from typing import Any
 
 from aurion_intelligence import BehaviorEngine
@@ -57,14 +58,16 @@ def _is_new_process_instance(previous: dict[str, Any] | None,
 def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]:
     processes: dict[int, dict[str, Any]] = {}
     inaccessible = 0
+    limit_reached = False
     try:
-        entries = list(proc_root.iterdir())
+        entries = iter(proc_root.iterdir())
     except OSError:
-        return processes, 1
+        return processes, 1, False
     for entry in entries:
         if not entry.name.isdigit():
             continue
         if len(processes) >= MAX_PROCESSES:
+            limit_reached = True
             break
         pid = int(entry.name)
         comm = _read_text(entry / "comm", 256)
@@ -92,7 +95,7 @@ def _process_inventory(proc_root: Path) -> tuple[dict[int, dict[str, Any]], int]
             "executable": Path(executable_path).name if executable_path else None,
             "_executable_path": executable_path,
         }
-    return processes, inaccessible
+    return processes, inaccessible, limit_reached
 
 
 def _decode_address(raw: str, ipv6: bool) -> str:
@@ -133,13 +136,17 @@ def _read_tcp_table(path: Path, ipv6: bool = False) -> list[dict[str, Any]]:
 def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tuple[dict[str, int], int]:
     owners: dict[str, int] = {}
     inaccessible = 0
+    limit_reached = False
     for pid in processes:
         fd_dir = proc_root / str(pid) / "fd"
         try:
-            descriptors = list(fd_dir.iterdir())[:MAX_FDS_PER_PROCESS]
+            descriptors = list(islice(fd_dir.iterdir(), MAX_FDS_PER_PROCESS + 1))
         except OSError:
             inaccessible += 1
             continue
+        if len(descriptors) > MAX_FDS_PER_PROCESS:
+            limit_reached = True
+            descriptors = descriptors[:MAX_FDS_PER_PROCESS]
         for descriptor in descriptors:
             try:
                 target = os.readlink(descriptor)
@@ -147,7 +154,7 @@ def _socket_owners(proc_root: Path, processes: dict[int, dict[str, Any]]) -> tup
                 continue
             if target.startswith("socket:[") and target.endswith("]"):
                 owners.setdefault(target[8:-1], pid)
-    return owners, inaccessible
+    return owners, inaccessible, limit_reached
 
 
 def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
@@ -183,8 +190,8 @@ def _normalized_qic_event(event: dict[str, Any], *, asset: str, pid: int,
 
 def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
     root = Path(proc_root)
-    processes, process_denied = _process_inventory(root)
-    owners, fd_denied = _socket_owners(root, processes)
+    processes, process_denied, process_limit_reached = _process_inventory(root)
+    owners, fd_denied, fd_limit_reached = _socket_owners(root, processes)
     connections = _read_tcp_table(root / "net" / "tcp")
     connections += _read_tcp_table(root / "net" / "tcp6", ipv6=True)
     for item in connections:
@@ -198,11 +205,21 @@ def collect_snapshot(proc_root: str | Path = "/proc") -> dict[str, Any]:
         "captured_at_utc": datetime.now(timezone.utc).isoformat(),
         "process_count": len(processes),
         "tcp_connection_count": len(connections),
+        "collection_metrics": {
+            "processes_collected": len(processes),
+            "process_entries_inaccessible": process_denied,
+            "process_limit_reached": process_limit_reached,
+            "process_fd_directories_inaccessible": fd_denied,
+            "fd_limit_reached": fd_limit_reached,
+            "process_fd_directories_examined": len(processes),
+        },
         "connections": connections,
         "warnings": [
             warning for warning, condition in (
                 ("Parte dos processos não pôde ser lida por permissões ou encerramento durante a coleta.", process_denied),
                 ("Parte dos descritores de arquivo não pôde ser lida; alguns sockets podem não ter proprietário identificado.", fd_denied),
+                ("O limite de processos foi atingido; a cobertura desta amostra é parcial.", process_limit_reached),
+                ("O limite de descritores por processo foi atingido; alguns sockets podem não ter proprietário identificado.", fd_limit_reached),
             ) if condition
         ],
         "_processes": processes,
