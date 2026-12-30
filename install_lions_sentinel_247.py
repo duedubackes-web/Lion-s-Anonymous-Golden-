@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.action == "install":
-            if not 10 <= args.interval <= 3600: parser.error("--interval entre 10 e 3600.")
+            if not 10 <= args.interval <= 300: parser.error("--interval entre 10 e 300.")
             if not 3600 <= args.scan_every <= 604800: parser.error("--scan-every entre 3600 e 604800.")
             return install(args)
         if args.action == "uninstall": return uninstall()
