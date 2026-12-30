@@ -51,7 +51,7 @@ def collect_cycle(scan_roots: list[Path] | None = None,
                   max_files: int = MAX_FILES, watch_seconds: int = 0) -> dict[str, Any]:
     endpoint = scan_endpoint()
     # Keep one BehaviorEngine window alive across multiple samples in this cycle.
-    sentinel = run_sentinel(watch_seconds=watch_seconds, interval_seconds=2.0)
+    sentinel = run_sentinel(watch_seconds=watch_seconds, interval_seconds=10.0)
     scan = run_full_scan(scan_roots, max_files=max_files) if scan_roots else None
     signals = endpoint.get("signals", [])
     alerts = sentinel.get("alerts", [])
@@ -81,7 +81,7 @@ def collect_cycle(scan_roots: list[Path] | None = None,
 def run_service(*, state_dir: Path, interval: int = 60, scan_every: int = 21600,
                 scan_roots: list[Path] | None = None, max_files: int = MAX_FILES,
                 once: bool = False) -> int:
-    if not 10 <= interval <= 3600: raise ValueError("interval deve estar entre 10 e 3600 segundos.")
+    if not 10 <= interval <= 300: raise ValueError("interval deve estar entre 10 e 300 segundos.")
     if not 3600 <= scan_every <= 604800: raise ValueError("scan_every deve estar entre 3600 e 604800 segundos.")
     if not 1 <= max_files <= MAX_FILES: raise ValueError(f"max_files deve estar entre 1 e {MAX_FILES}.")
     roots = scan_roots or []
