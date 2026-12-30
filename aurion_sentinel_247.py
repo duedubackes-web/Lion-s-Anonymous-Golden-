@@ -48,9 +48,10 @@ def append_event(state_dir: Path, event: dict[str, Any], max_bytes: int = MAX_LO
     finally: os.close(fd)
 
 def collect_cycle(scan_roots: list[Path] | None = None,
-                  max_files: int = MAX_FILES) -> dict[str, Any]:
+                  max_files: int = MAX_FILES, watch_seconds: int = 0) -> dict[str, Any]:
     endpoint = scan_endpoint()
-    sentinel = run_sentinel(watch_seconds=0)
+    # Keep one BehaviorEngine window alive across multiple samples in this cycle.
+    sentinel = run_sentinel(watch_seconds=watch_seconds, interval_seconds=2.0)
     scan = run_full_scan(scan_roots, max_files=max_files) if scan_roots else None
     signals = endpoint.get("signals", [])
     alerts = sentinel.get("alerts", [])
@@ -96,7 +97,7 @@ def run_service(*, state_dir: Path, interval: int = 60, scan_every: int = 21600,
         started = time.monotonic()
         due = bool(roots) and (last_scan == 0.0 or started - last_scan >= scan_every)
         try:
-            event = collect_cycle(roots if due else None, max_files)
+            event = collect_cycle(roots if due else None, max_files, watch_seconds=0 if once else interval)
             if due: last_scan = time.monotonic()
             append_event(state, event)
             print(json.dumps(event, ensure_ascii=False), flush=True)
