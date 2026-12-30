@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#080e14">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>AURION Cyber Defense | Central de Operações</title>
 <style>
 :root{color-scheme:dark;--bg:#080e14;--panel:#101c27;--panel2:#132331;--line:#233d4d;--text:#e7f1f5;--muted:#91aab7;--cyan:#5ce1e6;--gold:#f4c779;--red:#ff727e;--green:#6fe0ae;--amber:#ffcc77}
@@ -157,4 +159,5 @@ $('demo').addEventListener('click',()=>{state.reports=[normalize({schema:'aurion
 $('export').addEventListener('click',()=>{if(!state.summary)return;const blob=new Blob([JSON.stringify(state.summary,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='aurion-investigation-summary.json';a.click();URL.revokeObjectURL(url)});
 render();
 </script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{}));}</script>
 </body></html>
