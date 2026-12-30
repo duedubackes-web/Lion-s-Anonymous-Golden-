@@ -1,4 +1,5 @@
 import tempfile, unittest
+from unittest.mock import patch
 from pathlib import Path
 from aurion_sentinel_247 import append_event, collect_cycle
 from install_lions_sentinel_247 import build_unit
@@ -22,6 +23,17 @@ class Sentinel247Tests(unittest.TestCase):
             self.assertIn(value,unit)
         self.assertNotIn("User=root",unit)
         self.assertNotIn("enable-linger",unit)
+
+    def test_cycle_keeps_behavioral_sampling_active_for_the_interval(self):
+        with patch("aurion_sentinel_247.scan_endpoint", return_value={
+            "signals": [], "metrics": {"process_count": 1, "listening_tcp_count": 0}
+        }), patch("aurion_sentinel_247.run_sentinel", return_value={
+            "alerts": [], "summary": {"tcp_connections_last_sample": 0}
+        }) as sentinel:
+            event = collect_cycle(watch_seconds=60)
+        sentinel.assert_called_once_with(watch_seconds=60, interval_seconds=10.0)
+        self.assertEqual(event["schema"], "lions.sentinel.247.v1")
+        self.assertTrue(event["read_only"])
 
     def test_unit_rejects_newline(self):
         with self.assertRaises(ValueError):
