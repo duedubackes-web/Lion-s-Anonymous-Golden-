@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#080e14">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>AURION | Cloud Security Console</title>
 <style>
 :root{color-scheme:dark;--bg:#070e14;--panel:#101d28;--line:#274353;--text:#e8f2f6;--muted:#91a9b5;--cyan:#5ce1e6;--gold:#f4c779;--red:#ff7884;--green:#7ae0b4}
@@ -78,4 +80,5 @@ function render(data){
 }
 $('file').addEventListener('change',async()=>{const f=$('file').files?.[0];if(!f)return;if(f.size>25*1024*1024){$('status').textContent='Relatório acima do limite de 25 MiB.';return;}try{const data=JSON.parse(await f.text());render(data);$('status').textContent='Relatório importado localmente. Nenhum dado foi enviado para a nuvem.';}catch(e){$('result').classList.add('hidden');$('status').textContent='Falha na importação: '+e.message;}});
 </script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{}));}</script>
 </body></html>
