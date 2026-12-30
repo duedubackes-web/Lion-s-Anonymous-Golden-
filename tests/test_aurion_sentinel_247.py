@@ -8,10 +8,10 @@ class Sentinel247Tests(unittest.TestCase):
     def test_log_permissions_and_rotation(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d)/"state"
-            append_event(state, {"status":"ok"}, max_bytes=80)
+            append_event(state, {"status":"ok"}, max_bytes=30)
             self.assertEqual(state.stat().st_mode & 0o777, 0o700)
             self.assertEqual((state/"sentinel-247.jsonl").stat().st_mode & 0o777, 0o600)
-            append_event(state, {"status":"second"}, max_bytes=80)
+            append_event(state, {"status":"second"}, max_bytes=30)
             self.assertTrue((state/"sentinel-247.jsonl.1").exists())
 
     def test_unit_is_hardened_and_user_scoped(self):
