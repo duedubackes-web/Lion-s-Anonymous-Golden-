@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIONS ANONYMOUS · Link Guard</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#090d16;color:#eaf0ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#20204b 0,transparent 42%),#090d16;min-height:100vh}
+main{max-width:920px;margin:auto;padding:32px 20px 60px}.brand{letter-spacing:.16em;color:#a9a9ff;font-size:12px;font-weight:800}
+h1{font-size:clamp(30px,5vw,48px);margin:12px 0 8px}.sub{color:#aab5ca;line-height:1.6;max-width:680px}
+.panel{margin-top:24px;padding:22px;border:1px solid #303b55;border-radius:18px;background:#101827eF;box-shadow:0 20px 60px #0005}
+label{display:block;font-weight:700;margin-bottom:10px}textarea{width:100%;min-height:155px;resize:vertical;border:1px solid #3b4964;border-radius:12px;padding:14px;background:#080e19;color:#fff;font:inherit;line-height:1.5}
+button{margin-top:14px;border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(100deg,#6c63ff,#00b98b);color:white;font-weight:800;font-size:15px;cursor:pointer}
+.note{font-size:13px;color:#aab5ca;line-height:1.5}.results{display:grid;gap:12px;margin-top:16px}.item{border:1px solid #34425d;border-radius:12px;padding:16px;background:#0b1321}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.risk{font-weight:800}.high{color:#ff7777}.review{color:#ffd477}.low{color:#6ee5ae}.url{overflow-wrap:anywhere;color:#c9d7ff;margin:10px 0}.signals{margin:8px 0 0;padding-left:20px;color:#c0cada}.empty{color:#aab5ca;padding:10px 0}.foot{margin-top:22px;color:#8795ad;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body><main>
+<div class="brand">LIONS ANONYMOUS · AURION CYBER DEFENSE</div>
+<h1>Link Guard</h1>
+<p class="sub">Cole uma mensagem recebida no WhatsApp, SMS ou e-mail. O scanner identifica sinais de risco sem abrir os links nem enviar o conteúdo para a internet.</p>
+<section class="panel">
+<label for="message">Mensagem ou link recebido</label>
+<textarea id="message" placeholder="Cole aqui a mensagem que contém o link..."></textarea>
+<button id="scan" type="button">Analisar links</button>
+<p class="note">A análise acontece neste navegador. Não clique em links suspeitos enquanto verifica o resultado.</p>
+<div id="results" class="results" aria-live="polite"></div>
+</section>
+<p class="foot">Importante: esta versão não lê conversas nem notificações do WhatsApp automaticamente. Use Copiar/Compartilhar no WhatsApp e cole aqui. Uma classificação baixa não garante que um site seja seguro; confirme sempre o domínio por um canal oficial.</p>
+</main>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const short=new Set(["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly","is.gd","buff.ly","cutt.ly","rebrand.ly","rb.gy"]);
+const terms=["login","signin","verify","verification","secure","update","wallet","payment","pix","boleto","senha","password","premio","prize","bonus","gift","free","account","recover","urgente","confirmar"];
+const brands=["whatsapp","bancodobrasil","itau","bradesco","caixa","nubank","santander","paypal","mercadopago","govbr","correios","amazon","microsoft","google","apple","netflix"];
+function analyze(raw){
+ let u;try{u=new URL(raw.startsWith("www.")?"https://"+raw:raw)}catch{return {url:raw,score:45,level:"review",signals:["Endereço inválido ou host não reconhecido."]}}
+ let score=0,signals=[],host=u.hostname.toLowerCase();
+ const add=(n,s)=>{score+=n;signals.push(s)};
+ if(!["http:","https:"].includes(u.protocol))add(45,"Esquema diferente de HTTP/HTTPS.");
+ if(u.username||u.password)add(35,"URL contém credenciais antes do domínio.");
+ if(u.port&&!["80","443"].includes(u.port))add(15,"Porta não usual no endereço.");
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||host.includes(":"))add(30,"Destino usa endereço IP.");
+ if(host.startsWith("xn--")||host.includes(".xn--"))add(25,"Domínio contém Punycode.");
+ if(/[^\x00-\x7f]/.test(host))add(20,"Domínio contém caracteres Unicode; confira possíveis homógrafos.");
+ if(short.has(host)||[...short].some(s=>host.endsWith("."+s)))add(20,"Link encurtado oculta o destino final.");
+ if(host.split(".").length>1&&["zip","mov","click","top","work","country","gq","tk","ml","cf"].includes(host.split(".").pop()))add(10,"Extensão de domínio que pode ser abusada.");
+ if(host.length>55)add(10,"Nome de domínio excepcionalmente longo.");
+ if((host.match(/-/g)||[]).length>=3)add(10,"Domínio contém muitos hífens.");
+ let decoded=(u.pathname+"?"+u.search).toLowerCase(),hits=terms.filter(t=>decoded.includes(t));
+ if(hits.length)add(Math.min(20,5+3*hits.length),"Caminho/parâmetros contêm termos comuns em páginas de captura: "+hits.slice(0,8).join(", "));
+ let bh=brands.filter(b=>host.replace(/[^a-z0-9]/g,"").includes(b));
+ if(bh.length)add(8,"Domínio menciona marca conhecida; confirme o endereço oficial: "+bh.slice(0,4).join(", "));
+ if(/\.(apk|exe|msi|dmg|scr|bat|cmd)(\?|$)/i.test(decoded))add(25,"URL aponta para possível download executável.");
+ score=Math.min(100,score);let level=score>=60?"high":score>=25?"review":"low";
+ if(!signals.length)signals.push("Nenhum sinal forte identificado pela análise estática.");
+ return {url:raw,score,level,signals};
+}
+function run(){
+ const raw=$("message").value;
+ const matches=raw.match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi)||[];
+ const urls=[...new Set(matches.map(x=>x.replace(/[.,;:!?)}\]]+$/,""))].map(x=>x.startsWith("www.")?"https://"+x:x))].slice(0,100);
+ const root=$("results");root.replaceChildren();
+ if(!urls.length){root.textContent="Nenhum link reconhecido na mensagem.";return}
+ urls.forEach(url=>{
+  const r=analyze(url),card=document.createElement("article");card.className="item";
+  const top=document.createElement("div");top.className="top";
+  const heading=document.createElement("strong");heading.textContent="Resultado da análise";
+  const risk=document.createElement("span");risk.className="risk "+r.level;risk.textContent=(r.level==="high"?"RISCO ELEVADO":r.level==="review"?"REVISAR":"SEM SINAL FORTE")+" · "+r.score+"/100";
+  top.append(heading,risk);
+  const link=document.createElement("div");link.className="url";link.textContent=r.url;
+  const list=document.createElement("ul");list.className="signals";
+  r.signals.forEach(s=>{const li=document.createElement("li");li.textContent=s;list.append(li)});
+  card.append(top,link,list);root.append(card);
+ });
+}
+$("scan").addEventListener("click",run);
+})();
+</script></body></html>
