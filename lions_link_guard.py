@@ -75,7 +75,15 @@ def main(argv:list[str]|None=None)->int:
         if a.file:
             with open(a.file,encoding="utf-8") as f: message=f.read()
         else: message=a.message
-        payload=json.dumps(scan_message(message),ensure_ascii=False,indent=2)+"\n"
+        report=scan_message(message)
+        if a.inspect:
+            for item in report["results"]:
+                try:
+                    item["deep_inspection"]=inspect_public_url(item["url"])
+                except InspectionBlocked as exc:
+                    item["deep_inspection"]={"inspection":"blocked","reason":str(exc),"executed_scripts":False,"downloaded_file":False}
+            report["mode"]="offline_plus_bounded_static_http_inspection"
+        payload=json.dumps(report,ensure_ascii=False,indent=2)+"\n"
         if a.output:
             with open(a.output,"x",encoding="utf-8") as f: f.write(payload)
         else: sys.stdout.write(payload)
