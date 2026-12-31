@@ -1,22 +1,22 @@
-# LIONS LINK GUARD
+# LIONS LINK GUARD — static URL inspection
 
-Offline static triage for URLs copied from WhatsApp, SMS, Telegram, email, and social messages.
+## Modes
+- Default CLI mode performs offline URL structure triage.
+- `--inspect` performs a bounded HTTP(S) fetch of public web pages for static inspection. It does not use a browser, execute JavaScript, submit forms, accept cookies, download files, or follow HTML meta-refresh.
+- HTTP redirects are followed manually, validating DNS and public IP at every hop. Connections are pinned to the validated IP to reduce DNS-rebinding/SSRF risk.
+
+## Safety boundaries
+- Only HTTP/HTTPS and ports 80/443.
+- Rejects DNS results that are not globally routable (private, loopback, link-local, reserved, multicast, unspecified).
+- Maximum 3 HTTP redirects, 6-second socket timeout, 1 MB response cap.
+- Only HTML/plain text is inspected; binary and other content types are metadata-only and never executed or saved.
+- This is static inspection, not malware detonation. It cannot prove a page is safe and may miss cloaked or conditional threats.
+- Do not use on the user's everyday browser or machine as an excuse to open a suspicious link manually.
 
 ## Run
 ```sh
-python3 lions_link_guard.py "Mensagem recebida: https://exemplo.com/login"
-python3 lions_link_guard.py --file mensagem.txt --output link-report.json
-python3 -m unittest discover -s tests -p 'test_lions_link_guard.py' -v
+python3 lions_link_guard.py --inspect "https://example.org/"
+python3 -m unittest discover -s tests -p 'test_lions_link_inspector.py' -v
 ```
 
-Checks URL structure for shorteners, IP hosts, embedded credentials, unusual schemes/ports, Punycode/Unicode, suspicious path terms, brand mentions and executable-download extensions.
-
-## WhatsApp workflow
-1. Copy the message or link in WhatsApp.
-2. Paste the text into LIONS LINK GUARD.
-3. Review the risk signals before opening anything.
-
-This version does not read WhatsApp notifications, intercept chats or monitor messages in the background. Android integration requires a separately installed app and explicit user-granted permissions, preferably a user-initiated Share/Send-to flow. Do not request Accessibility or notification access merely to claim automatic scanning.
-
-## Safety
-No URL is opened, fetched, DNS-resolved or sent to a reputation provider. Heuristic scores are not proof: low risk is not a safety guarantee, and high risk is not a confirmed fraud verdict. Verify financial requests through the institution's official app/site reached independently.
+WhatsApp messages remain user-initiated: copy/share the URL into the scanner.
