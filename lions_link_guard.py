@@ -4,6 +4,7 @@ import argparse, ipaddress, json, re, sys
 from datetime import datetime, timezone
 from urllib.parse import unquote, urlsplit
 from typing import Any
+from lions_link_inspector import inspect_public_url, InspectionBlocked
 
 SCHEMA="lions.link_guard.report.v1"
 URL_RE=re.compile(r"(?i)(?:https?://|www\.)[^\s<>\"']+")
@@ -68,7 +69,7 @@ def scan_message(message:str)->dict[str,Any]:
 
 def main(argv:list[str]|None=None)->int:
     p=argparse.ArgumentParser(description="LIONS LINK GUARD — triagem offline de links.")
-    p.add_argument("message",nargs="?"); p.add_argument("--file"); p.add_argument("--output"); a=p.parse_args(argv)
+    p.add_argument("message",nargs="?"); p.add_argument("--file"); p.add_argument("--output"); p.add_argument("--inspect",action="store_true",help="inspeciona conteúdo HTTP(S) público com limites de segurança"); a=p.parse_args(argv)
     if bool(a.message)==bool(a.file): p.error("informe uma mensagem ou --file, mas não ambos")
     try:
         if a.file:
