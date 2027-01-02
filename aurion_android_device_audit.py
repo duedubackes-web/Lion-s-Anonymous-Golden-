@@ -127,7 +127,7 @@ def main(argv=None) -> int:
         report = collect(args.adb)
         with Path(args.output).open("x", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2)
-            stream.write("\\n")
+            stream.write("\n")
     except (AuditError, OSError) as exc:
         parser.exit(1, f"Falha na auditoria Android: {exc}\\n")
     print(json.dumps(report["summary"], ensure_ascii=False))
