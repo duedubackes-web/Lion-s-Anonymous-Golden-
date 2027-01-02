@@ -66,7 +66,7 @@ def classify_posture(properties: Dict[str, str], adb_enabled: str) -> List[Dict[
 
 def collect(adb: str = "adb") -> Dict[str, Any]:
     devices = run_adb(adb, "devices")
-    rows = [line.split("\\t", 1) for line in devices.splitlines()[1:] if line.strip()]
+    rows = [line.split("\t", 1) for line in devices.splitlines()[1:] if line.strip()]
     connected = [row for row in rows if len(row) == 2 and row[1] == "device"]
     if len(connected) != 1:
         raise AuditError(
